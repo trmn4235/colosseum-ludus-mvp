@@ -59,7 +59,7 @@ async function main(){
  await page.goto(base+'/savas.html?choose=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.getElementById('fighterName').textContent==='Cassius');
  assert.equal(await page.locator('#panel-single [data-mode]').count(),4);
- await page.locator('[data-mode="naval4x5"]').click();assert.match(await page.locator('#modeTitle').innerText(),/Deniz Savaşı/);
+ await page.locator('[data-mode="naval4x5"]').click();assert.match((await page.locator('#modeTitle').innerText()).toLocaleUpperCase('tr-TR'),/DENİZ SAVAŞI/);
  await page.locator('#enter').click();await page.waitForURL('**/arena.html?**');
  assert.equal(new URL(page.url()).searchParams.get('arena'),'naval');
  const start=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('__fixtureStart')));assert.equal(start.p_mode,'naval4x5');assert.equal(start.p_gladiator,'g0');assert.ok(start.p_request);

@@ -1,0 +1,50 @@
+/* Shared full-screen marble weekly records and rewards. */
+#weeklyStatsV297{--weekly-marble:radial-gradient(ellipse at 15% 5%,#fffefdf2,transparent 75%),repeating-linear-gradient(156deg,transparent 0 90px,#a99a940b 91px,transparent 93px 180px),linear-gradient(125deg,#fffdfa,#f0ece6 68%,#fffdfb);position:fixed;inset:0;box-sizing:border-box;margin:0;max-width:none;max-height:none;width:100vw;height:var(--game-height,100dvh);padding:clamp(4px,1vh,9px) clamp(7px,3.9vw,64px);border:0;color:#651a24;background:var(--weekly-marble);font:clamp(8px,1.7dvh,12px)/1.15 Arial,sans-serif;overflow:hidden;z-index:120}
+#weeklyStatsV297[open]{display:grid;grid-template-rows:8% 6% 7% minmax(0,1fr) 7%;gap:clamp(2px,.7dvh,5px)}
+#weeklyStatsV297::backdrop{background:#271015aa}
+#weeklyStatsV297 *,#weeklyStatsV297 *::before,#weeklyStatsV297 *::after{box-sizing:border-box}
+#weeklyStatsV297 button,#weeklyStatsV297 select,#weeklyStatsV297 input{font:inherit;color:#711c29;border:1px solid #a27b46;border-radius:clamp(4px,1dvh,9px);background:var(--weekly-marble);box-shadow:none;min-width:0;min-height:0;padding:clamp(2px,.8dvh,6px) clamp(4px,.8vw,12px);text-shadow:none;letter-spacing:normal}
+#weeklyStatsV297 button{cursor:pointer;font-weight:700}#weeklyStatsV297 button:disabled{opacity:.45;cursor:default}#weeklyStatsV297 :focus-visible{outline:2px solid #76202e;outline-offset:-3px}
+#weeklyStatsV297 .weekly-heading{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;background:none;border:0;padding:0;color:inherit;box-shadow:none;text-shadow:none}
+#weeklyStatsV297 .weekly-heading h1{margin:0;font:700 clamp(17px,4.8dvh,35px)/1 Georgia,serif;text-align:center;letter-spacing:.025em;color:#721b28;white-space:nowrap}
+#weeklyStatsV297 .weekly-back{position:absolute;left:0;top:50%;transform:translateY(-50%);height:75%;font:700 clamp(9px,2.3dvh,16px)/1 Georgia,serif}
+#weeklyStatsV297 .weekly-tabs{display:flex;align-items:stretch;justify-content:center;gap:clamp(6px,1vw,18px);padding:0 11%;min-height:0}
+#weeklyStatsV297 .weekly-tabs button{flex:1;font:700 clamp(9px,2.4dvh,18px)/1 Georgia,serif;padding:2px 4px;white-space:nowrap}
+#weeklyStatsV297 .weekly-tabs .active{color:#fff8eb;background:linear-gradient(#9a2337,#640e22);border-color:#bc9657}
+#weeklyStatsV297 .weekly-controls{display:grid;grid-template-columns:16% minmax(0,1fr) 23% 11%;gap:clamp(5px,1.4vw,20px);min-height:0;align-items:stretch}
+#weeklyStatsV297 .weekly-controls input{background:#fffdfbdc}#weeklyStatsV297 .weekly-controls select{font-weight:bold;padding-right:3px}
+#weeklyStatsV297 .weekly-body{position:relative;min-height:0;overflow:hidden;border:1px solid #b18a4b;border-radius:clamp(4px,1.2dvh,10px);background:#fffdf9b8}
+#weeklyStatsV297 .weekly-table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;color:#302423;font-size:clamp(8px,1.9dvh,13px);font-variant-numeric:tabular-nums}
+#weeklyStatsV297 .weekly-table thead{height:7%}#weeklyStatsV297 .weekly-table tbody tr{height:4.65%}
+#weeklyStatsV297 .weekly-table th,#weeklyStatsV297 .weekly-table td{border-right:1px solid #b4a8a43a;border-bottom:1px solid #b4a8a43a;vertical-align:middle;text-align:center;padding:0 clamp(1px,.3vw,4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.05}
+#weeklyStatsV297 .weekly-table th{color:#721a27;background:#fffdfbe3;font-weight:700}
+#weeklyStatsV297 .weekly-table th button{display:block;width:100%;height:100%;white-space:normal;border:0;border-radius:0;background:none;padding:0;font:700 clamp(7px,1.75dvh,12px)/1.05 Georgia,serif}
+#weeklyStatsV297 .weekly-table td:nth-child(2),#weeklyStatsV297 .weekly-table td:nth-child(3),#weeklyStatsV297 .weekly-table td:nth-child(4){text-align:left}
+#weeklyStatsV297 .weekly-table td:nth-child(2){color:#6e1723;font-weight:700}
+#weeklyStatsV297 .weekly-table tbody tr:nth-child(odd){background:#eee4db7c}#weeklyStatsV297 .weekly-table tbody tr.weekly-own{background:#e7b9c17c}
+#weeklyStatsV297 .weekly-podium td:first-child{color:#947020;font-weight:bold}
+#weeklyStatsV297 .weekly-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;background:none;border:0;padding:0;min-height:0;box-shadow:none}
+#weeklyStatsV297 .weekly-actions{display:flex;align-items:stretch;gap:clamp(5px,.8vw,13px);height:85%}
+#weeklyStatsV297 .weekly-actions button{display:flex;align-items:center;justify-content:center;gap:6px;width:clamp(105px,13.5vw,220px);height:100%;font:700 clamp(9px,2.1dvh,15px)/1 Georgia,serif;white-space:nowrap}
+#weeklyStatsV297 .weekly-actions svg{height:80%;width:auto;max-width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#weeklyStatsV297 .weekly-paging{height:85%;display:flex;align-items:center;gap:clamp(4px,.8vw,12px);border:1px solid #b9965e;border-radius:6px;padding:0 5px;font-weight:700}
+#weeklyStatsV297 .weekly-paging button{height:100%;padding:0 7px;background:none;border:0;font-size:clamp(16px,3dvh,24px)}
+#weeklyStatsV297 .weekly-page-size{border:1px solid #853441;border-radius:7px;padding:clamp(2px,.7dvh,5px) 10px;font-weight:700;white-space:nowrap}
+#weeklyStatsV297 .weekly-message{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;margin:0;font-size:clamp(12px,2.7dvh,19px);color:#701e2a}
+#weeklyStatsV297 .weekly-empty-message{position:absolute;top:35%;left:10%;right:10%;margin:0;text-align:center;padding:12px;background:#fffdfa;border:1px solid #c5ac83;border-radius:6px}
+#weeklyStatsV297.weekly-rewards-view{grid-template-rows:9% 7% minmax(0,1fr) 10%;gap:clamp(5px,1.4dvh,10px)}
+#weeklyStatsV297 .weekly-reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.4vw,22px);min-height:0}
+#weeklyStatsV297 .weekly-reward-card{display:grid;grid-template-rows:19% 10% repeat(5,minmax(0,1fr));gap:clamp(3px,.8dvh,6px);min-height:0;padding:clamp(6px,1.4dvh,12px);background:var(--weekly-marble);border:1px solid #b28c4b;border-radius:clamp(6px,1.7dvh,14px)}
+#weeklyStatsV297 .weekly-medal{justify-self:center;aspect-ratio:1;max-height:100%;height:100%;display:grid;place-items:center;font:700 clamp(22px,6.6dvh,49px)/1 Georgia;border:clamp(2px,.5dvh,4px) double #b98c3f;border-radius:50%;color:#7b521b;background:radial-gradient(circle at 35% 25%,#fff1ba,#cca249);box-shadow:0 0 0 2px #d2b87855}
+#weeklyStatsV297 [data-rank="2"] .weekly-medal{background:radial-gradient(circle at 35% 25%,#fff,#aaa5a1);color:#514c48;border-color:#9e9690}
+#weeklyStatsV297 [data-rank="3"] .weekly-medal{background:radial-gradient(circle at 35% 25%,#f6cf9b,#b77c39);color:#73471e;border-color:#a77b43}
+#weeklyStatsV297 .weekly-reward-card h2{font:700 clamp(15px,3.9dvh,29px)/1 Georgia,serif;align-self:center;text-align:center;margin:0;color:#741a28}
+#weeklyStatsV297 .weekly-reward-line{display:grid;grid-template-columns:15% minmax(0,1fr) auto;align-items:center;gap:5px;padding:clamp(2px,.6dvh,5px) clamp(5px,1vw,15px);border:1px solid #bc9d6c;border-radius:8px;font:700 clamp(10px,2.7dvh,20px)/1 Georgia,serif;min-height:0;white-space:nowrap}
+#weeklyStatsV297 .weekly-reward-line strong{font-size:1.15em}
+#weeklyStatsV297 .weekly-gem{justify-self:center;font:clamp(17px,5.5dvh,40px)/1 Georgia;text-shadow:1px 2px 2px #0003;-webkit-text-stroke:1px #a5a3ab;color:#e9f4fa}
+#weeklyStatsV297 .weekly-sapphire{color:#1468bc;-webkit-text-stroke-color:#093e87}#weeklyStatsV297 .weekly-emerald{color:#169a61;-webkit-text-stroke-color:#056c3c}#weeklyStatsV297 .weekly-ruby{color:#bc2043;-webkit-text-stroke-color:#7a1732}#weeklyStatsV297 .weekly-denarius{color:#938d83;-webkit-text-stroke-color:#676159}
+#weeklyStatsV297 .weekly-reward-note{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;font:clamp(11px,2.5dvh,18px)/1.2 Georgia,serif}
+#weeklyStatsV297 .weekly-reward-note small{font:clamp(8px,1.7dvh,12px)/1.15 Arial,sans-serif}
+@media(max-width:950px){#weeklyStatsV297{padding-left:8px;padding-right:8px}#weeklyStatsV297 .weekly-heading h1{font-size:clamp(16px,4.7dvh,28px)}#weeklyStatsV297 .weekly-tabs{padding:0 8%}#weeklyStatsV297 .weekly-heading .weekly-back{font-size:10px;padding:2px 6px}#weeklyStatsV297 .weekly-controls{gap:6px}#weeklyStatsV297 .weekly-table{font-size:8px}#weeklyStatsV297 .weekly-table th button{font-size:8px}}
+
+#weeklyStatsV297 .weekly-gem img{display:block;width:clamp(18px,4.7dvh,36px);height:clamp(18px,4.7dvh,36px);object-fit:contain}

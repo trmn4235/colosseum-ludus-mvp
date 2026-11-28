@@ -27,7 +27,7 @@ const pages=[
  {file:'gorevler.html',ready:'.quest-card'},
  {file:'klan.html',ready:'.clan-identity-v276'},
  {file:'ludus-seviye.html',ready:'#levelRows tr'},
- {file:'savas.html',static:true,prepare:()=>{document.querySelector('#modePage').hidden=true;document.querySelector('#setupPage').hidden=false;}},
+ {file:'savas.html',static:true,prepare:()=>{document.body.dataset.preparationMode='solo20';document.querySelector('#modePage').hidden=true;document.querySelector('#setupPage').hidden=false;}},
  {file:'arena.html',static:true,prepare:()=>{document.querySelector('#pauseMenu').hidden=false;}},
  {file:'multiplayer.html',static:true},
 ];
@@ -37,14 +37,16 @@ const pages=[
  for(const entry of pages){
   const page=await browser.newPage({viewport:{width:844,height:390}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!=='http://theme.test')return r.abort();const file=path.join(root,decodeURIComponent(u.pathname));if(!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404});let body=fs.readFileSync(file);
-   if(file.endsWith('.html')){let s=body.toString();if(entry.static)s=s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');else s=s.replace('<head>','<head><script>'+fixtureBootstrap+'</script>').replaceAll(/supabase\.createClient\([^)]*\)/g,'window.__themeClient').replaceAll(/LudusClient\.create\([^)]*\)/g,'window.__themeClient');body=Buffer.from(s);}
+   if(file.endsWith('.html')){let s=body.toString();if(entry.static)s=s.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,m=>entry.file==='savas.html'&&m.includes('src="preparation-v297.js?')?m:'');else s=s.replace('<head>','<head><script>'+fixtureBootstrap+'</script>').replaceAll(/supabase\.createClient\([^)]*\)/g,'window.__themeClient').replaceAll(/LudusClient\.create\([^)]*\)/g,'window.__themeClient');body=Buffer.from(s);}
    if(file.endsWith('ludus-level-v37.js'))body=Buffer.from(body.toString().replaceAll(/\(globalThis\.LudusClient\?\.create\|\|supabase\.createClient\)\([^)]*\)/g,'window.__themeClient').replaceAll(/supabase\.createClient\([^)]*\)/g,'window.__themeClient').replaceAll(/LudusClient\.create\([^)]*\)/g,'window.__themeClient'));
    return r.fulfill({body,contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.png')?'image/png':file.endsWith('.webp')?'image/webp':'application/octet-stream'});
   });
   await page.goto('http://theme.test/'+entry.file,{waitUntil:'load'});if(entry.prepare)await page.evaluate(entry.prepare);if(entry.ready)await page.locator(entry.ready).first().waitFor({timeout:12000});
   for(const [width,height]of [[1536,706],[932,430],[874,402],[852,393],[667,375],[568,320]]){
    await page.setViewportSize({width,height});await page.evaluate(()=>document.documentElement.style.setProperty('--game-height',innerHeight+'px'));
-   await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(80);
+   // A page can use its approved Georgia headings without eagerly requesting
+   // Cinzel. Explicitly load the shared font to verify the local asset itself.
+   await page.evaluate(async()=>{await document.fonts.load('600 16px Cinzel');await document.fonts.ready;});await page.waitForTimeout(80);
    assert.equal(await page.evaluate(()=>document.fonts.check('600 16px Cinzel')),true,'local Roman title font loaded');
    if(entry.file==='ludus-seviye.html'){
     const summary=await page.locator('.level-summary').evaluate(e=>({client:e.clientHeight,scroll:e.scrollHeight,children:[...e.children].filter(c=>c.getClientRects().length).map(c=>({top:c.getBoundingClientRect().top,bottom:c.getBoundingClientRect().bottom}))}));
