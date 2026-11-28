@@ -68,4 +68,7 @@ body[data-roman-screen="savas"]>.page{flex:1!important;height:auto!important;min
 body[data-roman-screen="savas"] #setupPage{background:transparent!important;border:0!important;box-shadow:none!important;margin:0!important;padding:0!important}
 body[data-roman-screen="savas"] #setupPage .slot>span:first-child{display:block!important;visibility:visible!important}
 body[data-roman-screen="savas"] #setupPage>.footer{padding:4px 0!important;min-height:36px!important}
+/* WebKit may deliver a stale visualViewport height during landscape resizing. */
+html:has(body[data-roman-screen="savas"]){height:100dvh!important;overflow:hidden!important}
+body[data-roman-screen="savas"]{height:min(var(--game-height,100dvh),100dvh)!important;max-height:100dvh!important;overflow:hidden!important}
 }
