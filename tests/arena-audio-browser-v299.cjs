@@ -1,4 +1,4 @@
-/* npm install --no-save playwright @sparticuz/chromium; node tests/arena-audio-browser-v299.cjs */
+/* npm install --no-save playwright; npx playwright install --only-shell chromium; node tests/arena-audio-browser-v299.cjs */
 'use strict';
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),http=require('node:http');
 const root=path.resolve(__dirname,'..');
@@ -13,8 +13,10 @@ let browser,server;
   res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream'});fs.createReadStream(file).pipe(res);
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
- const {default:portable}=await import(require.resolve('@sparticuz/chromium'));
- browser=await chromium.launch({executablePath:await portable.executablePath(),headless:true,args:[...portable.args,'--autoplay-policy=user-gesture-required']});
+ const launch={headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=user-gesture-required']};
+ if(process.env.CHROMIUM_EXECUTABLE_PATH)launch.executablePath=process.env.CHROMIUM_EXECUTABLE_PATH;
+ else if(process.env.AUDIO_TEST_PORTABLE==='1'){const {default:portable}=await import(require.resolve('@sparticuz/chromium'));launch.executablePath=await portable.executablePath();launch.args=[...portable.args,...launch.args];}
+ browser=await chromium.launch(launch);
  const page=await browser.newPage({viewport:{width:852,height:393},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const errors=[],failedAudio=[];
  page.on('pageerror',e=>errors.push(e.message));

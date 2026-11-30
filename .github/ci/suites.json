@@ -32,7 +32,12 @@
         "tests/elite-commander-cycle-*",
         "tests/elite-bots-*",
         "supabase/migrations/*elite_commander_cycle*",
-        "supabase/migrations/*arena_combat_realism*"
+        "supabase/migrations/*arena_combat_realism*",
+        "assets/animals-v298/**",
+        "assets/audio-v299/**",
+        "tests/arena-animals-*",
+        "tests/arena-audio-*",
+        "tests/multiplayer-audio-*"
       ]
     },
     {
