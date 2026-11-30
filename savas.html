@@ -1680,7 +1680,7 @@ var LUDUS_CLASS_PORTRAITS={"murmillo":"assets/textures/murmillo-3e675f23b653.web
   if(busy||!selected||!available(selected))return;
   try{
    ArenaAnimalsV298.prepareSelection(sessionStorage,$('animalPracticeSelect').value,selected,chosenItems());
-   travel('arena.html?practice=animals&v=revision298');
+   travel('arena.html?practice=animals&v=revision299');
   }catch(e){status('Hayvan Arenası açılamadı. '+e.message);}
   return;
  }if(mode==='multiplayer'){if(busy||!selected||!available(selected))return;sessionStorage.setItem('ludus-duel-selection',JSON.stringify({gladiator:selected.id,slots:getSlots(),venue:pitChoice==='online'?'pit':'colosseum'}));travel('multiplayer.html?v=revision172'+(pitChoice==='online'?'&venue=pit':''));return;}if(busy||pendingResult||activeTicket||!selected||!available(selected))return;busy=true;render();status('Savaş kaydın hazırlanıyor…');try{const r=await client.rpc('ludus_start_battle_v296',{p_gladiator:selected.id,p_mode:mode,p_slots:getSlots(),p_request:startRequest||(startRequest=crypto.randomUUID())});if(r.error)throw r.error;sessionStorage.setItem('ludus-active-battle',r.data.id);activeTicket=r.data;if(mode==='naval4x5')NavalRoute.remember(r.data.id);travel(NavalRoute.url(r.data.id,mode==='naval4x5'));}catch(e){status(/function|schema cache|PGRST202/i.test(e.message)?'Savaş sistemi henüz kurulmamış. Oyun yöneticisi savaş kurulumunu tamamlamalı.':'Savaş başlatılamadı: '+e.message);busy=false;render();}};
