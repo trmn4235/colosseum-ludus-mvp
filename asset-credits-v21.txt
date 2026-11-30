@@ -51,3 +51,26 @@ https://sketchfab.com/3d-models/aegis-sentinel-ancient-blue-hoplite-warrior-v1-a
 CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/
 Game adaptation: removed the integrated weapon and shield, repaired the cut
 surfaces, simplified the mesh and textures, and rigged the character and cape.
+
+HAYVAN ARENASI · V298
+Tüm aşağıdaki kaynaklar Creative Commons Attribution 4.0 (CC BY 4.0) ile lisanslıdır.
+Lisans: https://creativecommons.org/licenses/by/4.0/
+- Aslan, Lion — planeta-elefante
+  https://sketchfab.com/3d-models/lion-e5adb6265b944c5990031a9aa93ee316
+- Kaplan, Tiger — Blender Artist (@moizmuhammad373)
+  https://sketchfab.com/3d-models/tiger-67bbedd727a047869ef7c7b608445484
+- Jaguar, jaguar — Ear.Rodriguez
+  https://sketchfab.com/3d-models/jaguar-91c61c329d2a4668816f81f08dfcd492
+- Hafif fil, Elephant — Rukh3D
+  https://sketchfab.com/3d-models/elephant-4ae161372d6a4219a87340339d1ffe03
+- Fil için 05_Attack (6 saniye), African Elephant Bull v3.0 — AnimalAnimator
+  https://animalanimator.github.io/african-elephant-rig-blender/
+- Yaban domuzu, Boar — Polynudj
+  https://sketchfab.com/3d-models/boar-fdd9a3b960994ee3938f3ae45c2bcb37
+- Ayı, Realistic Animated Bear 3D Model — WildMesh 3D
+  https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1
+
+Colosseum & Magnus uyarlamaları: ölçek, yön, doku boyutu, malzeme dönüşümü, hareket
+seçimi, yer teması ve geçiş düzeltmeleri. Aslanın seçili hareketleri jaguara,
+AnimalAnimator'ın 05_Attack klibi Rukh3D filine uyarlandı. Yaban domuzunun
+iskeleti ve animasyonları ile eksik kedi hareketleri bu sürümde eklendi.
