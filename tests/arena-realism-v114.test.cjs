@@ -30,7 +30,7 @@ test('arena damage feedback puts C immediately before only the critical damage n
   {type:'hit',id:1,source:0,damage:24,critical:false},{type:'hit',id:0,source:1,damage:18,critical:true},
   {type:'hit',id:1,source:0,damage:12}];
  const c=vm.createContext({combat:{fighters:[player,victim],drain:()=>queued.splice(0)},
-  floating:(f,text,color,source)=>shown.push({text,color,source}),burst:()=>{},audio:()=>{},performance:{now:()=>1}});
+  floating:(f,text,color,source)=>shown.push({text,color,source}),burst:()=>{},arenaSound:{handle(){}},cameraYaw:Math.PI,naval:null,performance:{now:()=>1}});
  vm.runInContext(html.slice(start,end)+'\nevents();',c);
  assert.deepEqual(shown.map(r=>r.text),['C −35','−24','C −18','−12']);
  assert.equal(shown[0].color,shown[1].color);
