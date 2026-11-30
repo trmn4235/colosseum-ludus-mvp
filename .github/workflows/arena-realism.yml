@@ -48,10 +48,16 @@ jobs:
         run: |
           node tests/elite-bots-v296.cjs
           node tests/elite-commander-cycle-sql-v296.cjs
+      - name: Animal opponents and sampled combat audio
+        run: |
+          node --test tests/arena-animals-v298.cjs tests/multiplayer-audio-v299.cjs
+          node tests/arena-audio-v299.cjs
       - name: Install browser
         timeout-minutes: 3
         # Hosted Ubuntu already supplies Chromium libraries; these tests are headless.
         run: npx playwright install --only-shell chromium
+      - name: Sampled audio playback, mobile controls and lifecycle
+        run: node tests/arena-audio-browser-v299.cjs
       - name: Arena, mobile layouts and combat poses
         env:
           LUDUS_REALISM_TEST: '1'

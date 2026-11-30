@@ -1,0 +1,39 @@
+#modePage .heading { position: relative; }
+.animal-practice-entry, #animalPracticeSelect {
+  border: 1px solid var(--arena-gold, #b99857);
+  border-radius: 4px;
+  background: #421e19;
+  color: #fff0cb;
+  font: inherit;
+  line-height: 1.15;
+  padding: .36em .65em;
+}
+.animal-practice-entry {
+  position: absolute;
+  inset: 50% auto auto calc(50% + clamp(98px, 16vw, 188px));
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: clamp(10px, 2.7dvh, 14px);
+  cursor: pointer;
+}
+body:has(#tab-single[aria-selected="false"]) .animal-practice-entry { display: none; }
+#animalPracticeChoice:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(11px, 2.8dvh, 14px);
+  border-radius: 5px;
+  padding: 2px 5px 2px 8px;
+  background: #fffcf2ed;
+  color: #701523;
+}
+@layer preparation-v297 {
+  body[data-roman-screen="savas"][data-preparation-mode="animals"] #setupPage > .heading {
+    flex-direction: row !important;
+    gap: clamp(6px, 2vw, 16px);
+  }
+}
+.animal-practice-entry:focus-visible, #animalPracticeSelect:focus-visible {
+  outline: 2px solid #fff0ba;
+  outline-offset: 3px;
+}

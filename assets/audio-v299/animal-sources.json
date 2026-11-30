@@ -1,0 +1,816 @@
+{
+  "version": 299,
+  "created": "2026-12-01",
+  "note": "Recorded calls edited for gameplay. Hurt variants are short vocal-response designs made from these normal calls; no claim of authentic wounded-animal recordings. Publicly served Freesound preview MP3s are used; OpenGameArt FLACs are used for jaguar and bear. All recordings are species-specific.",
+  "sources": {
+    "lion": {
+      "file": "lion-source.mp3",
+      "title": "Lion loud.mp3",
+      "author": "Bidone",
+      "url": "https://freesound.org/people/Bidone/sounds/69570/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Lion bellow field recording",
+      "sourceSha256": "06b264d47dedc4006aad696166ccb6921f299c74c8088cf5155f32b34a439c0c",
+      "downloadUrl": "https://cdn.freesound.org/previews/69/69570_706955-lq.mp3"
+    },
+    "tiger_roar": {
+      "file": "tiger_roar-source.mp3",
+      "title": "Tiger Roar",
+      "author": "lauramellis",
+      "url": "https://freesound.org/people/lauramellis/sounds/263115/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Tiger roar recorded at Louisville Zoo",
+      "sourceSha256": "66288f708011b7daa7f2cd2f4a3b3fb2e42253357ad0cb537b1eaefc3e82b83e",
+      "downloadUrl": "https://cdn.freesound.org/previews/263/263115_672090-lq.mp3"
+    },
+    "tiger": {
+      "file": "tiger-source.mp3",
+      "title": "Tiger.mp3",
+      "author": "Bidone",
+      "url": "https://freesound.org/people/Bidone/sounds/67357/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Tiger cry field recording",
+      "sourceSha256": "8dd6373b4ec3c928b315e109d3799930bb8049d987faf28ed9df55147d224c4f",
+      "downloadUrl": "https://cdn.freesound.org/previews/67/67357_706955-lq.mp3"
+    },
+    "elephant": {
+      "file": "elephant-source.mp3",
+      "title": "Elephant Trumpets Growls.flac",
+      "author": "D.jones",
+      "url": "https://freesound.org/people/D.jones/sounds/527845/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Uploader describes sound of elephant; recording location not stated",
+      "sourceSha256": "f8875d888d693aea39b9640058422cda2aaf9015c7a899408f0556f691d6d78f",
+      "downloadUrl": "https://cdn.freesound.org/previews/527/527845_11431915-lq.mp3"
+    },
+    "boar": {
+      "file": "boar-source.mp3",
+      "title": "wild boar squeak field recording with tascam dr-70d & Rode NTG4+",
+      "author": "Garuda1982",
+      "url": "https://freesound.org/people/Garuda1982/sounds/425241/",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Wild boar field recording, Leipzig, Germany",
+      "sourceSha256": "d4bfd040d32b3ffb8e1840c85466280b56f47ee49a4402c6f57260c1a5ccc0bb",
+      "downloadUrl": "https://cdn.freesound.org/previews/425/425241_2061858-lq.mp3"
+    },
+    "jaguar": {
+      "file": "jaguar/jaguar_saw.flac",
+      "title": "Jaguar Saw",
+      "author": "About Zoos; audio extraction by AntumDeluge",
+      "url": "https://opengameart.org/content/jaguar-saw",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "recording": "Jaguar sawing call; source video https://www.youtube.com/watch?v=VJ0RCZXu0v4",
+      "authorUrl": "https://aboutzoos.info/",
+      "sourceSha256": "50f48a45e9d98c93365f6d81da983e7d9fd90216141475fb0873b1a40e885627"
+    },
+    "bear1": {
+      "file": "bear/flac/bear_01.flac",
+      "title": "Bear Growls (bear_01)",
+      "author": "U.S. Fish & Wildlife Service; audio preparation by AntumDeluge",
+      "url": "https://opengameart.org/content/bear-growls",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Bear growl from U.S. Fish & Wildlife Service",
+      "sourceSha256": "892069341b0d6392112811f3be0f24e834d5089060d860cbbb778a8eb2c3d146"
+    },
+    "bear2": {
+      "file": "bear/flac/bear_02.flac",
+      "title": "Bear Growls (bear_02)",
+      "author": "U.S. Fish & Wildlife Service; audio preparation by AntumDeluge",
+      "url": "https://opengameart.org/content/bear-growls",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Bear growl from U.S. Fish & Wildlife Service",
+      "sourceSha256": "fd0bbf205b1e18e4ce612c39417019b8f06aadf7dc7886ec84ea1d765792eeca"
+    }
+  },
+  "files": [
+    {
+      "file": "animals/lion-call-1.mp3",
+      "species": "lion",
+      "role": "call",
+      "sourceId": "lion",
+      "sourceUrl": "https://freesound.org/people/Bidone/sounds/69570/",
+      "author": "Bidone",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 11.5,
+        "sourceEndSeconds": 13.2,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 21359,
+      "decodedSeconds": 1.7,
+      "peak": 0.5698633790016174,
+      "rms": 0.13122589886188507,
+      "sha256": "c31ae68e20e69564a16c3f7cb767247976f28a87264feb49c00a201f766856ba",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.750204"
+        }
+      }
+    },
+    {
+      "file": "animals/lion-call-2.mp3",
+      "species": "lion",
+      "role": "call",
+      "sourceId": "lion",
+      "sourceUrl": "https://freesound.org/people/Bidone/sounds/69570/",
+      "author": "Bidone",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 14.01,
+        "sourceEndSeconds": 15.8,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 22300,
+      "decodedSeconds": 1.79,
+      "peak": 0.5698418021202087,
+      "rms": 0.12401846051216125,
+      "sha256": "9e5fb2a71d91f2eae83b126432cb55fda9eb1805c50c9d0c8cab85cb02499018",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.828571"
+        }
+      }
+    },
+    {
+      "file": "animals/lion-hurt-1.mp3",
+      "species": "lion",
+      "role": "hurt",
+      "sourceId": "lion",
+      "sourceUrl": "https://freesound.org/people/Bidone/sounds/69570/",
+      "author": "Bidone",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 25.3,
+        "sourceEndSeconds": 26.05,
+        "playbackRate": 1.06,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 9448,
+      "decodedSeconds": 0.7075510204081633,
+      "peak": 0.5701201558113098,
+      "rms": 0.1897873729467392,
+      "sha256": "7a6d5c106278e1f1a204f9cc196c3b854be22abc358bc42673964ffe08643314",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.757551"
+        }
+      }
+    },
+    {
+      "file": "animals/tiger-call-1.mp3",
+      "species": "tiger",
+      "role": "call",
+      "sourceId": "tiger_roar",
+      "sourceUrl": "https://freesound.org/people/lauramellis/sounds/263115/",
+      "author": "lauramellis",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.98,
+        "sourceEndSeconds": 2.35,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 17284,
+      "decodedSeconds": 1.37,
+      "peak": 0.5696479678153992,
+      "rms": 0.09920453280210495,
+      "sha256": "5c0facf8d328a6e324f070b632282910fc4f476dedf0e2e99673bd87a1fdbbb0",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.410612"
+        }
+      }
+    },
+    {
+      "file": "animals/tiger-call-2.mp3",
+      "species": "tiger",
+      "role": "call",
+      "sourceId": "tiger",
+      "sourceUrl": "https://freesound.org/people/Bidone/sounds/67357/",
+      "author": "Bidone",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.18,
+        "sourceEndSeconds": 0.98,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 10388,
+      "decodedSeconds": 0.8,
+      "peak": 0.5705502033233643,
+      "rms": 0.11541123688220978,
+      "sha256": "ac32aeb68d33fe7df9b562347ba6812fc1c5c07b4c5a7290ccd93c6737180fba",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.835918"
+        }
+      }
+    },
+    {
+      "file": "animals/tiger-hurt-1.mp3",
+      "species": "tiger",
+      "role": "hurt",
+      "sourceId": "tiger",
+      "sourceUrl": "https://freesound.org/people/Bidone/sounds/67357/",
+      "author": "Bidone",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.22,
+        "sourceEndSeconds": 0.78,
+        "playbackRate": 1.06,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 7253,
+      "decodedSeconds": 0.5283219954648526,
+      "peak": 0.5699564814567566,
+      "rms": 0.1369805634021759,
+      "sha256": "72fa1a70f9fed19a3aa15408680949613d7ddaf5e621f9280145f631c742917b",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.574694"
+        }
+      }
+    },
+    {
+      "file": "animals/jaguar-call-1.mp3",
+      "species": "jaguar",
+      "role": "call",
+      "sourceId": "jaguar",
+      "sourceUrl": "https://opengameart.org/content/jaguar-saw",
+      "author": "About Zoos; audio extraction by AntumDeluge",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.06,
+        "sourceEndSeconds": 1.24,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 15090,
+      "decodedSeconds": 1.18,
+      "peak": 0.5698490142822266,
+      "rms": 0.032373782247304916,
+      "sha256": "9d90dfbd062e70e4aa26617e4ec728ff79505a5ea7867e2ee4ec01d806feb340",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.227755"
+        }
+      }
+    },
+    {
+      "file": "animals/jaguar-call-2.mp3",
+      "species": "jaguar",
+      "role": "call",
+      "sourceId": "jaguar",
+      "sourceUrl": "https://opengameart.org/content/jaguar-saw",
+      "author": "About Zoos; audio extraction by AntumDeluge",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.62,
+        "sourceEndSeconds": 1.2,
+        "playbackRate": 0.97,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 7880,
+      "decodedSeconds": 0.5979591836734693,
+      "peak": 0.5651953220367432,
+      "rms": 0.03957555070519447,
+      "sha256": "a22fa97cef6c9545fcd951037139fb57a248e3e1f089e7a21ebc136ffad65980",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.626939"
+        }
+      }
+    },
+    {
+      "file": "animals/jaguar-hurt-1.mp3",
+      "species": "jaguar",
+      "role": "hurt",
+      "sourceId": "jaguar",
+      "sourceUrl": "https://opengameart.org/content/jaguar-saw",
+      "author": "About Zoos; audio extraction by AntumDeluge",
+      "license": "CC-BY-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.1,
+        "sourceEndSeconds": 0.45,
+        "playbackRate": 1.04,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 4746,
+      "decodedSeconds": 0.33653061224489794,
+      "peak": 0.5699729323387146,
+      "rms": 0.06243768706917763,
+      "sha256": "d8cc7954e095d38dcd204b0d901d7daae0b90c9ae7d7e2ad7cc6ebd44affad59",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.365714"
+        }
+      }
+    },
+    {
+      "file": "animals/elephant-call-1.mp3",
+      "species": "elephant",
+      "role": "call",
+      "sourceId": "elephant",
+      "sourceUrl": "https://freesound.org/people/D.jones/sounds/527845/",
+      "author": "D.jones",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.07,
+        "sourceEndSeconds": 1.25,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 15090,
+      "decodedSeconds": 1.18,
+      "peak": 0.5543500781059265,
+      "rms": 0.16199611127376556,
+      "sha256": "78f565ee373a412514d4b044e68535eeae1354c3cde06802f4d418001769a72b",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.227755"
+        }
+      }
+    },
+    {
+      "file": "animals/elephant-call-2.mp3",
+      "species": "elephant",
+      "role": "call",
+      "sourceId": "elephant",
+      "sourceUrl": "https://freesound.org/people/D.jones/sounds/527845/",
+      "author": "D.jones",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.15,
+        "sourceEndSeconds": 1.2,
+        "playbackRate": 0.96,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 13836,
+      "decodedSeconds": 1.0937641723356009,
+      "peak": 0.5845849514007568,
+      "rms": 0.17200888693332672,
+      "sha256": "671602b2d2a24a0d816b3c09b10df41eb9e637cecb114ffc36a262a5e8b789ec",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.123265"
+        }
+      }
+    },
+    {
+      "file": "animals/elephant-hurt-1.mp3",
+      "species": "elephant",
+      "role": "hurt",
+      "sourceId": "elephant",
+      "sourceUrl": "https://freesound.org/people/D.jones/sounds/527845/",
+      "author": "D.jones",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.34,
+        "sourceEndSeconds": 0.9,
+        "playbackRate": 1.06,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 7253,
+      "decodedSeconds": 0.5283219954648526,
+      "peak": 0.5708825588226318,
+      "rms": 0.18739962577819824,
+      "sha256": "d7523194def1aee35ea38cfc780ab6ccf26efb9de00c84295ae4137423af6ec8",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.574694"
+        }
+      }
+    },
+    {
+      "file": "animals/boar-call-1.mp3",
+      "species": "boar",
+      "role": "call",
+      "sourceId": "boar",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/425241/",
+      "author": "Garuda1982",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 2.85,
+        "sourceEndSeconds": 5.35,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 30764,
+      "decodedSeconds": 2.5,
+      "peak": 0.5760148763656616,
+      "rms": 0.049217820167541504,
+      "sha256": "568e9579f52b89a9e4c076398c989e4f2fd0e46f23dbaf921c13649c23806849",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "2.533878"
+        }
+      }
+    },
+    {
+      "file": "animals/boar-call-2.mp3",
+      "species": "boar",
+      "role": "call",
+      "sourceId": "boar",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/425241/",
+      "author": "Garuda1982",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 23.94,
+        "sourceEndSeconds": 25.25,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 16657,
+      "decodedSeconds": 1.31,
+      "peak": 0.5729671716690063,
+      "rms": 0.1633969098329544,
+      "sha256": "a41ec1381d55f0ff24e0a78df003bd2d075c70c770fdd8229f427a4c88d7bbac",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.358367"
+        }
+      }
+    },
+    {
+      "file": "animals/boar-hurt-1.mp3",
+      "species": "boar",
+      "role": "hurt",
+      "sourceId": "boar",
+      "sourceUrl": "https://freesound.org/people/Garuda1982/sounds/425241/",
+      "author": "Garuda1982",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 25.73,
+        "sourceEndSeconds": 26.6,
+        "playbackRate": 1.04,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 11015,
+      "decodedSeconds": 0.8369841269841269,
+      "peak": 0.5727722644805908,
+      "rms": 0.13123974204063416,
+      "sha256": "6acead0bf199ee3955ec5a9a4422348981004be9f6511b4dd6028c383bad4921",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.888163"
+        }
+      }
+    },
+    {
+      "file": "animals/bear-call-1.mp3",
+      "species": "bear",
+      "role": "call",
+      "sourceId": "bear1",
+      "sourceUrl": "https://opengameart.org/content/bear-growls",
+      "author": "U.S. Fish & Wildlife Service; audio preparation by AntumDeluge",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.035,
+        "sourceEndSeconds": 1.04,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 12896,
+      "decodedSeconds": 1.0049886621315194,
+      "peak": 0.5719705820083618,
+      "rms": 0.19711075723171234,
+      "sha256": "cf4cda78e82261c62c194d3d7e6eb7cff44862d9cc3a3aa7c09d7abff9abe41e",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.044898"
+        }
+      }
+    },
+    {
+      "file": "animals/bear-call-2.mp3",
+      "species": "bear",
+      "role": "call",
+      "sourceId": "bear2",
+      "sourceUrl": "https://opengameart.org/content/bear-growls",
+      "author": "U.S. Fish & Wildlife Service; audio preparation by AntumDeluge",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.04,
+        "sourceEndSeconds": 1.17,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 14463,
+      "decodedSeconds": 1.13,
+      "peak": 0.5694898962974548,
+      "rms": 0.15193350613117218,
+      "sha256": "99a96f96e5cedef06c5b69e6b7766d5a4545342e0f973f577c44290de8016043",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.175510"
+        }
+      }
+    },
+    {
+      "file": "animals/bear-hurt-1.mp3",
+      "species": "bear",
+      "role": "hurt",
+      "sourceId": "bear2",
+      "sourceUrl": "https://opengameart.org/content/bear-growls",
+      "author": "U.S. Fish & Wildlife Service; audio preparation by AntumDeluge",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.08,
+        "sourceEndSeconds": 0.59,
+        "playbackRate": 1.06,
+        "mono": true,
+        "highpassHz": 45,
+        "lowpassHz": 10000,
+        "fadeInSeconds": 0.014,
+        "fadeOutSeconds": 0.09,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 6626,
+      "decodedSeconds": 0.48113378684807256,
+      "peak": 0.571203351020813,
+      "rms": 0.17104339599609375,
+      "sha256": "e8ec75e17a57ab97bc3e1e284f6f6ca49fdbd0536f0dd7f4ab31c687b017c38c",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.522449"
+        }
+      }
+    }
+  ],
+  "totalBytes": 244348
+}

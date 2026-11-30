@@ -1,0 +1,679 @@
+{
+  "version": 299,
+  "license": "CC0-1.0 selected for every source",
+  "audition": "No human listening audition performed in this execution; verified decode, levels, duration, source descriptions and loop continuity numerically.",
+  "sources": {
+    "cheer": {
+      "title": "Crowd Cheering",
+      "author": "SoundsExciting",
+      "page": "https://freesound.org/people/SoundsExciting/sounds/365132/",
+      "download": [
+        "https://cdn.freesound.org/previews/365/365132_3279490-hq.mp3"
+      ],
+      "proof": "Creative Commons 0; excited medium size crowd cheering, clapping and woo-ing. Public HQ preview downloaded.",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "cloth": {
+      "title": "Footsteps Leather, Cloth, Armor",
+      "author": "HaelDB",
+      "page": "https://opengameart.org/content/footsteps-leather-cloth-armor",
+      "download": [
+        "https://opengameart.org/sites/default/files/footsteps.zip"
+      ],
+      "proof": "License(s): OGA-BY 3.0; CC0. CC0 option selected.",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "foley": {
+      "title": "RPG Sound Pack",
+      "author": "artisticdude",
+      "page": "https://opengameart.org/content/rpg-sound-pack",
+      "download": [
+        "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+      ],
+      "proof": "License(s): CC0",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "hits": {
+      "title": "37 hits/punches",
+      "author": "Independent.nu (submitted by qubodup)",
+      "page": "https://opengameart.org/content/37-hitspunches",
+      "download": [
+        "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+      ],
+      "proof": "License(s): CC0",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "rumble": {
+      "title": "Crowd talking / murmur",
+      "author": "trezz77",
+      "page": "https://freesound.org/people/trezz77/sounds/546676/",
+      "download": [
+        "https://cdn.freesound.org/previews/546/546676_5637404-hq.mp3"
+      ],
+      "proof": "Creative Commons 0; recorded in a large theatre foyer. Public HQ preview downloaded, not the original WAV.",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "sand": {
+      "title": "sand slide on glass FF677.aif",
+      "author": "martinimeniscus",
+      "page": "https://freesound.org/people/martinimeniscus/sounds/199396/",
+      "download": [
+        "https://cdn.freesound.org/previews/199/199396_2320755-hq.mp3"
+      ],
+      "proof": "Creative Commons 0. Public HQ preview downloaded.",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "shield": {
+      "title": "10 Impact/Shield Blocks",
+      "author": "StarNinjas",
+      "page": "https://opengameart.org/content/10-impactshield-blocks",
+      "download": [
+        "https://opengameart.org/sites/default/files/impact_-_starninjas.zip"
+      ],
+      "proof": "License(s): CC0",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "sword": {
+      "title": "20 Sword Sound Effects (Attacks and Clashes)",
+      "author": "StarNinjas",
+      "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "download": [
+        "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip",
+        "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+      ],
+      "proof": "License(s): CC0",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    },
+    "voices": {
+      "title": "Male Grunt/Yelling sounds",
+      "author": "HaelDB",
+      "page": "https://opengameart.org/content/male-gruntyelling-sounds",
+      "download": [
+        "https://opengameart.org/sites/default/files/yelling%20sounds.zip"
+      ],
+      "proof": "License(s): OGA-BY 3.0; CC0. CC0 option selected.",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "checked_on": "2026-12-01"
+    }
+  },
+  "files": [
+    {
+      "file": "sword-clash-1.mp3",
+      "sources": [
+        "sword"
+      ],
+      "input_files": [
+        "sword/sword_clash.1.ogg"
+      ],
+      "transformations": [
+        "Trim source silence; EQ metallic edge",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.6423125,
+      "encoded_duration": 0.684,
+      "bytes": 5804,
+      "sha256": "b7911d7a4fab19c7de82713448a86ec72fea79b83d702e000b4ee6129a18ce7e",
+      "decoded_peak_dbfs": -3.74,
+      "decoded_rms_dbfs": -23.54,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "sword-clash-2.mp3",
+      "sources": [
+        "sword"
+      ],
+      "input_files": [
+        "sword/sword_clash.4.ogg"
+      ],
+      "transformations": [
+        "Trim source silence; EQ metallic edge",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.340125,
+      "encoded_duration": 0.396,
+      "bytes": 3500,
+      "sha256": "92f5a4ee37c73f862cc14b3359f6acd38e8f22766e444d9057e66255be596957",
+      "decoded_peak_dbfs": -5.29,
+      "decoded_rms_dbfs": -23.82,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "sword-clash-3.mp3",
+      "sources": [
+        "sword"
+      ],
+      "input_files": [
+        "sword/sword_clash.7.ogg"
+      ],
+      "transformations": [
+        "Trim source silence; EQ metallic edge",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.36634375,
+      "encoded_duration": 0.432,
+      "bytes": 3788,
+      "sha256": "389003c52cf911fa78719bd161c1981300d5ef906dc34267bf7f5aaae9e2a901",
+      "decoded_peak_dbfs": -3.06,
+      "decoded_rms_dbfs": -24.59,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "shield-hit-1.mp3",
+      "sources": [
+        "shield",
+        "sword"
+      ],
+      "input_files": [
+        "shield/impact.2.ogg",
+        "sword/sword_clash.2.ogg"
+      ],
+      "transformations": [
+        "Designed wood/leather shield thunk plus quiet metal rim accent; both are recorded foley",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.4071875,
+      "encoded_duration": 0.468,
+      "bytes": 4076,
+      "sha256": "c6d7bac33bcfbc934516d12ec0dc05df813be5ed60e0ba661d669003bea2497a",
+      "decoded_peak_dbfs": -3.99,
+      "decoded_rms_dbfs": -30.17,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "shield-hit-2.mp3",
+      "sources": [
+        "shield",
+        "sword"
+      ],
+      "input_files": [
+        "shield/impact.5.ogg",
+        "sword/sword_clash.5.ogg"
+      ],
+      "transformations": [
+        "Designed wood/leather shield thunk plus quiet metal rim accent; both are recorded foley",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.34078125,
+      "encoded_duration": 0.396,
+      "bytes": 3500,
+      "sha256": "6b9bf206efa319891c35a23ec04a99913fcf1e4b245eb2b258a6fd9277370cd0",
+      "decoded_peak_dbfs": -5.1,
+      "decoded_rms_dbfs": -26.44,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "shield-hit-3.mp3",
+      "sources": [
+        "shield",
+        "sword"
+      ],
+      "input_files": [
+        "shield/impact.8.ogg",
+        "sword/sword_clash.8.ogg"
+      ],
+      "transformations": [
+        "Designed wood/leather shield thunk plus quiet metal rim accent; both are recorded foley",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.32403125,
+      "encoded_duration": 0.396,
+      "bytes": 3500,
+      "sha256": "cd001cbcaa82d4a8c71ae0db81e80bce11dbf696f5a12d2c0ea12e27d91400a3",
+      "decoded_peak_dbfs": -4.22,
+      "decoded_rms_dbfs": -27.17,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "swing-1.mp3",
+      "sources": [
+        "foley"
+      ],
+      "input_files": [
+        "foley/RPG Sound Pack/battle/swing.wav"
+      ],
+      "transformations": [
+        "Trim silence; natural weapon swoosh",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.149125,
+      "encoded_duration": 0.216,
+      "bytes": 2060,
+      "sha256": "e66ed152bc17b63aaa27a370e65cfda6401c56f6ac047cac8f575afe12be654f",
+      "decoded_peak_dbfs": -4.37,
+      "decoded_rms_dbfs": -22.77,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "swing-2.mp3",
+      "sources": [
+        "foley"
+      ],
+      "input_files": [
+        "foley/RPG Sound Pack/battle/swing2.wav"
+      ],
+      "transformations": [
+        "Trim silence; natural weapon swoosh",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.13321875,
+      "encoded_duration": 0.18,
+      "bytes": 1772,
+      "sha256": "2187fbe4bdb4f60328eaa3be69e76e7840ea46ecbe633d15e51db6bf309f5a80",
+      "decoded_peak_dbfs": -4.38,
+      "decoded_rms_dbfs": -20.21,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "swing-3.mp3",
+      "sources": [
+        "foley"
+      ],
+      "input_files": [
+        "foley/RPG Sound Pack/battle/swing3.wav"
+      ],
+      "transformations": [
+        "Trim silence; natural weapon swoosh",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.1205625,
+      "encoded_duration": 0.18,
+      "bytes": 1772,
+      "sha256": "d117ded0bafdca12b910dcaf699a516da7a03581f67be5796a012da881df8a4f",
+      "decoded_peak_dbfs": -4.37,
+      "decoded_rms_dbfs": -19.26,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "attack-breath-1.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt3.wav"
+      ],
+      "transformations": [
+        "Short recorded male effort grunt; no words; high-pass and trim",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.5,
+      "encoded_duration": 0.54,
+      "bytes": 4652,
+      "sha256": "fc02889d682fc9c64a833fbed7df484627a59af498fca7775f771feae19edef7",
+      "decoded_peak_dbfs": -3.97,
+      "decoded_rms_dbfs": -17.88,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "attack-breath-2.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt4.wav"
+      ],
+      "transformations": [
+        "Short recorded male effort grunt; no words; high-pass and trim",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.252125,
+      "encoded_duration": 0.324,
+      "bytes": 2924,
+      "sha256": "d52d056dbe68c994710d629e79a6db21311b60b4a3c1f60e56cf6bab7a45c69a",
+      "decoded_peak_dbfs": -4.77,
+      "decoded_rms_dbfs": -17.79,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "attack-breath-3.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt5.wav"
+      ],
+      "transformations": [
+        "Short recorded male effort grunt; no words; high-pass and trim",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.364,
+      "encoded_duration": 0.432,
+      "bytes": 3788,
+      "sha256": "5de46ee1289ec3a53554c9cbcc64f51a89861fc43e23cf829334110032558028",
+      "decoded_peak_dbfs": -4.72,
+      "decoded_rms_dbfs": -18.88,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "gladiator-hurt-1.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt1.wav"
+      ],
+      "transformations": [
+        "Recorded male grunt adapted as short hurt response; trim to at most 0.85 s",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.41425,
+      "encoded_duration": 0.468,
+      "bytes": 4076,
+      "sha256": "4b0a2f5152f80f5dbc884966d03a2b66210adc1875deb33e6e7046b582a9c60b",
+      "decoded_peak_dbfs": -4.11,
+      "decoded_rms_dbfs": -14.26,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "gladiator-hurt-2.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt2.wav"
+      ],
+      "transformations": [
+        "Recorded male grunt adapted as short hurt response; trim to at most 0.85 s",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.6763125,
+      "encoded_duration": 0.72,
+      "bytes": 6092,
+      "sha256": "7eaea21960f5de6a15d8f27db85be58139c51c9309d1d6ed20ae9c747e426761",
+      "decoded_peak_dbfs": -4.43,
+      "decoded_rms_dbfs": -23.38,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "gladiator-hurt-3.mp3",
+      "sources": [
+        "voices"
+      ],
+      "input_files": [
+        "voices/yelling sounds/3grunt6.wav"
+      ],
+      "transformations": [
+        "Recorded male grunt adapted as short hurt response; trim to at most 0.85 s",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.85,
+      "encoded_duration": 0.9,
+      "bytes": 7532,
+      "sha256": "0858d2f92d57eab220637278d5a553f12ff9824aba072d12854c04c21730f7f3",
+      "decoded_peak_dbfs": -4.48,
+      "decoded_rms_dbfs": -22.09,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "roll-1.mp3",
+      "sources": [
+        "foley",
+        "cloth",
+        "sand"
+      ],
+      "input_files": [
+        "foley/RPG Sound Pack/inventory/cloth-heavy.wav",
+        "cloth/footsteps/step_lth1.ogg",
+        "sand-199396_2320755-hq.mp3"
+      ],
+      "transformations": [
+        "Designed roll from recorded cloth/leather + short sand slide; staggered body landing; no synthetic noise",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.86,
+      "encoded_duration": 0.9,
+      "bytes": 7532,
+      "sha256": "49d4cc6de4945f8356bb02046482229aa726c19a73f6f347b1dd0b6bf3a4b25a",
+      "decoded_peak_dbfs": -4.37,
+      "decoded_rms_dbfs": -24.3,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "roll-2.mp3",
+      "sources": [
+        "foley",
+        "cloth",
+        "sand"
+      ],
+      "input_files": [
+        "foley/RPG Sound Pack/inventory/cloth.wav",
+        "cloth/footsteps/step_lth2.ogg",
+        "sand-199396_2320755-hq.mp3"
+      ],
+      "transformations": [
+        "Designed roll from recorded cloth/leather + short sand slide; staggered body landing; no synthetic noise",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.86,
+      "encoded_duration": 0.9,
+      "bytes": 7532,
+      "sha256": "0c17c8b6184e01654c73bfc43716c577efa6ea4e03def6380006a2d203683056",
+      "decoded_peak_dbfs": -4.0,
+      "decoded_rms_dbfs": -26.37,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "crowd-loop.mp3",
+      "sources": [
+        "rumble"
+      ],
+      "input_files": [
+        "rumble-546676_5637404-hq.mp3"
+      ],
+      "transformations": [
+        "Two recorded theatre-foyer crowd segments (6-27s,34-55s) layered; second stereo channels swapped",
+        "High-pass 180 Hz, low-pass 2400 Hz to distance the crowd; no added speech or music",
+        "One-second circular crossfade, 20 s loop; 8 ms boundary fades suppress MP3 encoder edge transients. Use decoded AudioBufferSource looping.",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": true,
+      "pcm_duration": 20.0,
+      "encoded_duration": 20.052,
+      "bytes": 241100,
+      "sha256": "04b99462af70d02fd9f5009b298bac91015b9456848e56dc4a6d574c670c82c5",
+      "decoded_peak_dbfs": -9.63,
+      "decoded_rms_dbfs": -27.02,
+      "clipped_samples": 0,
+      "channels": 2
+    },
+    {
+      "file": "crowd-cheer-1.mp3",
+      "sources": [
+        "cheer"
+      ],
+      "input_files": [
+        "cheer-365132_3279490-hq.mp3"
+      ],
+      "transformations": [
+        "Crowd reaction excerpt 1.2-3.6s; fade in/out; distant EQ",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 2.39996875,
+      "encoded_duration": 2.448,
+      "bytes": 29852,
+      "sha256": "d42ddfd795608226a2e76f82c22ca6c1269ce5f49cd9881ef3001102d4f9d392",
+      "decoded_peak_dbfs": -4.3,
+      "decoded_rms_dbfs": -19.02,
+      "clipped_samples": 0,
+      "channels": 2
+    },
+    {
+      "file": "crowd-cheer-2.mp3",
+      "sources": [
+        "cheer"
+      ],
+      "input_files": [
+        "cheer-365132_3279490-hq.mp3"
+      ],
+      "transformations": [
+        "Crowd reaction excerpt 5.8-8.8s; fade in/out; distant EQ",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 3.0,
+      "encoded_duration": 3.06,
+      "bytes": 37196,
+      "sha256": "0c4ecaa94d3b65ed2893c3cbab4590ff7a590fa9f86b02fb919afdf685f0ea71",
+      "decoded_peak_dbfs": -4.45,
+      "decoded_rms_dbfs": -20.03,
+      "clipped_samples": 0,
+      "channels": 2
+    },
+    {
+      "file": "body-hit-1.mp3",
+      "sources": [
+        "hits"
+      ],
+      "input_files": [
+        "hits/hits/hit01.mp3.flac"
+      ],
+      "transformations": [
+        "Recorded foley impact, trimmed and EQ for body contact",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.56784375,
+      "encoded_duration": 0.612,
+      "bytes": 5228,
+      "sha256": "3a4938ef4e77971bcd8ac9dc6b0dcc2b0b4f9b80ad3d895296b7465235e77f64",
+      "decoded_peak_dbfs": -4.6,
+      "decoded_rms_dbfs": -21.85,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "body-hit-2.mp3",
+      "sources": [
+        "hits"
+      ],
+      "input_files": [
+        "hits/hits/hit02.mp3.flac"
+      ],
+      "transformations": [
+        "Recorded foley impact, trimmed and EQ for body contact",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.66859375,
+      "encoded_duration": 0.72,
+      "bytes": 6092,
+      "sha256": "6dd25532a25d5436a4060462dbc50d6b1238dc169216875eed20cf225cc53942",
+      "decoded_peak_dbfs": -4.03,
+      "decoded_rms_dbfs": -23.15,
+      "clipped_samples": 0,
+      "channels": 1
+    },
+    {
+      "file": "body-hit-3.mp3",
+      "sources": [
+        "hits"
+      ],
+      "input_files": [
+        "hits/hits/hit03.mp3.flac"
+      ],
+      "transformations": [
+        "Recorded foley impact, trimmed and EQ for body contact",
+        "32 kHz MP3, 96 kb/s stereo or 64 kb/s mono",
+        "DC-safe micro fades for one-shots; peak headroom -4 dB (-9 dB crowd loop)"
+      ],
+      "loop": false,
+      "pcm_duration": 0.5963125,
+      "encoded_duration": 0.648,
+      "bytes": 5516,
+      "sha256": "b1e489e73b468bb143cd1c02c04d8d810dfa9a9ec85e35c52a71751f219e2631",
+      "decoded_peak_dbfs": -4.61,
+      "decoded_rms_dbfs": -22.96,
+      "clipped_samples": 0,
+      "channels": 1
+    }
+  ],
+  "total_bytes": 398884,
+  "validation": {
+    "all_outputs_ffprobe_and_decode": true,
+    "all_outputs_no_clipped_samples": true,
+    "crowd_pcm_frames": 640000,
+    "crowd_target_frames": 640000,
+    "crowd_loop_boundary_step": [
+      0.00044804447679780424,
+      0.0002561511646490544
+    ],
+    "crowd_ordinary_step_999_percentile": [
+      0.026058636605739594,
+      0.02469804137945175
+    ],
+    "subjective_listening": false
+  }
+}

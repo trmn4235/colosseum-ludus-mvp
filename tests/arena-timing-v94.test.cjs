@@ -65,7 +65,7 @@ test('combo changes and restarted actions render before the distant pose deadlin
 
 function simulation(fps,withImpacts){
  const frameStart=source.indexOf('function frame(now)'),activeBlock=block(source.indexOf('if(active()){',frameStart)),events=block(source.indexOf('function events(){'));
- const context=vm.createContext({performance:{now:()=>0},active:()=>true,worldInput:()=>({}),syncSurvivalWave(){},floating(){},burst(){},audio(){},Math,combat:{time:0,ticks:0,fighters:[{id:0,x:0}],pending:[],tick(dt){this.time+=dt;this.ticks++;this.fighters[0].x+=dt*4.2;},drain(){return this.pending.splice(0);}}});
+ const context=vm.createContext({performance:{now:()=>0},active:()=>true,worldInput:()=>({}),syncSurvivalWave(){},floating(){},burst(){},arenaSound:{handle(){}},cameraYaw:Math.PI,naval:null,Math,combat:{time:0,ticks:0,fighters:[{id:0,x:0}],pending:[],tick(dt){this.time+=dt;this.ticks++;this.fighters[0].x+=dt*4.2;},drain(){return this.pending.splice(0);}}});
  vm.runInContext(fs.readFileSync(path.join(root,'arena-motion-stability-v165.js'),'utf8'),context);
  vm.runInContext('const motionTimeline=ArenaMotionStability.createTimeline();let accumulator=0,queuedAttack=null,hitStop=0,shake=0,hitUntil=0;'+events+';function step(now,dt){'+activeBlock+'}',context);
  const types=['hit','block','parry','bashhit'];

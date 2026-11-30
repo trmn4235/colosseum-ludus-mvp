@@ -1,3 +1,50 @@
+/* Audio follows acknowledged server changes, never predicted actions or render frames. */
+var MultiplayerAudioEventsV299=(()=>{
+ 'use strict';
+ const stamp=value=>typeof value==='number'?value:Date.parse(value);
+ function create(){
+  let roomId=null,previous=new Map();
+  function update(room,now,audible=true){
+   if(room?.id!==roomId){roomId=room?.id;previous.clear();}
+   const events=[],present=new Set(),fresh=value=>Number.isFinite(stamp(value))&&now-stamp(value)>=-100&&now-stamp(value)<750;
+   for(const p of room?.players||[]){
+    present.add(p.owner);const old=previous.get(p.owner);
+    const state={serial:Number(p.serial)||0,hit:p.hit_serial==null?(old?.hit||0):Number(p.hit_serial)||0,defense:Number(p.defense_serial)||0,
+     dodge:stamp(p.dodge_at)||0,special:p.special_v261?.id,throw:stamp(p.throw_at)||0,hp:p.hp,received:now,audible:audible&&room.status==='playing'};
+    if(old&&audible&&room.status==='playing'){
+     // V252 omits hit/defense timestamps. Consecutive fresh live snapshots still
+     // acknowledge health and defense changes; gaps and background returns are silent.
+     const eventFresh=value=>Number.isFinite(stamp(value))?fresh(value):room.delta_version===252&&old.audible&&now-old.received>=0&&now-old.received<750&&fresh(room.server_now);
+     const swing=state.serial>old.serial&&fresh(p.swing_at||p.hit_at);
+     if(swing)events.push({type:'swing',id:p.owner,kind:p.strike_weapon});
+     if(state.dodge>old.dodge&&fresh(p.dodge_at)&&(p.dodge_kind||'roll')==='roll')events.push({type:'dodge',id:p.owner});
+     if(state.defense>old.defense&&eventFresh(p.defense_at)&&p.last_defense!=='evade'){
+      const parry=p.last_defense==='perfect'||p.last_defense==='parry';
+      events.push({type:parry?'parry':'block',perfect:p.last_defense==='perfect',id:p.owner,source:p.defense_from});
+     }
+     if((state.hit>old.hit||p.hp<old.hp)&&eventFresh(p.hit_time||p.hit_impact_at)){
+      const slot={head:'helmet',chest:'chest',leftArm:'gloves',rightArm:'gloves',legs:'legs',leftLeg:'legs',rightLeg:'legs'}[p.hit_region||'chest'];
+      const metal=!!slot&&(p.items||[]).some(i=>i.equipped_slot===slot);
+      events.push({type:'hit',id:p.owner,source:p.hit_from,damage:Math.max(0,old.hp-p.hp),metal});
+      if(p.hp<=0&&old.hp>0)events.push({type:'down',id:p.owner,killer:p.hit_from});
+     }
+     const special=p.special_v261,newSpecial=special&&special.id!==old.special&&fresh(special.start);
+     if(newSpecial&&!swing){
+      if(special.kind==='net')events.push({type:'netthrow',id:p.owner});
+      else events.push({type:'swing',id:p.owner,kind:special.weapon});
+     }
+     if(state.throw>old.throw&&fresh(p.throw_at)&&!swing&&!newSpecial)events.push({type:'swing',id:p.owner,kind:p.throw_weapon});
+    }
+    previous.set(p.owner,state);
+   }
+   for(const key of previous.keys())if(!present.has(key))previous.delete(key);
+   return events;
+  }
+  return {update,reset(){roomId=null;previous.clear();}};
+ }
+ return {create};
+})();
+
 var ColosseumEnvironment=(function(){
 'use strict';
 function prepare(source,renderer){
@@ -81,6 +128,24 @@ return {load,prepare};
  let receivedAt=0;
  let owner=null,room=null,pending=false,stopped=false,scene,renderer,renderScale,camera,ready=false,last=performance.now(),keys=new Set(),joy={x:0,z:0},attacks=0,special=false,specialId=null,specialHand=null,specialTarget=null,block=false,failure=0,locked=null,clockOffset=0,attackId=null,inputDirty=false,nextStep=null;
  const models=new Map(),states=new Map(),whipLines=new Map(),projectileViews=new Map();
+ const audioPrefsKey='ludus-arena-audio-v299';
+ const audioPreferences=(()=>{let saved;try{saved=JSON.parse(localStorage.getItem(audioPrefsKey)||'null');}catch{}const level=(v,f)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):f;return {enabled:saved?.enabled!==false,effects:level(saved?.effects,.8),crowd:level(saved?.crowd,.28)};})();
+ const battleAudio=globalThis.ArenaAudioV299?.create({manifest:globalThis.ArenaAudioManifestV299,baseUrl:'assets/audio-v299/',enabled:audioPreferences.enabled});
+ const audioEvents=MultiplayerAudioEventsV299.create();
+ let audioFocused=true,audioConnected=false,audioDeadline=null;
+ function syncAudioScene(){battleAudio?.setScene({active:ready&&!stopped&&audioConnected&&room?.status==='playing'&&performance.now()-receivedAt<3500,paused:!audioFocused,hidden:document.hidden,crowd:true});}
+ function refreshAudioControls(){
+  $('mpSoundEnabled').checked=audioPreferences.enabled;$('mpEffectsVolume').value=Math.round(audioPreferences.effects*100);$('mpCrowdVolume').value=Math.round(audioPreferences.crowd*100);
+  $('mpEffectsValue').textContent=Math.round(audioPreferences.effects*100)+'%';$('mpCrowdValue').textContent=Math.round(audioPreferences.crowd*100)+'%';
+  $('mpSoundSummary').textContent=audioPreferences.enabled?'Ses':'Sessiz';
+ }
+ function saveAudioPreferences(){try{localStorage.setItem(audioPrefsKey,JSON.stringify(audioPreferences));}catch{}battleAudio?.setEnabled(audioPreferences.enabled);battleAudio?.setVolumes(audioPreferences);refreshAudioControls();}
+ $('mpSoundEnabled').onchange=()=>{audioPreferences.enabled=$('mpSoundEnabled').checked;saveAudioPreferences();if(audioPreferences.enabled)battleAudio?.unlock();};
+ for(const [id,key]of [['mpEffectsVolume','effects'],['mpCrowdVolume','crowd']])$(id).oninput=()=>{audioPreferences[key]=Number($(id).value)/100;saveAudioPreferences();};
+ battleAudio?.setVolumes(audioPreferences);battleAudio?.preload(null);refreshAudioControls();
+ const unlockAudio=()=>{audioFocused=true;syncAudioScene();battleAudio?.unlock();};
+ document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
+ window.addEventListener('pagehide',()=>{clearTimeout(audioDeadline);audioConnected=false;battleAudio?.setScene({active:false,hidden:true});audioEvents.reset();});
  const cameraGoal=new THREE.Vector3(),cameraFocus=new THREE.Vector3(),cameraFocusGoal=new THREE.Vector3();
  let cameraFocusReady=false;
  const selection=(()=>{try{return JSON.parse(sessionStorage.getItem('ludus-duel-selection')||'null');}catch{return null;}})();
@@ -131,7 +196,11 @@ return {load,prepare};
  }
  $('duelLootRetry').onclick=loadPapyrusLoot;
  window.addEventListener('online',()=>{if(room?.status==='finished'&&!lootLoaded)loadPapyrusLoot();});
- function showState(data){room=MultiplayerMotion.expandState(data,room);receivedAt=performance.now();refreshState();}
+ function showState(data){room=MultiplayerMotion.expandState(data,room);receivedAt=performance.now();audioConnected=true;refreshState();syncAudioScene();
+  clearTimeout(audioDeadline);audioDeadline=setTimeout(syncAudioScene,3550);
+  const player=states.get(owner),fighters=[...states.values()],events=audioEvents.update(room,Date.now()+clockOffset,!document.hidden&&audioFocused&&!stopped);
+  if(battleAudio&&player){const forward=camera.getWorldDirection(cameraForward),cameraYaw=Math.atan2(forward.x,forward.z);for(const event of events){const id=states.get(event.id)?.id;if(id===undefined)continue;battleAudio.handle({...event,id,source:states.get(event.source)?.id,killer:states.get(event.killer)?.id},fighters,{player,cameraYaw});}}
+ }
  // Target selection redraws the current state without restarting network prediction.
  function refreshState(){syncModels();const p=me(),t=target();if(locked&&!rivals().some(r=>r.owner===locked))locked=null;
   $('selfName').textContent=p?.name||'Sen';$('rivalName').textContent=t?.name||'Hedef seç';$('selfHp').max=p?.maxHp??100;$('rivalHp').max=t?.maxHp??100;$('selfHp').value=p?.hp??100;$('rivalHp').value=t?.hp??100;$('aliveCount').textContent=String(room.players.filter(x=>x.hp>0).length);
@@ -168,7 +237,7 @@ return {load,prepare};
  function inputDirection(){camera.getWorldDirection(cameraForward);return MultiplayerMotion.worldDirection(joy.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),joy.z+(keys.has('KeyW')||keys.has('ArrowUp')?-1:0)+(keys.has('KeyS')||keys.has('ArrowDown')?1:0),cameraForward.x,cameraForward.z);}
  async function step(){if(pending||stopped||!room)return;inputDirty=false;if(document.hidden){setTimeout(step,500);return;}pending=true;const sent=attacks,sentId=attackId,cast=special,castId=specialId,evade=dodge,sentDodge=dodgeId,x=joy.x+(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0),z=joy.z+(keys.has('KeyW')||keys.has('ArrowUp')?-1:0)+(keys.has('KeyS')||keys.has('ArrowDown')?1:0);camera.getWorldDirection(cameraForward);const direction=MultiplayerMotion.worldDirection(x,z,cameraForward.x,cameraForward.z);
   try{const r=await rpc({p_action:'step',p_room:room.id,p_input:{x:direction.x,z:direction.z,attack:sent>0,attack_id:sentId||null,region:attackRegion,hand:cast?specialHand:sent?attackHand:hand,dodge:evade,dodge_id:sentDodge||null,dodge_kind:dodgeKind,block,special:cast,special_id:castId,target:cast?specialTarget:locked||''}});if(r.error)throw r.error;if(sent&&sentId===attackId){attacks=0;attackId=null;}if(cast&&castId===specialId){special=false;specialId=null;specialHand=null;specialTarget=null;}if(evade&&sentDodge===dodgeId){dodge=false;dodgeId=null;}showState(r.data);failure=0;}
-  catch(e){failure++;message('Bağlantı bekleniyor…');if(failure>20){stopped=true;message('Bağlantı koptu. Tekrar bağlan.');$('duelControls').hidden=true;$('mpRetry').hidden=false;}}
+  catch(e){failure++;audioConnected=false;syncAudioScene();message('Bağlantı bekleniyor…');if(failure>20){stopped=true;message('Bağlantı koptu. Tekrar bağlan.');$('duelControls').hidden=true;$('mpRetry').hidden=false;}}
   finally{pending=false;if(!stopped){const moving=joy.x||joy.z||['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys.has(k)),botMatch=rankedRequested&&room?.players.some(p=>p.bot_v249);nextStep=setTimeout(step,inputDirty?0:room?.status==='waiting'?300:botMatch&&moving?50:120);}}
  }
  async function join(){if(pending||!ready||stopped)return;pending=true;stopped=false;message('Maç aranıyor…');try{const a=await client.auth.getUser();if(a.error||!a.data.user||a.data.user.is_anonymous)throw Error('Hesabına giriş yap.');owner=a.data.user.id;const saved=sessionStorage.getItem(roomKey);let r=saved?await rpc({p_action:'state',p_room:saved}):null;if(r?.error||(!rankedRequested&&r?.data?.status==='finished'))r=null;
@@ -177,7 +246,7 @@ return {load,prepare};
   catch(e){message(e.message||'Maç başlatılamadı.');$('queueMessage').textContent=e.message||'Bağlantı kurulamadı.';$('mpRetry').hidden=false;}finally{pending=false;}
  }
  function travelBack(){if(rankedRequested){location.href='ranked-team-v244.html?v=252';return;}if(pitRequested){location.href='san-avlusu.html?v=revision172';return;}if(globalThis.LudusNavigation)LudusNavigation.back();else location.href='savas.html?v=revision84';}
- async function leave(){if($('mpBack').disabled)return;stopped=true;$('mpBack').disabled=$('queueCancel').disabled=true;try{while(pending)await new Promise(r=>setTimeout(r,20));if(room&&room.status!=='finished'){const r=await rpc({p_action:'leave',p_room:room.id});if(r.error)throw r.error;}sessionStorage.removeItem(roomKey);travelBack();}catch(e){message('Çıkış kaydedilemedi. Tekrar dene.');$('mpBack').disabled=$('queueCancel').disabled=false;stopped=false;step();}}
+ async function leave(){if($('mpBack').disabled)return;stopped=true;syncAudioScene();$('mpBack').disabled=$('queueCancel').disabled=true;try{while(pending)await new Promise(r=>setTimeout(r,20));if(room&&room.status!=='finished'){const r=await rpc({p_action:'leave',p_room:room.id});if(r.error)throw r.error;}sessionStorage.removeItem(roomKey);travelBack();}catch(e){message('Çıkış kaydedilemedi. Tekrar dene.');$('mpBack').disabled=$('queueCancel').disabled=false;stopped=false;step();}}
  $('mpBack').onclick=$('queueCancel').onclick=leave;$('mpRetry').onclick=()=>{$('mpRetry').hidden=true;join();};$('resultBack').onclick=travelBack;
  const stick=$('duelStick');
  const movementControl=CombatPointer.stick(stick,{active,change:(x,z)=>{joy={x,z};const r=stick.getBoundingClientRect().width*.32;$('duelKnob').style.transform=x||z?'translate('+x*r+'px,'+z*r+'px)':'';queueStep();}});
@@ -203,7 +272,7 @@ return {load,prepare};
  });
  window.addEventListener('keyup',e=>{const wasDown=keys.delete(e.code);if((e.code==='KeyK'||e.code==='ShiftLeft')&&!blockPointers.size&&!keys.has('KeyK')&&!keys.has('ShiftLeft'))setBlock(false);if(wasDown&&/^(Key[WASD]|Arrow(Up|Down|Left|Right))$/.test(e.code))queueStep();});
  function clear(){keys.clear();blockPointers.clear();resetStick();attackGesture=null;$('duelRegionHint').hidden=true;attacks=0;attackId=null;dodge=false;dodgeId=null;special=false;specialId=null;specialHand=null;specialTarget=null;setBlock(false);}
- window.addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();});
+ window.addEventListener('blur',()=>{audioFocused=false;syncAudioScene();clear();});window.addEventListener('focus',()=>{audioFocused=true;syncAudioScene();});document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();syncAudioScene();});
  $('duelControls').addEventListener('contextmenu',e=>e.preventDefault());
  function frame(t){requestAnimationFrame(frame);const dt=ArenaRuntime.frameDelta(t,last);last=t;if(document.hidden){renderScale?.reset(t);return;}updateLobby();if(!renderer)return;const c=$('duelCanvas'),w=c.clientWidth,h=c.clientHeight;if(!w||!h){renderScale.reset(t);return;}if(w!==renderScale.width||h!==renderScale.height||devicePixelRatio!==renderScale.sourceRatio){renderScale.resize(w,h,devicePixelRatio);camera.aspect=w/h;camera.updateProjectionMatrix();}
   if(room?.status!=='waiting'&&states.size){if(rankedTouch&&typeof GamePerformance!=='undefined')GamePerformance.beginVisibility(camera);for(const p of room.players){const f=states.get(p.owner),m=models.get(p.owner);if(!f||!m)continue;const newAction=p.serial!==f._serial||(p.defense_serial||0)!==f._defenseSerial||p.hp!==f._hp;if((p.gear_serial||0)!==f._gearSerial){LudusLoadout.apply(f,p.gladiator,p.items);if(pitRequested&&room.pit_version===173)PitArena.equip(f,p.items?.find(i=>i.equipped_slot==='main_hand'));f._gearSerial=p.gear_serial||0;}const visualPosition=rankedRequested&&p.owner===owner&&room.status==='playing'?MultiplayerMotion.predictedPosition(p,inputDirection(),performance.now(),receivedAt,Date.now()+clockOffset,block):p;f.x+=(visualPosition.x-f.x)*(1-Math.exp(-dt*16));f.z+=(visualPosition.z-f.z)*(1-Math.exp(-dt*16));f.angle+=Math.atan2(Math.sin(p.angle-f.angle),Math.cos(p.angle-f.angle))*(1-Math.exp(-dt*16));f.hp=p.hp;f.maxHp=p.maxHp??100;f.maxStamina=p.maxStamina??100;f.stamina=p.stamina??100;f.move=p.move||0;f.walk=(f.walk||0)+dt*f.move*7;f.blocking=p.block;f.reaction=Math.max(0,(f.reaction||0)-dt);f.passiveEvade=Math.max(0,(f.passiveEvade||0)-dt);f.guardFlash=Math.max(0,(f.guardFlash||0)-dt);if(f.hp<f._hp){f.reaction=.32;f.lastRegion=p.hit_region||'chest';const source=room.players.find(a=>a.owner===p.hit_from);f.impactDirection=source?Math.atan2(source.x-p.x,source.z-p.z)-p.angle:0;f.impactStrength=.65*(source?ArenaMotion.impactQuality({...source,attackWeapon:source.strike_weapon},p):1);}f._hp=f.hp;
