@@ -58,9 +58,17 @@ let browser,server;
  await page.waitForFunction(()=>window.audioPeak>.0001,null,{timeout:5000});
  await page.getByRole('button',{name:'Duraklat',exact:true}).click();
  status=await page.evaluate(()=>audioTest.arenaSound.getStatus());assert.equal(status.voices,0);assert.equal(status.crowd,false);
- for(const id of ['arenaSoundEnabled','arenaEffectsVolume','arenaCrowdVolume','resume']){
-  const b=await page.locator('#'+id).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=853&&b.y+b.height<=394,id+' fits landscape mobile');
+ for(const [width,height]of [[1536,706],[932,430],[874,402],[852,393],[667,375],[568,320]]){
+  await page.setViewportSize({width,height});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  for(const open of [false,true]){
+   await page.locator('.pause-help').evaluate((e,open)=>{e.open=open;},open);
+   for(const id of ['arenaSoundEnabled','arenaEffectsVolume','arenaCrowdVolume','resume','restart','menu']){
+    const b=await page.locator('#'+id).boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+1&&b.y+b.height<=height+1,id+' fits '+width+' with guide '+open);
+   }
+   if(open){const guide=await page.locator('.pause-help').evaluate(e=>{const p=e.querySelector('p'),a=e.getBoundingClientRect(),b=p.getBoundingClientRect();return {bottom:b.bottom,parentBottom:a.bottom,height:b.height,client:p.clientHeight,scroll:p.scrollHeight};});assert.ok(guide.height>=20&&guide.bottom<=guide.parentBottom+1,'guide text stays readable and scrollable '+width);}
+  }
  }
+ await page.setViewportSize({width:852,height:393});await page.locator('.pause-help').evaluate(e=>{e.open=false;});
  await page.locator('#arenaEffectsVolume').focus();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#arenaEffectsVolume').inputValue(),'81','keyboard can adjust paused sound slider');
  await page.locator('#arenaCrowdVolume').fill('0');await page.locator('#arenaSoundEnabled').selectOption('off');
  await page.locator('#resume').click();assert.equal(await page.evaluate(()=>audioTest.arenaSound.getStatus().voices),0);

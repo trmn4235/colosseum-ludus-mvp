@@ -4,7 +4,8 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..');
 const ids=['duelControls','mpBack','selfHp','rivalHp','selfName','rivalName','aliveCount','matchLobby','mpBattleHud','queueCount','queueMessage','queueSeconds','queueCaption','queueRing','queueProgress','queueNames','duelCanvas','duelResult','resultTitle','mpRetry','queueCancel','resultBack','mpStatus','duelLoot','duelLootRetry','duelLootStatus','duelPapyrusRewards'];
-const html='<div class="queue-sky"></div><div class="queue-colosseum"></div><b class="queue-beta"></b><div class="queue-title"><h1></h1><span></span></div><div class="mp-top"><strong></strong></div><div class="mp-rule"></div>'+ids.map(id=>id==='selfHp'||id==='rivalHp'?`<progress id="${id}"></progress>`:id==='duelResult'?'<div id="duelResult"><p></p></div>':`<div id="${id}"></div>`).join('');
+const audioControls='<input id="mpSoundEnabled" type="checkbox"><input id="mpEffectsVolume" type="range" min="0" max="100"><input id="mpCrowdVolume" type="range" min="0" max="100"><output id="mpEffectsValue"></output><output id="mpCrowdValue"></output><span id="mpSoundSummary"></span>';
+const html='<div class="queue-sky"></div><div class="queue-colosseum"></div><b class="queue-beta"></b><div class="queue-title"><h1></h1><span></span></div><div class="mp-top"><strong></strong></div><div class="mp-rule"></div>'+audioControls+ids.map(id=>id==='selfHp'||id==='rivalHp'?`<progress id="${id}"></progress>`:id==='duelResult'?'<div id="duelResult"><p></p></div>':`<div id="${id}"></div>`).join('');
 async function fixture(){
  const dom=new JSDOM(html,{url:'https://fixture.invalid/multiplayer.html?venue=ranked',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
  w.matchMedia=()=>({matches:true,addEventListener(){}});Object.defineProperty(w.navigator,'maxTouchPoints',{value:5});
