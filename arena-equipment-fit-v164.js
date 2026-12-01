@@ -80,12 +80,20 @@ var ArenaEquipmentFit = (() => {
     const torsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm)/.test(b.name)&&trunkId>=0?trunkId:i);
     m.equipmentFit164 = { body, restGeometry:body.geometry, surface, anchors, restBones, shell, torsoIds, bind:new T.Matrix4() };
   }
-  function chestSurface(p,data){
+  function chestSurface(p,data,torsoOnly=false){
     const T=THREE,s=data.shell,key=p.x.toFixed(4)+':'+p.y.toFixed(4);
-    let z=s.hits.get(key);if(z!==undefined)return z;
+    if(torsoOnly&&!s.torso){
+      const source=data.restGeometry,ix=source.attributes.skinIndex,wt=source.attributes.skinWeight,arm=data.body.skeleton.bones.map(b=>/(Left|Right)(Shoulder|Arm|ForeArm|Hand)/.test(b.name)),strength=new Float32Array(ix.count),triangles=[];
+      for(let i=0;i<ix.count;i++)for(let k=0;k<4;k++)if(arm[ix[components[k]](i)])strength[i]+=wt[components[k]](i);
+      for(let i=0;i<source.index.count;i+=3){const a=source.index.getX(i),b=source.index.getX(i+1),c=source.index.getX(i+2);if((strength[a]+strength[b]+strength[c])/3<=.25)triangles.push(a,b,c);}
+      const geometry=new T.BufferGeometry();geometry.setAttribute('position',s.mesh.geometry.attributes.position);geometry.setIndex(triangles);
+      s.torso=new T.Mesh(geometry,s.mesh.material);s.torso.updateMatrixWorld(true);s.torsoHits=new Map();
+    }
+    const hitsCache=torsoOnly?s.torsoHits:s.hits;
+    let z=hitsCache.get(key);if(z!==undefined)return z;
     s.ray.set(new T.Vector3(p.x,p.y,1),new T.Vector3(0,0,-1));
-    const hits=s.ray.intersectObject(s.mesh,false);z=hits.length?hits[0].point.z:null;
-    s.hits.set(key,z);return z;
+    const hits=s.ray.intersectObject(torsoOnly?s.torso:s.mesh,false);z=hits.length?hits[0].point.z:null;
+    hitsCache.set(key,z);return z;
   }
   let strapMaterial;
   function straps(data){
@@ -108,26 +116,33 @@ var ArenaEquipmentFit = (() => {
     }
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();s.straps=g;return g;
   }
-  function fitGeometry(source, transform, data, slot) {
+  function fitGeometry(source, transform, data, slot, conformChest = false) {
     const T = THREE;
     let variants = fitted.get(source); if (!variants) fitted.set(source, variants = new Map());
-    const key = data.restGeometry.uuid+':'+slot+':'+transform.elements.map(x => x.toFixed(6)).join(',');
+    const key = data.restGeometry.uuid+':'+slot+':'+conformChest+':'+transform.elements.map(x => x.toFixed(6)).join(',');
     if (variants.has(key)) return variants.get(key);
     const geometry = source.clone().applyMatrix4(transform), pos = geometry.attributes.position;
-    const indices = new Uint16Array(pos.count*4), weights = new Float32Array(pos.count*4), p = new T.Vector3(), n = new T.Vector3();
+    const indices = new Uint16Array(pos.count*4), weights = new Float32Array(pos.count*4), p = new T.Vector3(), n = new T.Vector3(), samplePoint = new T.Vector3();
     const blend = new T.Matrix4(), normal = new T.Matrix3(), normals = geometry.attributes.normal;
     let flatPlate=false;
     if(slot==='chest'){
       geometry.computeBoundingBox();const box=geometry.boundingBox,center=box.getCenter(new T.Vector3()),depth=box.max.z-box.min.z;
       // The source breastplate was a flat panel 17 cm in front of the torso.
       // Fit its surface to the actual skin, including the shoulder-strap tips.
-      flatPlate=depth<.20;
+      // The selected Roman model is a front breastplate, despite its curved
+      // depth. Fit its inner surface and unsupported edges to the torso while
+      // leaving its rigid inventory/drop geometry unchanged.
+      flatPlate=depth<.20||conformChest;
       if(flatPlate)for(let i=0;i<pos.count;i++){
         p.fromBufferAttribute(pos,i);const relief=.008+.009*(p.z-box.min.z)/Math.max(.001,depth);
-        p.x=center.x+(p.x-center.x)*.86;
-        let z=chestSurface(p,data);
-        for(let n=0;z===null&&n<8;n++){p.x=center.x+(p.x-center.x)*.9;z=chestSurface(p,data);}
-        if(z!==null)p.z=z+relief;
+        if(!conformChest)p.x=center.x+(p.x-center.x)*.86;
+        const torsoOnly=conformChest&&p.y<1.61;
+        let z=chestSurface(p,data,torsoOnly);
+        for(let n=0;!conformChest&&z===null&&n<8;n++){p.x=center.x+(p.x-center.x)*.9;z=chestSurface(p,data);}
+        // Pull only unsupported lower side edges onto the torso silhouette;
+        // retaining their deep source Z would leave a wing behind the ribs.
+        for(let n=0;torsoOnly&&z===null&&n<12;n++){p.x=center.x+(p.x-center.x)*.95;z=chestSurface(p,data,true);}
+        if(z!==null)p.z=conformChest?Math.max(p.z,z+.018):z+relief;
         pos.setXYZ(i,p.x,p.y,p.z);
       }
       geometry.computeVertexNormals();
@@ -137,7 +152,11 @@ var ArenaEquipmentFit = (() => {
     const surface = data.surface;
     for (let i = 0; i < pos.count; i++) {
       p.fromBufferAttribute(pos,i);
-      const samples = nearest(surface,p), influences = new Map();
+      samplePoint.copy(p);
+      // Use the same trunk blend across each horizontal row of the rigid Roman
+      // panel. Nearby arm weights otherwise pull its side out during a strike.
+      if(conformChest&&p.y<1.61){samplePoint.x=0;const z=chestSurface(samplePoint,data,true);if(z!==null)samplePoint.z=z;}
+      const samples = nearest(surface,samplePoint), influences = new Map();
       for (const {point,d} of samples) {
         const influence = 1/Math.max(.000004,d);
         for (let k = 0; k < 4; k++) if (point.weights[k]) {
@@ -189,12 +208,14 @@ var ArenaEquipmentFit = (() => {
       if (name === 'shoulder' || name === 'otherShoulder') placement.elements[14] -= .05;
       if (name === 'collar') placement.elements[14] -= .045;
       if (name === 'chest' && m.chestModel === 'gladiator_chest') placement.multiply(new T.Matrix4().makeScale(1,1,.84));
+      // Narrow the worn front plate to the ribs; keep the item preview unchanged.
+      if (name === 'chest' && m.chestModel === 'roman_chest') placement.multiply(new T.Matrix4().makeScale(.54/.62,1,1));
       const base = data.anchors[name].clone().multiply(placement), meshes = [];
       group.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) meshes.push(o); });
       for (const old of meshes) {
         old.updateMatrix(); const local = old.matrix.clone();
         for (let parent = old.parent; parent && parent !== group; parent = parent.parent) { parent.updateMatrix(); local.premultiply(parent.matrix); }
-        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name);
+        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name,name==='chest'&&m.chestModel==='roman_chest');
         const mesh = new T.SkinnedMesh(geometry,wornMaterial(old.material));
         mesh.name = old.name; mesh.userData = {...old.userData, wornEquipment164:true};
         mesh.castShadow = old.castShadow; mesh.receiveShadow = old.receiveShadow;
@@ -213,7 +234,8 @@ var ArenaEquipmentFit = (() => {
   }
   const officerNames = Object.freeze({
     officer_chest: 'Roma subayı göğüs zırhı',
-    officer_chest_black: 'Siyah Roma subayı göğüs zırhı'
+    officer_chest_black: 'Siyah Roma subayı göğüs zırhı',
+    roman_chest: 'Roma göğüs zırhı'
   });
   const officerTemplates = new Map(), officerLoads = new Map(), officerFailures = new Map();
   let pendingChest;
@@ -236,12 +258,12 @@ var ArenaEquipmentFit = (() => {
       });
       return variant;
     }
-    const bytes = await ArenaAssetLoad('assets/armor-v295/officer_chest.glb');
+    const bytes = await ArenaAssetLoad(id === 'roman_chest' ? 'assets/armor-v301/roman_chest.glb' : 'assets/armor-v295/officer_chest.glb');
     const {scene} = await new T.GLTFLoader().parseAsync(bytes, '');
     // The exported mesh is centred and faces +Z. Size the worn shell once;
     // the black material reuses these same immutable geometry buffers.
     const size = new T.Box3().setFromObject(scene).getSize(new T.Vector3());
-    const target = new T.Vector3(.88,.605,.425);
+    const target = id === 'roman_chest' ? new T.Vector3(.62,.605,.28) : new T.Vector3(.88,.605,.425);
     const scale = new T.Matrix4().makeScale(target.x/size.x,target.y/size.y,target.z/size.z);
     scene.traverse(mesh => {
       if (!mesh.isMesh) return;

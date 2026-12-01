@@ -1,0 +1,473 @@
+{
+  "version": 301,
+  "id": "hoplite",
+  "source": {
+    "title": "Hoplite Warrior",
+    "author": "Casey DeDore",
+    "url": "https://sketchfab.com/3d-models/hoplite-warrior-62d5291dd0454cb28a29a37056a59013",
+    "license": "CC-BY-4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "container": {
+      "bytes": 68194560,
+      "sha256": "be9fd59fac1c830ed88e0684c87de018b574d421d644f93dae45be338227c631",
+      "uniqueMeshTriangles": 59194,
+      "meshCount": 11,
+      "skinCount": 0,
+      "jointCounts": [],
+      "animationCount": 0,
+      "materialCount": 11,
+      "imageTypes": [
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png",
+        "image/png"
+      ],
+      "extensionsUsed": [
+        "KHR_materials_specular",
+        "KHR_materials_transmission"
+      ],
+      "extensionsRequired": []
+    }
+  },
+  "outputPath": "assets/armor-v301/hoplite_story.glb",
+  "output": {
+    "bytes": 1607620,
+    "sha256": "82aa38f44cd679061a81e39955f100376b10535c3d5abc347063336ff55b7377",
+    "uniqueMeshTriangles": 9997,
+    "meshCount": 4,
+    "skinCount": 1,
+    "jointCounts": [
+      35
+    ],
+    "animationCount": 0,
+    "materialCount": 4,
+    "imageTypes": [
+      "image/jpeg",
+      "image/jpeg",
+      "image/jpeg",
+      "image/jpeg",
+      "image/png",
+      "image/jpeg",
+      "image/png",
+      "image/jpeg",
+      "image/jpeg",
+      "image/jpeg"
+    ],
+    "extensionsUsed": [],
+    "extensionsRequired": []
+  },
+  "retainedSourceTriangles": 45936,
+  "removedObjects": [
+    "Sword_Sword_0",
+    "Shield_Shield_0",
+    "Spear_Spear_0",
+    "Pedestal_Pedestal_0",
+    "Rain_Rain_0",
+    "Background_Phalanx_0",
+    "Background_Ground_0"
+  ],
+  "changes": [
+    "Removed source handheld weapons, pedestal, rain and background",
+    "Retained body, eyes, eyelashes and authored clothing",
+    "Normalized source to 2.08 metres",
+    "Fitted 35-bone anatomical skeleton",
+    "Repaired source-pose weight leakage; rigid metal components; skin transferred to cloth",
+    "Reduced body/armour/eyes to 9997 triangles; UVs retained",
+    "Retained authored bind pose with dominant arm/hand weights; requires Hoplite swing stabilization",
+    "Resized textures to at most 1024px, JPEG88 except alpha PNG"
+  ],
+  "meshes": [
+    {
+      "object": "Eye_Eye_0",
+      "mesh": "Eye_Eye_0",
+      "vertices": 221,
+      "triangles": 280,
+      "uvLayers": [
+        "UVMap",
+        "UVMap.001"
+      ],
+      "materials": [
+        "material"
+      ],
+      "vertexGroups": [
+        "Head"
+      ],
+      "armatures": [
+        "HopliteSkeleton"
+      ],
+      "shapeKeys": [],
+      "weights": {
+        "maximumInfluences": 1,
+        "verticesOverFour": 0,
+        "unweightedVertices": 0,
+        "nonNormalizedVertices": 0
+      },
+      "dimensions": [
+        0.10163463652133942,
+        0.07259564846754074,
+        0.035805463790893555
+      ],
+      "worldMatrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "object": "Outfit_Outfit_0",
+      "mesh": "Outfit_Outfit_0",
+      "vertices": 4114,
+      "triangles": 4449,
+      "uvLayers": [
+        "UVMap",
+        "UVMap.001",
+        "UVMap.002"
+      ],
+      "materials": [
+        "Outfit"
+      ],
+      "vertexGroups": [
+        "Hips",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "Neck",
+        "Head",
+        "HeadTop_End",
+        "RightShoulder",
+        "RightArm",
+        "RightForeArm",
+        "RightHand",
+        "RightHandIndex1",
+        "RightHandIndex2",
+        "RightHandIndex3",
+        "RightHandIndex4",
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "LeftHand",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandIndex4",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot",
+        "RightToeBase",
+        "RightToe_End",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "LeftToeBase",
+        "LeftToe_End"
+      ],
+      "armatures": [
+        "HopliteSkeleton"
+      ],
+      "shapeKeys": [],
+      "weights": {
+        "maximumInfluences": 4,
+        "verticesOverFour": 0,
+        "unweightedVertices": 0,
+        "nonNormalizedVertices": 0
+      },
+      "dimensions": [
+        0.8879621028900146,
+        0.6746888756752014,
+        2.0799834728240967
+      ],
+      "worldMatrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "object": "Body_Body_0",
+      "mesh": "Body_Body_0",
+      "vertices": 3386,
+      "triangles": 5100,
+      "uvLayers": [
+        "UVMap",
+        "UVMap.001"
+      ],
+      "materials": [
+        "Body"
+      ],
+      "vertexGroups": [
+        "Hips",
+        "Spine",
+        "Spine1",
+        "Spine2",
+        "Neck",
+        "Head",
+        "HeadTop_End",
+        "RightShoulder",
+        "RightArm",
+        "RightForeArm",
+        "RightHand",
+        "RightHandIndex1",
+        "RightHandIndex2",
+        "RightHandIndex3",
+        "RightHandIndex4",
+        "LeftShoulder",
+        "LeftArm",
+        "LeftForeArm",
+        "LeftHand",
+        "LeftHandIndex1",
+        "LeftHandIndex2",
+        "LeftHandIndex3",
+        "LeftHandIndex4",
+        "RightUpLeg",
+        "RightLeg",
+        "RightFoot",
+        "RightToeBase",
+        "RightToe_End",
+        "LeftUpLeg",
+        "LeftLeg",
+        "LeftFoot",
+        "LeftToeBase",
+        "LeftToe_End"
+      ],
+      "armatures": [
+        "HopliteSkeleton"
+      ],
+      "shapeKeys": [],
+      "weights": {
+        "maximumInfluences": 4,
+        "verticesOverFour": 0,
+        "unweightedVertices": 0,
+        "nonNormalizedVertices": 0
+      },
+      "dimensions": [
+        0.9175674915313721,
+        0.6845593452453613,
+        2.0526702404022217
+      ],
+      "worldMatrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "object": "Eyelash_Eyelash_0",
+      "mesh": "Eyelash_Eyelash_0",
+      "vertices": 132,
+      "triangles": 168,
+      "uvLayers": [
+        "UVMap"
+      ],
+      "materials": [
+        "Eyelash"
+      ],
+      "vertexGroups": [
+        "Head"
+      ],
+      "armatures": [
+        "HopliteSkeleton"
+      ],
+      "shapeKeys": [],
+      "weights": {
+        "maximumInfluences": 1,
+        "verticesOverFour": 0,
+        "unweightedVertices": 0,
+        "nonNormalizedVertices": 0
+      },
+      "dimensions": [
+        0.09949545562267303,
+        0.060654863715171814,
+        0.01682567596435547
+      ],
+      "worldMatrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "ready": true,
+  "rigVerified": true,
+  "validation": {
+    "structural": "passed",
+    "runtime": {
+      "status": "passed",
+      "test": "tests/hoplite-rig-v301.cjs",
+      "tests": 2,
+      "poses": [
+        "idle",
+        "walk",
+        "run",
+        "sword",
+        "spear",
+        "block",
+        "hurt",
+        "roll",
+        "death"
+      ],
+      "motionScenarios": 48,
+      "motionFrames": 6000,
+      "simulatedFrameRates": [
+        30,
+        60
+      ],
+      "headings": 8,
+      "weapons": [
+        "gladius",
+        "spear",
+        "trident"
+      ],
+      "checks": [
+        "normalized <=4 influences",
+        "finite bounded skinned vertices",
+        "no head/helmet arm-weight leakage",
+        "bilateral swing-only arm rotations",
+        "bilateral elbow/forearm surface area",
+        "palm contact",
+        "foot separation and grounding",
+        "root preservation",
+        "attack entry",
+        "distance-based cadence"
+      ],
+      "negativeControl": "Scratch runtime without Hoplite stabilization fails the swing-only regression"
+    },
+    "visual": {
+      "status": "passed",
+      "method": "Blender render of exact skinned vertex positions emitted by the actual patched ImportedGladiator runtime",
+      "proof": "docs/qa-v301/hoplite-runtime-poses.png",
+      "independentReviews": 2
+    },
+    "browserGpu": "not_run_missing_working_chromium_binary",
+    "liveStoryEncounter": "not_run_campaign_not_implemented"
+  },
+  "campaignAvailable": false,
+  "encounterAssigned": false,
+  "validatedOn": "2026-12-01",
+  "skinnedMeshCount": 4,
+  "runtimeIntegration": {
+    "createCall": "ImportedGladiator.create(id, 'hoplomachus', scene, 'hoplite')",
+    "stabilizationKey": "hoplite",
+    "registry": "story-enemies-v301.js",
+    "scope": "explicit single-player Story only",
+    "existingArenaRosterChanged": false
+  },
+  "qualityTradeoffs": [
+    "Dominant arm/hand weights preserve volume; joint transitions remain angular at close range",
+    "Source closed hands retained; independent finger animation is not authored",
+    "Source 1024px material maps retained/resized; no texture rebake",
+    "No live Story encounter or GPU/browser performance claim"
+  ],
+  "reductions": {
+    "sceneTrianglesPercent": 83.11,
+    "retainedHumanTrianglesPercent": 78.24,
+    "fileBytesPercent": 97.64
+  }
+}

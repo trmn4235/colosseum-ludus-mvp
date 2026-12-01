@@ -7,16 +7,33 @@
   {id:'cook',name:'Gaius',title:'Aşçı',profession:'Aşçı',place:'Mutfak · Kazanın yanı',room:'dining',x:-2.6,z:-2.1,yaw:.35,appearance:{skinTone:.22,hair:'curls',hairColor:'#74513b',beard:'moustache',brows:'natural',height:172,weight:.72,muscle:.3},cloth:'#c7bba2'},
   {id:'doctor',name:'Aulus',title:'Doktor',profession:'Doktor',place:'Revir',room:'infirmary',x:.9,z:-2.15,yaw:-.2,appearance:{skinTone:.08,hair:'parted',hairColor:'#ded9d0',beard:'clean',brows:'fine',height:177,weight:.36,muscle:.3},cloth:'#8caaa0'},
   {id:'smith',name:'Lucius',title:'Demirci',profession:'Demirci',place:'Geliştirmeler · Örsün yanı',room:'upgrades',x:-2.55,z:.55,yaw:.4,appearance:{skinTone:.43,hair:'swept',hairColor:'#34251e',beard:'scruffy',brows:'angled',height:182,weight:.65,muscle:.9},cloth:'#65686b'},
-  {id:'guard',name:'Marcus',title:'Kapı muhafızı',profession:'Kapı muhafızı',place:'Roma çıkış kapısı',room:null,x:-4.25,z:-10.15,yaw:.35,appearance:{skinTone:.67,hair:'crop',hairColor:'#211b18',beard:'full',brows:'straight',height:190,weight:.56,muscle:.78},cloth:'#496571'},
+  {id:'guard',name:'Marcus',portrait:'assets/staff-v288/guard.webp?v=revision301',title:'Kapı muhafızı',profession:'Kapı muhafızı',place:'Roma çıkış kapısı',room:null,x:-4.25,z:-10.15,yaw:.35,appearance:{skinTone:.67,hair:'crop',hairColor:'#211b18',beard:'full',brows:'straight',height:190,weight:.56,muscle:.78},cloth:'#496571'},
   {id:'groom',name:'Titus',title:'Seyis',profession:'Seyis',place:'Ahır',room:'stable',x:-2.8,y:.035,z:-10.6,yaw:.5,appearance:{skinTone:.32,hair:'waves',hairColor:'#9e5636',beard:'handlebar',brows:'arched',height:174,weight:.4,muscle:.5},cloth:'#877f63'}
  ];
  const models=new Map();
+ const guardArmorUrl='assets/armor-v301/centurion_guard.glb?v=revision301';
+ let guardArmorPending;
+ function loadGuardArmor(){
+  if(!guardArmorPending){
+   const loader=new root.THREE.GLTFLoader();
+   const request=typeof root.ArenaAssetLoad==='function'
+    ? root.ArenaAssetLoad(guardArmorUrl).then(bytes=>loader.parseAsync(bytes,new URL('.',document.baseURI).href))
+    : new Promise((resolve,reject)=>loader.load(guardArmorUrl,resolve,undefined,reject));
+   guardArmorPending=request.then(g=>{const mesh=g.scene;mesh.name='MarcusCenturionArmor';mesh.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;}});return mesh;}).catch(e=>{guardArmorPending=null;throw e;});
+  }
+  return guardArmorPending.then(g=>g.clone(true));
+ }
  function definition(id){return roles.find(r=>r.id===id);}
  async function bake(id){
   const d=definition(id);if(!d)throw Error('Çalışan bulunamadı.');
   const T=root.THREE,source=root.LudusOwner.create({version:2,...d.appearance});
   try{
    await source.ready;source.animate(0,false);source.root.updateMatrixWorld(true);
+   let armor=null;
+   if(id==='guard'){
+    try{armor=await loadGuardArmor();}catch(e){console.warn('Kapı muhafızı zırhı yüklenemedi; mevcut kıyafeti korunuyor.',e);}
+    if(armor)source.root.traverse(o=>{if(['OwnerWhiteTunic','OwnerSandals','Hair_crop'].includes(o.userData.part||o.name))o.visible=false;});
+   }
    source.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
    const group=new T.Group(),v=new T.Vector3();group.name=d.title+' · '+d.name;
    source.root.traverseVisible(o=>{
@@ -28,6 +45,7 @@
     const mesh=new T.Mesh(geometry,Array.isArray(o.material)?o.material.map(copy):copy(o.material));mesh.name=o.name;mesh.receiveShadow=true;mesh.castShadow=false;mesh.matrixAutoUpdate=false;mesh.updateMatrix();group.add(mesh);
    });
    group.userData={staffRole:id,pose:'relaxed-standing',height:d.appearance.height/100,appearance:{...d.appearance}};
+   if(armor){group.add(armor);group.userData.armorModel='centurion_guard';}
    return group;
   }finally{source.dispose();}
  }

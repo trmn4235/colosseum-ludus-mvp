@@ -48,6 +48,7 @@ function stripStaff(value){if(Array.isArray(value))return value.map(stripStaff);
   const old=await snap(pair());
   if(process.argv.includes('--baseline-only')){console.log('PASS V290 fixture: genuine V261 normal/special input, damage, regeneration and old Ranked snapshot baselines.');return;}
   await db.exec(migration('_ranked_papyrus_v290.sql'));
+  await db.exec(migration('_selected_armor_v301.sql').split('-- Ranked arm coverage:')[1]);
   migrated=true;
   assert.equal((await q('select enabled from ludus_staff_private.deployment_v290'))[0].enabled,false,'Deployment stays disabled until the compatible client is released');
   const gated=await snap(pair());assert.equal(gated.players[0].staff_ranked_v290,undefined,'Disabled deployment creates no new snapshots');
@@ -116,7 +117,7 @@ function stripStaff(value){if(Array.isArray(value))return value.map(stripStaff);
   {let a=withIds(['chef_022'],{stamina:50});for(const target of [owners[1],owners[1]])a=await event(a,'special_hit',0,{special_id:'sweep1',target});near(a.stamina,50);a=await event(a,'special_hit',0,{special_id:'sweep1',target:owners[2]});near(a.stamina,50.2);a=await event(a,'special_hit',0,{special_id:'sweep1',target:owners[3]});near(a.stamina,50.2);for(const target of [owners[1],owners[2]])a=await event(a,'special_hit',1,{special_id:'sweep2',target});near(a.stamina,50.4);}
   {let a=withIds(['chef_025'],{stamina:50});a=await event(a,'clock',59.999);near(a.stamina,50);a=await event(a,'clock',60);near(a.stamina,50.4);a=await event(a,'clock',61);near(a.stamina,50.4);}
   // Protected regions require the actual matching piece; a manica protects the right arm only.
-  for(const [id,slot,model,region]of [['doctore_012','helmet','imperial','head'],['doctore_013','chest','lorica','chest'],['doctore_014','gloves','manica_segmented','rightArm'],['doctore_015','legs','greaves','leftLeg']]){
+  for(const [id,slot,model,region]of [['doctore_012','helmet','imperial','head'],['doctore_013','chest','lorica','chest'],['doctore_014','gloves','manica_segmented','rightArm'],['doctore_014','gloves','manica_support','rightArm'],['doctore_013','chest','roman_chest','chest'],['doctore_015','legs','greaves','leftLeg']]){
    const a=fighter(owners[1]),v=withIds([id],{items:[{id:randomUUID(),kind:slot,equipped_slot:slot,model}]});
    assert.equal((await hit(a,v,'gladius',100.6,.9,1,false,region)).damage,100,id+' applies before rounding to a protected region');
    assert.equal((await hit(a,{...v,items:[]},'gladius',100.6,.9,1,false,region)).damage,101,id+' bare region has no protection');

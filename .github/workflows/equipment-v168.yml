@@ -25,7 +25,7 @@ jobs:
       - name: core checks
         if: matrix.group == 'core'
         run: |
-          node --test tests/item-identity-v199.cjs tests/shields-v198.cjs tests/arm-equipment-fit-v197.cjs tests/arm-equipment-v196.cjs tests/helmet-budget-v195.cjs tests/helmet-identity-v194.cjs tests/halberd-v193.cjs tests/equipment-budget-v191.cjs tests/classic-equipment-v190.cjs tests/helmets-v189.cjs tests/helmet-v169.cjs tests/equipment-groups-v168.cjs tests/equipment-catalog-v167.cjs tests/equipment-arena-v30.test.cjs tests/forum-market-v66.test.cjs
+          node --test tests/selected-armor-v301.cjs tests/item-identity-v199.cjs tests/shields-v198.cjs tests/arm-equipment-fit-v197.cjs tests/arm-equipment-v196.cjs tests/helmet-budget-v195.cjs tests/helmet-identity-v194.cjs tests/halberd-v193.cjs tests/equipment-budget-v191.cjs tests/classic-equipment-v190.cjs tests/helmets-v189.cjs tests/helmet-v169.cjs tests/equipment-groups-v168.cjs tests/equipment-catalog-v167.cjs tests/equipment-arena-v30.test.cjs tests/forum-market-v66.test.cjs
           node tests/equipment-sql-v168.cjs
           node tests/halberd-sql-v193.cjs
           node tests/arm-equipment-sql-v196.cjs

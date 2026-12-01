@@ -1,5 +1,5 @@
 /* Selected equipment, loaded only when requested. Source FBXs are not distributed.
-   Credits and material changes: assets/equipment-v167/CREDITS.md. */
+   Credits and material changes: assets/equipment-v167/CREDITS.md and assets/armor-v301/CREDITS.md. */
 (function(root){
  'use strict';
  const records=Object.freeze({
@@ -13,6 +13,7 @@
   manica_lion:Object.freeze({id:'manica_lion',label:'Aslan başlı gladyatör kolluğu',kind:'gloves',file:'../equipment-v197/manica_lion.cme',triangles:2687,height:0.25,armour:true,side:'Right'}),
   trident_gladiator:Object.freeze({id:'trident_gladiator',label:'Gladyatör tridenti',kind:'weapon',file:'../equipment-v197/trident_gladiator.cme',triangles:1368,height:2.16,subcategory:'polearms'}),
   manica_leather:Object.freeze({id:'manica_leather',label:'Tokalı deri kolluk',kind:'gloves',file:'../equipment-v197/manica_leather.cme',triangles:3177,height:0.25,armour:true,side:'Right'}),
+  manica_support:Object.freeze({id:'manica_support',label:'Destekli deri kolluk',kind:'gloves',file:'../armor-v301/manica_support.glb',asset:'assets/armor-v301/manica_support.glb',format:'glb',triangles:992,height:0.25,armour:true,side:'Right'}),
   halberd:Object.freeze({id:'halberd',label:'Halberd',kind:'weapon',subcategory:'swords',file:'../equipment-v193/halberd.cme',triangles:2899,height:1.80}),
   pit_axe:Object.freeze({id:'pit_axe',label:'Balta',kind:'weapon',venue:'pit',file:'../pit-v192/pit_axe.cme',triangles:1585,height:.90}),
   pit_stone_mace:Object.freeze({id:'pit_stone_mace',label:'Taş gürz',kind:'weapon',venue:'pit',file:'../pit-v173/pit_stone_mace.cme',triangles:1908,height:.94}),
@@ -39,8 +40,12 @@
   if(!entry(id))throw Error('Bilinmeyen ekipman: '+id);if(cache.has(id))return cache.get(id);if(pending.has(id))return pending.get(id);
   const task=(async()=>{
    let bytes=options.bytes;
-   if(!bytes){const response=await root.fetch('assets/equipment-v167/'+records[id].file);if(!response.ok)throw Error('Ekipman indirilemedi ('+response.status+')');bytes=await response.arrayBuffer();}
-   const model=await new T.GLTFLoader().parseAsync(await decode(bytes),'');const group=model.scene;
+   if(!bytes){
+    if(records[id].format==='glb'&&typeof root.ArenaAssetLoad==='function')bytes=await root.ArenaAssetLoad(records[id].asset);
+    else{const response=await root.fetch(records[id].asset||'assets/equipment-v167/'+records[id].file);if(!response.ok)throw Error('Ekipman indirilemedi ('+response.status+')');bytes=await response.arrayBuffer();}
+   }
+   const raw=records[id].format==='glb'?(bytes instanceof ArrayBuffer?bytes:bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)):await decode(bytes);
+   const model=await new T.GLTFLoader().parseAsync(raw,'');const group=model.scene;
    // V172: the forged-steel primitive is the head. Bronze shaft, pommel and leather stay byte-for-byte unchanged.
    if(id==='warhammer')group.traverse(o=>{if(o.isMesh&&o.material?.name==='Forged dark steel'){const g=o.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(.75,.75,.75);g.translate(c.x,c.y,c.z);g.computeBoundingBox();g.computeBoundingSphere();o.geometry=g;o.userData.headScale=.75;}});
    group.updateMatrixWorld(true);const box=new T.Box3().setFromObject(group),size=box.getSize(new T.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Ekipman ölçüsü geçersiz');
