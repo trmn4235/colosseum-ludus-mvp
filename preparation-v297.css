@@ -72,3 +72,17 @@ body[data-roman-screen="savas"] #setupPage>.footer{padding:4px 0!important;min-h
 html:has(body[data-roman-screen="savas"]){height:100dvh!important;overflow:hidden!important}
 body[data-roman-screen="savas"]{height:min(var(--game-height,100dvh),100dvh)!important;max-height:100dvh!important;overflow:hidden!important}
 }
+/* V302: three compact practice choices share a normal-flow row. */
+body[data-roman-screen="savas"] #modePage>.heading{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 8px;width:min(100%,620px)}
+body[data-roman-screen="savas"] #modePage>.heading>h1,body[data-roman-screen="savas"] #modePage>.heading>p{grid-column:1/-1}
+body[data-roman-screen="savas"] #modePage>.heading>.animal-practice-entry{position:static;inset:auto;transform:none;grid-row:3;min-width:0;padding:.32em .45em;font-size:clamp(10px,2.5dvh,14px)}
+body[data-roman-screen="savas"] #modePage>.heading>.archer-practice-entry{grid-column:1}
+body[data-roman-screen="savas"] #modePage>.heading>.story-practice-entry{grid-column:2}
+body[data-roman-screen="savas"] #modePage>.heading>.animal-practice-entry:not(.archer-practice-entry):not(.story-practice-entry){grid-column:3}
+#storyGXPracticeChoice:not([hidden]){display:inline-flex;align-items:center;gap:6px;font-size:clamp(10px,2.8dvh,14px);border-radius:5px;padding:2px 5px;background:#fffcf2ed;color:#701523}
+#storyGXPracticeSelect{border:1px solid #b99857;border-radius:4px;background:#421e19;color:#fff0cb;font:inherit;line-height:1.15;padding:.3em .45em;max-width:120px}
+#storyGXPracticeSelect:focus-visible{outline:2px solid #fff0ba;outline-offset:3px}
+@layer preparation-v297{
+ body[data-roman-screen="savas"][data-preparation-mode="story-gx"] #setupPage>.heading{flex-direction:row!important;gap:clamp(5px,1.5vw,12px)}
+ body[data-roman-screen="savas"][data-preparation-mode="story-gx"] #modeTitle{font-size:clamp(16px,4.5dvh,32px)!important;padding:1px 10px!important;letter-spacing:.025em!important}
+}
