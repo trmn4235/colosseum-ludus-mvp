@@ -28,10 +28,18 @@ test('200 authored encounters have contiguous IDs, valid lookup, distinct actual
  assert.ok(Object.isFrozen(season.chapters));assert.ok(Object.isFrozen(season.chapters[0].enemies[0]));
 });
 
-test('exactly one in one hundred chapters contains animals, escorted by approved ranged/tactical roles in groups of two or three',()=>{
+test('each of nine animal species appears exactly once per hundred chapters, with approved escorts in groups of two or three',()=>{
  const encounters=season.chapters.filter(c=>[...c.allies,...c.enemies].some(u=>u.kind==='animal'));
- assert.deepEqual(encounters.map(c=>c.id),[100,200]);
- assert.deepEqual(encounters.map(c=>c.enemies.find(u=>u.kind==='animal').key),['lion','elephant']);
+ const species=['lion','tiger','jaguar','elephant','boar','bear','rhino','hyena','crocodile'];
+ assert.equal(encounters.length,18);
+ assert.deepEqual(encounters.map(c=>c.id),[11,22,33,44,55,66,77,88,100,111,122,133,144,155,166,177,188,200]);
+ for(const first of [1,101]){
+  const block=encounters.filter(c=>c.id>=first&&c.id<first+100);
+  assert.equal(block.length,9);
+  assert.deepEqual(block.map(c=>c.enemies.find(u=>u.kind==='animal').key).sort(),[...species].sort());
+ }
+ assert.equal(season.get(100).enemies.find(u=>u.kind==='animal').key,'lion');
+ assert.equal(season.get(200).enemies.find(u=>u.kind==='animal').key,'elephant');
  for(const chapter of encounters){
   assert.equal(chapter.allies.filter(u=>u.kind==='animal').length,0);
   assert.equal(chapter.enemies.filter(u=>u.kind==='animal').length,1);
@@ -41,6 +49,8 @@ test('exactly one in one hundred chapters contains animals, escorted by approved
  assert.ok(encounters.some(c=>c.enemies.some(u=>u.key==='gx5')));
  assert.ok(encounters.some(c=>c.enemies.some(u=>u.kind==='javelin')));
  assert.ok(encounters.some(c=>c.enemies.some(u=>u.kind==='archer')));
+ assert.ok(encounters.some(c=>c.enemies.length===2));
+ assert.ok(encounters.some(c=>c.enemies.length===3));
 });
 
 test('every deployed unit uses a canonical class and supported role; every loadout resolves to real current equipment',()=>{
@@ -85,4 +95,8 @@ test('all five GX keep the exact approved six-piece +7 outfits on either team',(
   assert.deepEqual(preset.slots,Object.fromEntries(definition.equipment.map(piece=>[slots[piece.slot],piece.model])));
  }
  assert.deepEqual([...deployed].sort(),['gx1','gx2','gx3','gx4','gx5']);
+ for(const side of ['allies','enemies']){
+  const sideGX=new Set(season.chapters.flatMap(chapter=>chapter[side]).filter(unit=>unit.kind==='gx').map(unit=>unit.key));
+  assert.deepEqual([...sideGX].sort(),['gx1','gx2','gx3','gx4','gx5'],`Every GX must appear among ${side}.`);
+ }
 });

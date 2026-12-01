@@ -1,4 +1,4 @@
-/* V303: authored 200-chapter local Story season. Player equipment is chosen freely.
+/* V304: authored 200-chapter local Story season. Player equipment is chosen freely.
  * No random weapon tutorial, account rewards or inventory grants are defined here.
  */
 (function(root){
@@ -573,18 +573,33 @@
   },
   {
    "id": 11,
-   "title": "Zincirin Sesi",
+   "title": "Kaplanın İlk İzi",
    "act": 1,
-   "briefing": "Brannus’un zincirli gürzü tribünleri susturur; yeni rakibin sabırsızlığını bekler.",
+   "briefing": "Kaplan ve okçusu ilk av gösterisi için arenaya girer. Brannus bu kez zincirli gürzüyle yanında savaşır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Gürz savrulurken menzilin dışına çık.",
-   "allies": [],
-   "enemies": [
+   "hint": "Kaplana odaklanırken okçunun atış çizgisini kontrol et.",
+   "allies": [
     {
      "kind": "class",
      "key": "murmillo",
      "name": "Brannus · Zincirli gürz",
      "loadout": "mace",
+     "upgrade": 1
+    }
+   ],
+   "enemies": [
+    {
+     "kind": "animal",
+     "key": "tiger",
+     "name": "Kaplan",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 1
     }
    ]
@@ -860,18 +875,33 @@
   },
   {
    "id": 22,
-   "title": "Kıyıdan Gelen",
+   "title": "Kıyıdan Gelen Jaguar",
    "act": 2,
-   "briefing": "Neptunus, liman ludusunun tridentiyle tek başına meydan okur.",
+   "briefing": "Liman ludusu bir jaguarı ciritçinin desteğiyle sahaya sürer. Neptunus tridentiyle sana katılır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Uzun menzile karşı kısa giriş ve çıkış yap.",
-   "allies": [],
-   "enemies": [
+   "hint": "Jaguarla yakın dövüşürken ciritçiye açık bir hat bırakma.",
+   "allies": [
     {
      "kind": "class",
      "key": "hoplomachus",
      "name": "Neptunus · Trident",
      "loadout": "trident",
+     "upgrade": 2
+    }
+   ],
+   "enemies": [
+    {
+     "kind": "animal",
+     "key": "jaguar",
+     "name": "Jaguar",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 2
     }
    ]
@@ -1147,11 +1177,11 @@
   },
   {
    "id": 33,
-   "title": "Dost Okçu",
+   "title": "Dost Okçu ve Yaban Domuzu",
    "act": 2,
-   "briefing": "Sagittarius seni desteklemeyi kabul eder; Dorian onun atışlarını kapatmaya çalışır.",
+   "briefing": "Sagittarius ile Celsus senin tarafında yer alır. Karşılarında yaban domuzu, okçu ve ciritçiden oluşan av birliği vardır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Okçunun önünü aç ve yaklaşan rakibi durdur.",
+   "hint": "Yaban domuzunu takip ederken iki uzak saldırıyı da gözden kaçırma.",
    "allies": [
     {
      "kind": "archer",
@@ -1159,21 +1189,35 @@
      "name": "Sagittarius · Okçu",
      "loadout": "archer",
      "upgrade": 2
-    }
-   ],
-   "enemies": [
-    {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Dorian · Dura kalkanı",
-     "loadout": "dura",
-     "upgrade": 2
     },
     {
      "kind": "class",
      "key": "scissor",
      "name": "Celsus · Scissor",
      "loadout": "scissor",
+     "upgrade": 2
+    }
+   ],
+   "enemies": [
+    {
+     "kind": "animal",
+     "key": "boar",
+     "name": "Yaban Domuzu",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
+     "upgrade": 2
+    },
+    {
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 2
     }
    ]
@@ -1514,11 +1558,11 @@
   },
   {
    "id": 44,
-   "title": "Geri Adım Yok",
+   "title": "Sırtlanın Ardındaki Cirit",
    "act": 3,
-   "briefing": "Dorian senin hattını tutar; uzun balta ve trident aynı anda yaklaşır.",
+   "briefing": "Dorian kalkanıyla yanındadır; sırtlan ve ciritçisi ikili düzeninizi bozmaya çalışır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "İki uzun silahın arasına sıkışma.",
+   "hint": "Sırtlanı karşılarken ciritçinin yaklaşma yönünü izle.",
    "allies": [
     {
      "kind": "class",
@@ -1530,17 +1574,17 @@
    ],
    "enemies": [
     {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Cassian · Uzun balta",
-     "loadout": "axe",
-     "upgrade": 3
+     "kind": "animal",
+     "key": "hyena",
+     "name": "Sırtlan",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "hoplomachus",
-     "name": "Neptunus · Trident",
-     "loadout": "trident",
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 3
     }
    ]
@@ -1902,18 +1946,47 @@
   },
   {
    "id": 55,
-   "title": "İmparatorun Mavisi",
+   "title": "Mavi Sancağın Ayısı",
    "act": 3,
-   "briefing": "Imperator, mavi zırhıyla seçmelerin ortasına iner.",
+   "briefing": "Imperator’un seçmelerinde bir ayı, okçu ve ciritçiyle salınır. Marinus ile Varro senin hattını tutar.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Acele saldırı yerine savunma sonrasını değerlendir.",
-   "allies": [],
+   "hint": "Ayının yakın baskısı sırasında uzaktaki destekçilere açık verme.",
+   "allies": [
+    {
+     "kind": "class",
+     "key": "hoplomachus",
+     "name": "Marinus · Mavi kalkan",
+     "loadout": "azure",
+     "upgrade": 3
+    },
+    {
+     "kind": "class",
+     "key": "secutor",
+     "name": "Varro · Secutor",
+     "loadout": "secutor",
+     "upgrade": 3
+    }
+   ],
    "enemies": [
     {
-     "kind": "elite",
-     "key": "imperator",
-     "name": "Imperator",
-     "loadout": "aquila",
+     "kind": "animal",
+     "key": "bear",
+     "name": "Ayı",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
+     "upgrade": 3
+    },
+    {
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 3
     }
    ]
@@ -2290,11 +2363,11 @@
   },
   {
    "id": 66,
-   "title": "Kırılan Hat",
+   "title": "Kırılan Hattın Gergedanı",
    "act": 4,
-   "briefing": "Decimus ile Celsus, Gx-4’ün ağı olan bir ortakla geldiğini görür.",
+   "briefing": "Decimus ile Celsus yanına geçer. Gx-5 ve ciritçi, gergedanın çevresindeki tehlikeli alanı kullanır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Ağa düşen savaşçıyı hemen baskıyla rahatlatın.",
+   "hint": "Gergedandan uzaklaşırken Gx-5’in çekiş hattına girme.",
    "allies": [
     {
      "kind": "class",
@@ -2313,17 +2386,24 @@
    ],
    "enemies": [
     {
+     "kind": "animal",
+     "key": "rhino",
+     "name": "Gergedan",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
      "kind": "gx",
-     "key": "gx4",
-     "name": "Gx-4",
-     "loadout": "gx4",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
      "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "retiarius",
-     "name": "Naso · Retiarius",
-     "loadout": "retiarius",
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 4
     }
    ]
@@ -2757,11 +2837,11 @@
   },
   {
    "id": 77,
-   "title": "Çift Ağ",
+   "title": "Timsahın Çekiş Hattı",
    "act": 4,
-   "briefing": "Gx-1, sıradan ağcı ve kırbaç ustasıyla hareket alanını kapatır.",
+   "briefing": "Varro ile Celsus seni destekler. Timsaha eşlik eden Gx-5, okçunun önüne hedef çekmeye çalışır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "İlk kaçıştan sonra ikinci yakalamayı bekle.",
+   "hint": "Çekişten kaçarken timsahla arandaki mesafeyi koru.",
    "allies": [
     {
      "kind": "class",
@@ -2780,25 +2860,25 @@
    ],
    "enemies": [
     {
+     "kind": "animal",
+     "key": "crocodile",
+     "name": "Timsah",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
+     "upgrade": 4
+    },
+    {
      "kind": "gx",
-     "key": "gx1",
-     "name": "Gx-1",
-     "loadout": "gx1",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
      "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "retiarius",
-     "name": "Naso · Retiarius",
-     "loadout": "retiarius",
-     "upgrade": 4
-    },
-    {
-     "kind": "class",
-     "key": "retiarius",
-     "name": "Lentulus · Kırbaç",
-     "loadout": "whip",
-     "upgrade": 4
     }
    ]
   },
@@ -3246,11 +3326,11 @@
   },
   {
    "id": 88,
-   "title": "Mızraklı Tuzak",
+   "title": "Filin Gölgesinde",
    "act": 5,
-   "briefing": "Gx-1, mızrakçı ile ciritçisinin desteğini kullanarak ağının önünü korur.",
+   "briefing": "Sagittarius ile Titus, fil ve iki avcıdan oluşan gösteri birliğine karşı yanında durur. Rakip okçu ile ciritçi filin arkasından baskı kurar.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Ağın atılacağı noktaya düz koşma.",
+   "hint": "Filin hücumundan çıkarken iki atıcının konumunu yeniden kontrol et.",
    "allies": [
     {
      "kind": "archer",
@@ -3269,23 +3349,23 @@
    ],
    "enemies": [
     {
-     "kind": "gx",
-     "key": "gx1",
-     "name": "Gx-1",
-     "loadout": "gx1",
-     "upgrade": 7
+     "kind": "animal",
+     "key": "elephant",
+     "name": "Fil",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "hoplomachus",
-     "name": "Marinus · Mavi kalkan",
-     "loadout": "azure",
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 5
     },
     {
      "kind": "javelin",
      "key": "javelin",
-     "name": "Velox · Ciritçi",
+     "name": "Avcı Ciritçi",
      "loadout": "javelin",
      "upgrade": 5
     }
@@ -4219,18 +4299,18 @@
   },
   {
    "id": 111,
-   "title": "Kalkan Sözü",
+   "title": "Aslana Karşı Gx-3",
    "act": 6,
-   "briefing": "Dorian ile Titus, çekiç, balta ve kol bıçağına karşı ortak hat kurar.",
+   "briefing": "Gx-3 ve Titus senin takımına katılır. Aslan, Gx-5 ve ciritçi kırılan antlaşmanın ardından yeni bir sınav olur.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Uzun silahlar savrulurken birbirinize mesafe bırakın.",
+   "hint": "Gx-3’ün alan vuruşuna yaklaşan rakipleri izlerken Gx-5’in çekişinden sakın.",
    "allies": [
     {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Dorian · Dura kalkanı",
-     "loadout": "dura",
-     "upgrade": 6
+     "kind": "gx",
+     "key": "gx3",
+     "name": "Gx-3",
+     "loadout": "gx3",
+     "upgrade": 7
     },
     {
      "kind": "class",
@@ -4242,24 +4322,24 @@
    ],
    "enemies": [
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Ferrus · Savaş çekici",
-     "loadout": "hammer",
-     "upgrade": 6
+     "kind": "animal",
+     "key": "lion",
+     "name": "Aslan",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Cassian · Uzun balta",
-     "loadout": "axe",
-     "upgrade": 6
+     "kind": "gx",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
+     "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "scissor",
-     "name": "Celsus · Scissor",
-     "loadout": "scissor",
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 6
     }
    ]
@@ -4714,12 +4794,19 @@
   },
   {
    "id": 122,
-   "title": "Ağır Sancaktar",
+   "title": "Gx-5 ile Kaplan Avı",
    "act": 7,
-   "briefing": "Decimus, subay ve çekiççiye karşı kendi sancağını taşır.",
+   "briefing": "Gx-5 bu kez senin tarafındadır; Decimus da yanınıza geçer. Kaplan, okçu ve ciritçi karşı hattı kurar.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "İki ağır vuruşun arasına sıkışma.",
+   "hint": "Gx-5’in yaklaştırdığı rakibe birlikte baskı yap; kaplanın konumunu unutma.",
    "allies": [
+    {
+     "kind": "gx",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
+     "upgrade": 7
+    },
     {
      "kind": "class",
      "key": "provocator",
@@ -4730,17 +4817,24 @@
    ],
    "enemies": [
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Flavius · Subay",
-     "loadout": "officer",
+     "kind": "animal",
+     "key": "tiger",
+     "name": "Kaplan",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Ferrus · Savaş çekici",
-     "loadout": "hammer",
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 7
     }
    ]
@@ -5224,11 +5318,11 @@
   },
   {
    "id": 133,
-   "title": "Çift Komutan",
+   "title": "Komutanların Jaguarı",
    "act": 7,
-   "briefing": "İki komutan geçici olarak birleşir; karşılarında eski dostların durur.",
+   "briefing": "Legatus’un gösteri birliğinde jaguar, Gx-5 ve okçu vardır. Victor ile Hoplite bu üçlüye karşı seninle savaşır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Komutanlara gitmeden destekçilerin alanını daraltın.",
+   "hint": "Gx-5’in çekişiyle jaguarın yakınına düşmemek için mesafeni koru.",
    "allies": [
     {
      "kind": "elite",
@@ -5243,42 +5337,28 @@
      "name": "Hoplite",
      "loadout": "hoplomachus",
      "upgrade": 7
-    },
-    {
-     "kind": "archer",
-     "key": "archer",
-     "name": "Sagittarius · Okçu",
-     "loadout": "archer",
-     "upgrade": 7
     }
    ],
    "enemies": [
     {
-     "kind": "elite",
-     "key": "legatus",
-     "name": "Legatus legionis",
-     "loadout": "officer",
+     "kind": "animal",
+     "key": "jaguar",
+     "name": "Jaguar",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "gx",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
      "upgrade": 7
     },
     {
-     "kind": "elite",
-     "key": "imperator",
-     "name": "Imperator",
-     "loadout": "aquila",
-     "upgrade": 7
-    },
-    {
-     "kind": "javelin",
-     "key": "javelin",
-     "name": "Velox · Ciritçi",
-     "loadout": "javelin",
-     "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Varro · Secutor",
-     "loadout": "secutor",
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 7
     }
    ]
@@ -5746,11 +5826,11 @@
   },
   {
    "id": 144,
-   "title": "Geçit Savaşı",
+   "title": "Geçitteki Yaban Domuzu",
    "act": 8,
-   "briefing": "Dorian ile Varro, iki kule kalkanı ve baltanın ortak baskısını karşılar.",
+   "briefing": "Dorian ile ikili olarak kumlara çıkarsın. Yaban domuzu ve ciritçi geçit gösterisinin rakipleridir.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Baltanın geniş açısına iki dostla birlikte girme.",
+   "hint": "Dorian’ın tuttuğu rakibi izle; ciritçinin rahat atış yapmasına izin verme.",
    "allies": [
     {
      "kind": "class",
@@ -5758,35 +5838,21 @@
      "name": "Dorian · Dura kalkanı",
      "loadout": "dura",
      "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Varro · Secutor",
-     "loadout": "secutor",
-     "upgrade": 7
     }
    ],
    "enemies": [
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Aquila · Kartal kalkanı",
-     "loadout": "aquila",
-     "upgrade": 7
+     "kind": "animal",
+     "key": "boar",
+     "name": "Yaban Domuzu",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Silvanus · Kule kalkanı",
-     "loadout": "viridis",
-     "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Cassian · Uzun balta",
-     "loadout": "axe",
+     "kind": "javelin",
+     "key": "javelin",
+     "name": "Avcı Ciritçi",
+     "loadout": "javelin",
      "upgrade": 7
     }
    ]
@@ -6214,11 +6280,11 @@
   },
   {
    "id": 155,
-   "title": "Kara Hat",
+   "title": "Kara Hattın Sırtlanı",
    "act": 8,
-   "briefing": "Victor’un ekibi, Legatus’un disiplinli dört kişilik hattına karşı çıkar.",
+   "briefing": "Victor ile Decimus yanında kalır. Sırtlan, Gx-5 ve okçu son elemelerde sizi birbirinizden ayırmaya çalışır.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Ciritçiyi baskılayıp hat savaşını kısaltın.",
+   "hint": "Gx-5’e yaklaşırken sırtlanı ve okçunun atış çizgisini aynı anda takip et.",
    "allies": [
     {
      "kind": "elite",
@@ -6233,42 +6299,28 @@
      "name": "Decimus · Provocator",
      "loadout": "provocator",
      "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "hoplomachus",
-     "name": "Titus · Hoplomachus",
-     "loadout": "hoplomachus",
-     "upgrade": 7
     }
    ],
    "enemies": [
     {
-     "kind": "elite",
-     "key": "legatus",
-     "name": "Legatus legionis",
-     "loadout": "officer",
+     "kind": "animal",
+     "key": "hyena",
+     "name": "Sırtlan",
+     "loadout": null,
+     "upgrade": 0
+    },
+    {
+     "kind": "gx",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
      "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Flavius · Subay",
-     "loadout": "officer",
-     "upgrade": 7
-    },
-    {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Varro · Secutor",
-     "loadout": "secutor",
-     "upgrade": 7
-    },
-    {
-     "kind": "javelin",
-     "key": "javelin",
-     "name": "Velox · Ciritçi",
-     "loadout": "javelin",
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 7
     }
    ]
@@ -6766,11 +6818,11 @@
   },
   {
    "id": 166,
-   "title": "İkinci Mühür",
+   "title": "Mührün Ayısı",
    "act": 9,
-   "briefing": "Gx-2 ile Brannus ikinci mührü korur; Velox ciritleriyle iyileşen hattı ayırmayı dener.",
+   "briefing": "Velox ciritleriyle seni destekler. Şampiyonluk yolundaki bu gösteride ayı ve okçu birlikte karşına çıkar.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Uzun hasar takasını kısalt, güvenli karşılıkları seç.",
+   "hint": "Ayının baskısını karşılayıp okçuya güvenli yaklaşma fırsatını bekle.",
    "allies": [
     {
      "kind": "javelin",
@@ -6782,17 +6834,17 @@
    ],
    "enemies": [
     {
-     "kind": "gx",
-     "key": "gx2",
-     "name": "Gx-2",
-     "loadout": "gx2",
-     "upgrade": 7
+     "kind": "animal",
+     "key": "bear",
+     "name": "Ayı",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Brannus · Zincirli gürz",
-     "loadout": "mace",
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 8
     }
    ]
@@ -7297,11 +7349,11 @@
   },
   {
    "id": 177,
-   "title": "Baltayla Çekilen",
+   "title": "Gergedanın Önüne Çekilen",
    "act": 9,
-   "briefing": "Gx-5, hedefi Gx-3’ün baltasının önüne çekmek ister.",
+   "briefing": "Aulus ile Titus yanında durur. Gx-5 ve ciritçi, gergedanın yakınındaki hedeflere baskı kurar.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Kırbaç menziline girerken baltanın yerini mutlaka gör.",
+   "hint": "Kırbacın menziline girerken gergedanın yerini mutlaka gör.",
    "allies": [
     {
      "kind": "class",
@@ -7316,22 +7368,15 @@
      "name": "Titus · Hoplomachus",
      "loadout": "hoplomachus",
      "upgrade": 8
-    },
-    {
-     "kind": "archer",
-     "key": "archer",
-     "name": "Sagittarius · Okçu",
-     "loadout": "archer",
-     "upgrade": 8
     }
    ],
    "enemies": [
     {
-     "kind": "gx",
-     "key": "gx3",
-     "name": "Gx-3",
-     "loadout": "gx3",
-     "upgrade": 7
+     "kind": "animal",
+     "key": "rhino",
+     "name": "Gergedan",
+     "loadout": null,
+     "upgrade": 0
     },
     {
      "kind": "gx",
@@ -7341,16 +7386,9 @@
      "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "murmillo",
-     "name": "Silvanus · Kule kalkanı",
-     "loadout": "viridis",
-     "upgrade": 8
-    },
-    {
      "kind": "javelin",
      "key": "javelin",
-     "name": "Velox · Ciritçi",
+     "name": "Avcı Ciritçi",
      "loadout": "javelin",
      "upgrade": 8
     }
@@ -7811,24 +7849,17 @@
   },
   {
    "id": 188,
-   "title": "İlklerin Rövanşı",
+   "title": "Son Timsah Gösterisi",
    "act": 10,
-   "briefing": "İlk oyunlarda tanıdığın yedi okul, iki farklı takımda son kez karşı karşıya gelir.",
+   "briefing": "Aulus ile Naso ilk oyunlardaki ortaklığı yeniler. Timsah, Gx-5 ve okçu final yolundaki son av birliğidir.",
    "objective": "Rakip takımın bütün savaşçılarını yen.",
-   "hint": "Takım arkadaşlarının tuttuğu hedefleri birlikte tamamlayın.",
+   "hint": "Naso’nun ağıyla yakalanan rakibe birlikte yönelirken timsaha mesafe bırak.",
    "allies": [
     {
      "kind": "class",
      "key": "murmillo",
      "name": "Aulus · Murmillo",
      "loadout": "murmillo",
-     "upgrade": 9
-    },
-    {
-     "kind": "class",
-     "key": "hoplomachus",
-     "name": "Titus · Hoplomachus",
-     "loadout": "hoplomachus",
      "upgrade": 9
     },
     {
@@ -7841,31 +7872,24 @@
    ],
    "enemies": [
     {
-     "kind": "class",
-     "key": "thraex",
-     "name": "Drusus · Thraex",
-     "loadout": "thraex",
-     "upgrade": 9
+     "kind": "animal",
+     "key": "crocodile",
+     "name": "Timsah",
+     "loadout": null,
+     "upgrade": 0
     },
     {
-     "kind": "class",
-     "key": "secutor",
-     "name": "Varro · Secutor",
-     "loadout": "secutor",
-     "upgrade": 9
+     "kind": "gx",
+     "key": "gx5",
+     "name": "Gx-5",
+     "loadout": "gx5",
+     "upgrade": 7
     },
     {
-     "kind": "class",
-     "key": "provocator",
-     "name": "Decimus · Provocator",
-     "loadout": "provocator",
-     "upgrade": 9
-    },
-    {
-     "kind": "class",
-     "key": "scissor",
-     "name": "Celsus · Scissor",
-     "loadout": "scissor",
+     "kind": "archer",
+     "key": "archer",
+     "name": "Avcı Okçu",
+     "loadout": "archer",
      "upgrade": 9
     }
    ]
@@ -8606,7 +8630,7 @@
 });
  const chapters=data.chapters,presets=data.presets;
  function get(id){const n=Number(id);return Number.isInteger(n)&&n>=1&&n<=chapters.length?chapters[n-1]:null;}
- const api=Object.freeze({version:303,seasonId:'magnus-200-v303',title:data.title,acts:data.acts,chapters,presets,get});
+ const api=Object.freeze({version:304,seasonId:'magnus-200-v303',title:data.title,acts:data.acts,chapters,presets,get});
  root.StorySeasonV303=api;
  if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

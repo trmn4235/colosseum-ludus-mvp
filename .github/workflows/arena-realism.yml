@@ -21,7 +21,7 @@ jobs:
       - name: Install isolated Story browser tools
         run: npm install --no-save --no-package-lock playwright@1.64.1
       - name: Authored season, encounter rules and progression
-        run: node --test tests/story-season-catalog-v303.cjs tests/story-campaign-v303.cjs tests/story-season-integration-v303.cjs
+        run: node --test tests/story-season-catalog-v303.cjs tests/story-campaign-v303.cjs tests/story-season-integration-v303.cjs tests/story-results-v304.cjs tests/story-v304-integration.cjs
       - name: Install browser
         timeout-minutes: 3
         run: npx playwright install --only-shell chromium
@@ -29,6 +29,16 @@ jobs:
         env:
           STORY_SEASON_SCREENSHOT_DIR: /tmp/story-season-v303
         run: node tests/story-season-browser-v303.cjs
+      - name: Story victory, next chapter and responsive result pages
+        env:
+          STORY_RESULTS_SCREENSHOT_DIR: /tmp/story-results-v304
+        run: node tests/story-results-browser-v304.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: story-results-v304
+          path: /tmp/story-results-v304
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

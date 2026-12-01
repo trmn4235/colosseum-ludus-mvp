@@ -6,10 +6,19 @@
  function eligible(c){return c?.mode==='story'&&c.singlePlayer===true&&!c.ranked&&!c.multiplayer&&!c.naval&&!c.pit&&!c.survival;}
  function active(combat){return combat.storyGXTacticsV302?.enabled===true&&!combat.finished;}
  function gx(f){return f?.storyGX==='gx5'&&f.hp>0;}
+ // A rally belongs to the pulling GX-5's team. Opposing teams can rally at once.
+ // Keep .focus as a compatibility view, preferring a rally against the player.
+ function updateFocusView(state){state.focus=state.focuses.find(f=>f.target===0)||state.focuses.at(-1)||null;}
+ function endFocus(combat,focus,emit=true){
+  const state=combat.storyGXTacticsV302;
+  state.focuses=state.focuses.filter(f=>f!==focus);
+  for(const f of combat.fighters)if(f.gxFocusV302===focus){delete f.gxFocusV302;f.target=null;f.think=0;}
+  updateFocusView(state);
+  if(emit)combat.emit('storygxfocusend',{id:focus.target,source:focus.source,team:focus.team});
+ }
  function clearFocus(combat,emit=true){
-  const state=combat.storyGXTacticsV302;if(!state?.focus)return;
-  for(const f of combat.fighters)if(f.gxFocusV302){delete f.gxFocusV302;f.target=null;f.think=0;}
-  state.focus=null;if(emit)combat.emit('storygxfocusend',{id:0});
+  const state=combat.storyGXTacticsV302;if(!state)return;
+  for(const focus of [...state.focuses])endFocus(combat,focus,emit);
  }
  function cleanup(combat){
   clearFocus(combat,false);
@@ -18,20 +27,32 @@
   for(const f of combat.fighters)if(f.skillMotion?.gxPullV302)cancelPull(combat,f,f.skillMotion,false);
   if(combat.storyGXTacticsV302)combat.storyGXTacticsV302.enabled=false;
  }
+ function focusFor(combat,f){
+  const state=combat.storyGXTacticsV302;if(!active(combat))return null;
+  for(const focus of [...state.focuses]){
+   const source=combat.fighters[focus.source],target=combat.fighters[focus.target];
+   if(focus.until<=combat.time||!gx(source)||source.team!==focus.team||!combat.enemy(source,target))endFocus(combat,focus);
+  }
+  for(const ally of combat.fighters)if(ally.gxFocusV302&&
+   (ally.hp<=0||ally.team!==ally.gxFocusV302.team||!combat.enemy(ally,combat.fighters[ally.gxFocusV302.target]))){
+   delete ally.gxFocusV302;if(ally.id!==0){ally.target=null;ally.think=0;}
+  }
+  // The human's target lock and movement remain entirely under player control.
+  if(!f||f.id===0||f.hp<=0)return null;
+  return state.focuses.find(focus=>focus.team===f.team&&combat.enemy(f,combat.fighters[focus.target]))||null;
+ }
  function focusTarget(combat,f){
-  const state=combat.storyGXTacticsV302,p=combat.fighters[0];
-  if(!active(combat)||!state.focus)return null;
-  if(state.focus.until<=combat.time||!p||p.hp<=0){clearFocus(combat);return null;}
-  return f.id!==0&&f.hp>0&&combat.enemy(f,p)?p:null;
+  const focus=focusFor(combat,f);return focus?combat.fighters[focus.target]:null;
  }
  function startFocus(combat,f,target){
-  if(target.id!==0||target.hp<=0)return;
-  const until=combat.time+constants.focusSeconds;
-  combat.storyGXTacticsV302.focus={target:0,source:f.id,until};
-  for(const enemy of combat.fighters)if(enemy.id!==0&&enemy.hp>0&&combat.enemy(enemy,target)){
-   enemy.target=0;enemy.think=constants.focusSeconds;enemy.gxFocusV302=true;
+  if(!active(combat)||!gx(f)||!combat.enemy(f,target))return;
+  const state=combat.storyGXTacticsV302,until=combat.time+constants.focusSeconds;
+  for(const previous of [...state.focuses])if(previous.team===f.team)endFocus(combat,previous,false);
+  const focus={target:target.id,source:f.id,team:f.team,until};state.focuses.push(focus);updateFocusView(state);
+  for(const ally of combat.fighters)if(ally.id!==0&&ally.hp>0&&ally.team===f.team&&combat.enemy(ally,target)){
+   ally.target=target.id;ally.think=constants.focusSeconds;ally.gxFocusV302=focus;
   }
-  combat.emit('storygxfocus',{id:0,source:f.id,until,seconds:constants.focusSeconds});
+  combat.emit('storygxfocus',{id:target.id,source:f.id,team:f.team,until,seconds:constants.focusSeconds});
  }
  function dangerSpot(combat,f,target){
   const allies=combat.fighters.filter(a=>a!==f&&a.hp>0&&a.team===f.team&&combat.enemy(a,target)&&distance(a,f)<6);
@@ -98,7 +119,7 @@
  function install(combat,context){
   if(!eligible(context)){if(combat.storyGXTacticsV302)cleanup(combat);return false;}
   if(combat.storyGXTacticsV302){combat.storyGXTacticsV302.enabled=true;return true;}
-  const state={enabled:true,focus:null,fallbackAI:null};combat.storyGXTacticsV302=state;
+  const state={enabled:true,focus:null,focuses:[],fallbackAI:null};combat.storyGXTacticsV302=state;
   const original=Object.fromEntries(['special','botStep','nearest','tick','reset','landProjectile','canPickup'].map(k=>[k,combat[k]]));
   const oldTarget= combat.storyGXTargetV302;
   combat.storyGXTargetV302=function(f){
@@ -143,8 +164,8 @@
   };
   combat.botStep=function(f,dt){
    if(!active(this))return original.botStep.call(this,f,dt);
-   const forced=focusTarget(this,f);
-   if(forced){f.target=forced.id;f.think=Math.max(.1,state.focus.until-this.time);f.gxFocusV302=true;}
+   const focus=focusFor(this,f),forced=focus?this.fighters[focus.target]:null;
+   if(forced){f.target=forced.id;f.think=Math.max(.1,focus.until-this.time);f.gxFocusV302=focus;}
    if(!gx(f))return original.botStep.call(this,f,dt);
    const target=forced||this.nearest(f);if(!target)return;
    f.target=target.id;f.think=.2;
