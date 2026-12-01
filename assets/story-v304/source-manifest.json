@@ -1,0 +1,28 @@
+{
+  "version": 304,
+  "season": "Magnus’un Yükselişi",
+  "asset": "assets/story-v304/season-magnus.webp",
+  "provenance": "generated",
+  "generator": "image_gen.imagegen",
+  "generated_at": "2026-12-01",
+  "prompt": "Use case: historical-scene. Asset type: photorealistic season hero artwork for the victory screen of the Roman gladiator game Colosseum & Magnus, season Magnus’un Yükselişi. Generate one premium cinematic photograph, wide 16:9 composition, no text. An adult Roman gladiator stands calmly on the sand of the Colosseum after winning a hard fight, whole figure visible from bronze crested Roman helmet to bronze greaves and leather sandals. He wears a believable bronze chest cuirass over dark leather, a protective manica on his sword arm, and holds a weathered red Roman scutum shield at his side and a short gladius pointed downward. Strong but natural human anatomy, face partially shaded by the helmet, fatigue and resolve, subtle dust and sweat, no injury or blood. Detailed hammered metal, scuffed leather, dusty skin, realistic cloth. The gladiator is centered within the central third with clear silhouette and comfortable headroom so the image remains useful when cropped to portrait or a narrow card. Behind him, recognizable sunlit ancient Roman amphitheatre architecture, warm limestone tiers and a softly defocused crowd, dust motes and late-afternoon sunlight, realistic atmospheric depth. Eye-level cinema camera, restrained golden highlights with cool slate shadows, professional editorial photography, tangible materials, natural contrast and fine detail. The background should remain visually calm enough for a game card; do not render any interface, lettering, numerals, captions, logos, watermarks, modern objects, fantasy effects, cartoon treatment, or gore.",
+  "source_dimensions": {
+    "width": 1672,
+    "height": 941
+  },
+  "output_dimensions": {
+    "width": 1536,
+    "height": 864
+  },
+  "format": "image/webp",
+  "bytes": 153830,
+  "encoding": {
+    "tool": "sharp",
+    "width": 1536,
+    "quality": 82,
+    "effort": 6,
+    "semantic_edits": false
+  },
+  "license_note": "Original generated season artwork; no external stock or placeholder asset.",
+  "sha256": "9f3cdecd49146e6b9371b2568aadb00fc28c6bcfe84d56f293c16f354cbd474c"
+}

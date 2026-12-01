@@ -3,7 +3,7 @@
  'use strict';
  const $=s=>document.querySelector(s), setup=$('#setupPage'), grid=$('#setupPage .setup');
  if(!setup||!grid)return;
- document.documentElement.dataset.release='303';
+ document.documentElement.dataset.release='304';
  const roster=$('#setupPage .roster'), preview=$('#setupPage .preview');
  grid.prepend(roster);roster.querySelector('h2').textContent='GLADYATÖR SEÇ';
  const identity=document.createElement('div');identity.className='prep-name-v297';identity.append($('#fighterName'));preview.prepend(identity);

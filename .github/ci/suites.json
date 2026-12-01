@@ -50,7 +50,11 @@
         "story-campaign-*",
         "story-preparation-*",
         "tests/story-season-*",
-        "tests/story-campaign-*"
+        "tests/story-campaign-*",
+        "story-results-*",
+        "tests/story-results-*",
+        "tests/story-v304-*",
+        "assets/story-v304/**"
       ]
     },
     {

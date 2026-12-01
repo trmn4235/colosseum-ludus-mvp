@@ -1,0 +1,85 @@
+/* The Story recap is a separate Roman dark/gold skin; other arena modes retain
+   their existing parchment results. Every statistic remains live HTML. */
+/* Paint must share the first theme layer: its important declarations otherwise
+   override even more specific unlayered Story rules. Geometry stays below. */
+@layer ludus-theme-v275{
+ #result[data-story-result="true"] .result-paper,#result[data-story-result="true"] .result-standing{background:linear-gradient(140deg,#182029f5,#080d13f7)!important;color:#eee3ce!important;border-color:#9a8056!important;box-shadow:inset 0 0 0 2px #d9af640c!important}
+ #result[data-story-result="true"] :is(#resultTitle,#storyResultSeason,#storyResultNextTitle){color:#f0dbad!important;font-family:Georgia,'Times New Roman',serif!important;text-shadow:none!important}
+ #result[data-story-result="true"] #storyResultSeason{border:0!important}
+ #result[data-story-result="true"] .result-summary h2{color:#dac39a!important;border-color:#9a805650!important;font-family:Georgia,'Times New Roman',serif!important}
+ #result[data-story-result="true"] #resultStats{color:#c9c2b4!important}
+ #result[data-story-result="true"] #rewardStatus{color:#c2b9aa!important}
+ #result[data-story-result="true"][data-outcome="loss"] #resultTitle{color:#d8b3a3!important}
+}
+#result[data-story-result="true"]{--story-result-gold:#c5a36c;position:fixed;inset:0;box-sizing:border-box;gap:8px;padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 15% 40%,#31343d,#0b111a 65%);color:#eee3ce;text-align:left;overflow:hidden}
+#result[data-story-result="true"]::before{background:linear-gradient(120deg,#c5a36c09,transparent 60%)}
+#result[data-story-result="true"] .result-heading{display:grid!important;grid-template-columns:1fr auto;align-items:center;column-gap:12px;text-align:left;text-shadow:none}
+#result[data-story-result="true"] #resultMode{grid-column:1;grid-row:1;background:none;border:0;box-shadow:none;padding:0;color:#c5a36c;font:700 10px/1.3 Arial!important;letter-spacing:.16em}
+#result[data-story-result="true"] #resultTitle{grid-column:2;grid-row:1/3;margin:0;font-size:clamp(21px,5.5dvh,36px);letter-spacing:.06em;color:#edd59f;line-height:1.05;text-align:right;max-width:280px}
+#result[data-story-result="true"] #resultDescription{grid-column:1;grid-row:2;font:700 clamp(14px,3.7dvh,24px)/1.2 Georgia;color:#f2e8d2;margin:3px 0 0;overflow-wrap:anywhere}
+#result[data-story-result="true"] .result-columns{width:min(1200px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);grid-template-rows:minmax(0,1.55fr) minmax(0,1fr);gap:8px;align-items:stretch}
+#result[data-story-result="true"] .result-paper,#result[data-story-result="true"] .result-standing{min-width:0;min-height:0;border:1px solid #9a8056;border-radius:5px;outline:0;background:linear-gradient(140deg,#182029f5,#080d13f7);box-shadow:inset 0 0 0 2px #d9af640c;padding:10px;color:#eee3ce}
+#result[data-story-result="true"] .result-rewards{grid-column:1;grid-row:1/3;padding:0;overflow:hidden;display:flex}
+#result[data-story-result="true"] .result-rewards>h2,#result[data-story-result="true"] :is(#resultGladiator,#resultRank,#resultRankLabel){display:none}
+#result[data-story-result="true"] #resultRewards{position:relative;display:block;margin:0;padding:0;overflow:hidden;min-height:0;flex:1;border-bottom:1px solid #9a805670}
+#result[data-story-result="true"] #storyResultImage{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 40%}
+#result[data-story-result="true"] .story-result-caption{position:absolute;inset:auto 0 0;padding:28px 12px 10px;background:linear-gradient(transparent,#070b12ec 35%,#070b12fc);text-shadow:0 1px 3px #000}
+#result[data-story-result="true"] .story-result-eyebrow{display:block;font:700 9px/1.3 Arial!important;letter-spacing:.12em;color:#c5a36c}
+#result[data-story-result="true"] #storyResultSeason{margin:4px 0 0;padding:0;border:0;color:#f4e2ba;text-align:left;font:700 clamp(17px,4.3dvh,30px)/1.05 Georgia}
+#result[data-story-result="true"] #storyResultSeason::after{display:none}
+#result[data-story-result="true"] #storyResultChapter{margin:5px 0 0;font:11px/1.2 Arial;color:#e6d5af}
+#result[data-story-result="true"] #rewardStatus{margin:0;padding:7px 10px;color:#c2b9aa;font:10px/1.35 Arial}
+#result[data-story-result="true"] #rewardRetry{margin:0 10px 7px;padding:5px 8px;min-height:30px;color:#f2dfbb;font:700 10px/1.2 Arial!important}
+#result[data-story-result="true"] .result-summary{grid-column:2;grid-row:1;padding:9px 12px}
+#result[data-story-result="true"] .result-summary h2{font:700 12px/1.1 Georgia;color:#dac39a;text-align:left;padding:0 0 6px;margin:0 0 3px;border-bottom:1px solid #9a805650}
+#result[data-story-result="true"] .result-summary h2::after{display:none}
+#result[data-story-result="true"] #resultStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-auto-flow:column;column-gap:18px;margin:0;color:#c9c2b4;font-size:11px}
+#result[data-story-result="true"] #resultStats>div{gap:5px;border-bottom:1px solid #c5a36c18}
+#result[data-story-result="true"] #resultStats dd{font-size:1.12em;color:#f5dfac}
+#result[data-story-result="true"] .result-standing{grid-column:2;grid-row:2;align-self:stretch;display:flex;align-items:center;padding:10px 12px}
+#result[data-story-result="true"] .story-result-next{min-width:0;width:100%}
+#result[data-story-result="true"] #storyResultNextTitle{margin:5px 0;font:700 clamp(15px,3.5dvh,23px)/1.15 Georgia;color:#f0e1c3;overflow-wrap:anywhere}
+#result[data-story-result="true"] #storyResultNextTeams{margin:0;font:10px/1.3 Arial;color:#bdb7ab}
+#result[data-story-result="true"] .result-actions{width:min(1200px,100%);justify-self:center;justify-content:flex-end;gap:9px;border-top:1px solid #c5a36c40;padding-top:7px}
+#result[data-story-result="true"] .result-actions button{min-width:100px;min-height:38px;padding:8px 20px;border:1px solid #c7a466;border-radius:4px;background:linear-gradient(#92703a,#634b27);box-shadow:inset 0 0 0 2px #d9af6410;color:#fff0cb;font:700 14px/1.1 Georgia!important}
+#result[data-story-result="true"] #resultMenu{order:-1;background:#0b121c;border-color:#827258;color:#d4c4a5}
+#result[data-story-result="true"] button:disabled{cursor:not-allowed;opacity:.45}
+#result[data-story-result="true"] button[hidden]{display:none!important}
+#result[data-story-result="true"][data-outcome="loss"] #resultTitle{color:#d8b3a3}
+body[data-story-result="true"]>#app{visibility:visible!important}
+body[data-story-result="true"] #landscapeGate,body[data-story-result="true"] #portrait{display:none!important}
+@media(max-height:360px) and (orientation:landscape){
+ #result[data-story-result="true"]{padding:7px max(10px,env(safe-area-inset-right)) 7px max(10px,env(safe-area-inset-left));gap:6px}
+ #result[data-story-result="true"] .result-columns{gap:6px;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:minmax(0,1.7fr) minmax(0,1fr)}
+ #result[data-story-result="true"] #resultTitle{font-size:21px;max-width:220px}
+ #result[data-story-result="true"] #resultMode{font-size:8px!important}
+ #result[data-story-result="true"] #resultDescription{font-size:14px}
+ #result[data-story-result="true"] .result-summary{padding:6px 8px}
+ #result[data-story-result="true"] #resultStats{font-size:10px;column-gap:10px}
+ #result[data-story-result="true"] .result-summary h2{font-size:11px;padding-bottom:4px}
+ #result[data-story-result="true"] .result-standing{padding:7px 8px}
+ #result[data-story-result="true"] #storyResultNextTitle{font-size:15px;margin:4px 0}
+ #result[data-story-result="true"] #storyResultNextTeams{font-size:9px}
+ #result[data-story-result="true"] .story-result-caption{padding:24px 9px 8px}
+ #result[data-story-result="true"] #storyResultSeason{font-size:20px}
+ #result[data-story-result="true"] .story-result-eyebrow{font-size:8px!important}
+ #result[data-story-result="true"] #storyResultChapter{font-size:10px}
+ #result[data-story-result="true"] #rewardStatus{font-size:9px;padding:6px 8px}
+ #result[data-story-result="true"] .result-actions{padding-top:5px}
+ #result[data-story-result="true"] .result-actions button{min-height:36px;padding:6px 18px;font-size:12px!important}
+}
+@media(orientation:portrait){
+ #result[data-story-result="true"]{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:10px}
+ #result[data-story-result="true"] .result-heading{grid-template-columns:1fr}
+ #result[data-story-result="true"] #resultMode{grid-row:1;text-align:center}
+ #result[data-story-result="true"] #resultTitle{grid-column:1;grid-row:2;margin:6px 0;font-size:29px;max-width:none;text-align:center}
+ #result[data-story-result="true"] #resultDescription{grid-row:3;text-align:center;font-size:18px}
+ #result[data-story-result="true"] .result-columns{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.35fr) minmax(0,1fr) minmax(90px,.65fr);gap:10px}
+ #result[data-story-result="true"] .result-rewards{grid-column:1;grid-row:1}
+ #result[data-story-result="true"] .result-summary{grid-column:1;grid-row:2;padding:12px}
+ #result[data-story-result="true"] .result-standing{grid-column:1;grid-row:3;padding:12px}
+ #result[data-story-result="true"] #resultStats{font-size:11px;column-gap:16px}
+ #result[data-story-result="true"] #storyResultSeason{font-size:27px}
+ #result[data-story-result="true"] #storyResultNextTitle{font-size:21px}
+ #result[data-story-result="true"] .result-actions button{min-height:44px;flex:1}
+}
