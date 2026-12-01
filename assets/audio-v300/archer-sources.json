@@ -1,0 +1,205 @@
+{
+  "version": 300,
+  "note": "Bow/arrow sound recordings and recorded whip foley. Arrow-flight is deliberately a foley design, not a field recording of an arrow. Publicly served Freesound preview MP3s were trimmed, filtered, normalized and converted to mono 44.1kHz MP3 96kbps.",
+  "sources": {
+    "bow-draw": {
+      "url": "https://freesound.org/people/Paveroux/sounds/490556/",
+      "author": "Paveroux",
+      "title": "Bow Drawn",
+      "description": "A bow being slowly drawn into firing position.",
+      "downloadUrl": "https://cdn.freesound.org/previews/490/490556_992525-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "29adee6d39f6e1a4fff3d5e65436d41abc5ac0b0c6b96110490d115d5aca84cf"
+    },
+    "bow-release": {
+      "url": "https://freesound.org/people/Ali_6868/sounds/384915/",
+      "author": "Ali_6868",
+      "title": "Bow Release (Bow and Arrow)",
+      "description": "Recorded bow release, originally for a university project.",
+      "downloadUrl": "https://cdn.freesound.org/previews/384/384915_984733-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "9877a45a92df6bee74d2b6e97557b217eca606d9f668eb22e67004a273d1c530"
+    },
+    "bow-flight": {
+      "url": "https://freesound.org/people/modusmogulus/sounds/789389/",
+      "author": "modusmogulus",
+      "title": "Arrow Flyby",
+      "description": "Arrow-flight foley recorded from a whip; not a field recording of an arrow.",
+      "downloadUrl": "https://cdn.freesound.org/previews/789/789389_15956618-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "6b40f10f00484a921cb6a970a16f76ab864d9026294a56a5971b17adb1dd8828"
+    },
+    "bow-hit": {
+      "url": "https://freesound.org/people/cyoung510/sounds/521242/",
+      "author": "cyoung510",
+      "title": "arrow_.hits_target.wav",
+      "description": "Recorded arrows hitting a target.",
+      "downloadUrl": "https://cdn.freesound.org/previews/521/521242_3249650-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "374c906f1bb1040f51e8f428c47e30b503375e4112ffbbe33d8822ed0e954ee4"
+    }
+  },
+  "files": [
+    {
+      "file": "archer/bow-draw-1.mp3",
+      "role": "draw",
+      "sourceId": "bow-draw",
+      "sourceUrl": "https://freesound.org/people/Paveroux/sounds/490556/",
+      "author": "Paveroux",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0,
+        "sourceEndSeconds": 1.3,
+        "tempo": 1.3,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 5000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.46
+      },
+      "bytes": 12896,
+      "decodedSeconds": 1.0089795918367348,
+      "peak": 0.4377119839191437,
+      "rms": 0.021661579608917236,
+      "sha256": "1ba9d394fd734f1879451c6f59940e744505dfd08480bc60fc06f717ebc13a3a",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.044898"
+        }
+      }
+    },
+    {
+      "file": "archer/bow-release-1.mp3",
+      "role": "release",
+      "sourceId": "bow-release",
+      "sourceUrl": "https://freesound.org/people/Ali_6868/sounds/384915/",
+      "author": "Ali_6868",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.185,
+        "sourceEndSeconds": 0.54,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 9000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.58
+      },
+      "bytes": 5059,
+      "decodedSeconds": 0.3512925170068027,
+      "peak": 0.5527122020721436,
+      "rms": 0.06205407902598381,
+      "sha256": "4e4d6429c60cec3bde6553c7e197d1b284701d54b330e57d09a9769455081757",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.391837"
+        }
+      }
+    },
+    {
+      "file": "archer/arrow-flight-1.mp3",
+      "role": "flight",
+      "sourceId": "bow-flight",
+      "sourceUrl": "https://freesound.org/people/modusmogulus/sounds/789389/",
+      "author": "modusmogulus",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0,
+        "sourceEndSeconds": 0.46,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 6000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.38
+      },
+      "bytes": 6313,
+      "decodedSeconds": 0.46,
+      "peak": 0.3636622130870819,
+      "rms": 0.056816522032022476,
+      "sha256": "5163452331dddd67da06076995b7e4ca1323cffc2495cfba695f9d5feb061c64",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.496327"
+        }
+      }
+    },
+    {
+      "file": "archer/arrow-hit-1.mp3",
+      "role": "hit",
+      "sourceId": "bow-hit",
+      "sourceUrl": "https://freesound.org/people/cyoung510/sounds/521242/",
+      "author": "cyoung510",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.275,
+        "sourceEndSeconds": 0.68,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 9000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 5686,
+      "decodedSeconds": 0.4050113378684807,
+      "peak": 0.5732324719429016,
+      "rms": 0.03876375034451485,
+      "sha256": "c1d07b5dca376e51543461c8fcc33a4f21d6378d7c2ab79a452725dee7a04c95",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.444082"
+        }
+      }
+    }
+  ],
+  "totalBytes": 29954
+}

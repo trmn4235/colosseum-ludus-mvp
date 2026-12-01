@@ -1,5 +1,5 @@
 #modePage .heading { position: relative; }
-.animal-practice-entry, #animalPracticeSelect {
+.animal-practice-entry, #animalPracticeSelect, #archerPracticeSelect {
   border: 1px solid var(--arena-gold, #b99857);
   border-radius: 4px;
   background: #421e19;
@@ -17,7 +17,7 @@
   cursor: pointer;
 }
 body:has(#tab-single[aria-selected="false"]) .animal-practice-entry { display: none; }
-#animalPracticeChoice:not([hidden]) {
+#animalPracticeChoice:not([hidden]), #archerPracticeChoice:not([hidden]) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -28,12 +28,18 @@ body:has(#tab-single[aria-selected="false"]) .animal-practice-entry { display: n
   color: #701523;
 }
 @layer preparation-v297 {
-  body[data-roman-screen="savas"][data-preparation-mode="animals"] #setupPage > .heading {
+  body[data-roman-screen="savas"]:is([data-preparation-mode="animals"], [data-preparation-mode="archers"]) #setupPage > .heading {
     flex-direction: row !important;
     gap: clamp(6px, 2vw, 16px);
   }
 }
-.animal-practice-entry:focus-visible, #animalPracticeSelect:focus-visible {
+.animal-practice-entry:focus-visible, #animalPracticeSelect:focus-visible, #archerPracticeSelect:focus-visible {
   outline: 2px solid #fff0ba;
   outline-offset: 3px;
+}
+
+.archer-practice-entry { left: auto; right: calc(50% + clamp(98px, 16vw, 188px)); }
+@media (max-width: 600px) and (orientation: portrait) {
+  .animal-practice-entry { top: auto; bottom: 0; left: auto; right: 0; transform: none; font-size: 10px; }
+  .archer-practice-entry { right: auto; left: 0; }
 }

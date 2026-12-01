@@ -43,10 +43,10 @@ let browser,server;
  assert.equal(await page.evaluate(()=>audioTest.arenaSound.getStatus().unlocked),false,'fresh arena document waits for a gesture');
  await page.evaluate(()=>{const [p,a]=audioTest.combat.fighters;p.hp=p.maxHp=10000;a.hp=a.maxHp=10000;a.cooldown=100;});
  await page.keyboard.press('KeyK');
- await page.waitForFunction(()=>audioTest.arenaSound.getStatus().loaded.length===26,null,{timeout:20000});
+ await page.waitForFunction(()=>audioTest.arenaSound.getStatus().loaded.length===Object.values(ArenaAudioManifestV299.common).flat().length+Object.values(ArenaAudioManifestV299.animals.elephant).flat().length,null,{timeout:20000});
  let status=await page.evaluate(()=>audioTest.arenaSound.getStatus());
  assert.equal(status.state,'running');assert.equal(status.selected,'elephant');assert.equal(status.crowd,true);assert.equal(status.failed.length,0);
- assert.ok(status.loaded.every(p=>p.startsWith('combat/')||p.startsWith('animals/elephant-')));
+ assert.ok(status.loaded.every(p=>p.startsWith('combat/')||p.startsWith('animals/elephant-')||p.startsWith('../audio-v300/archer/')));
  await page.keyboard.press('KeyJ');
  await page.waitForFunction(()=>audioTest.arenaSound.getStatus().played.attack>0,null,{timeout:5000});
  await page.waitForFunction(()=>audioTest.combat.fighters[0].action==='idle');
@@ -75,9 +75,9 @@ let browser,server;
  await page.getByRole('button',{name:'Sesleri aç',exact:true}).click();
  status=await page.evaluate(()=>audioTest.arenaSound.getStatus());assert.equal(status.enabled,true);assert.equal(status.crowd,false,'crowd slider remains zero');
  // Decode every species using the real browser MP3 decoder; no full-model reload required.
- for(const species of ['lion','tiger','jaguar','elephant','boar','bear']){
+ for(const species of await page.evaluate(()=>Object.keys(ArenaAudioManifestV299.animals))){
   status=await page.evaluate(async key=>{await audioTest.arenaSound.preload(key);return audioTest.arenaSound.getStatus();},species);
-  assert.equal(status.failed.length,0,species);assert.equal(status.loaded.length,26,species);
+  assert.equal(status.failed.length,0,species);assert.equal(status.loaded.length,await page.evaluate(key=>Object.values(ArenaAudioManifestV299.common).flat().length+Object.values(ArenaAudioManifestV299.animals[key]).flat().length,species),species);
  }
  await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));});
  assert.equal(await page.evaluate(()=>audioTest.arenaSound.getStatus().voices),0);
@@ -85,5 +85,5 @@ let browser,server;
  await page.keyboard.press('KeyK');
  assert.equal(await page.evaluate(()=>audioTest.arenaSound.getStatus().voices),0,'result interaction cannot restart crowd');
  assert.deepEqual(failedAudio,[]);assert.deepEqual(errors,[]);
- console.log('V299 Chromium: 41 samples decoded; real attack/roll/hurt events, nonzero audio output, mobile controls, mute, pause, background, result silence passed.');
+ console.log('Arena Chromium: all 54 samples decoded; real attack/roll/hurt events, nonzero audio output, mobile controls, mute, pause, background, result silence passed.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});

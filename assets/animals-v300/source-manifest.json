@@ -1,0 +1,159 @@
+{
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "creator": "planeta-elefante",
+  "creatorUrl": "https://sketchfab.com/planeta-elefante",
+  "acquisition": "Downloaded using Sketchfab signed-in normal Download 3D Model interface; GLB format.",
+  "modifications": [
+    "Height and forward-axis normalization; grounded and horizontally centered origin.",
+    "Selected authored skeleton animation clips baked at 24 Hz with in-place locomotion and seam blending.",
+    "Embedded base-color textures resized to 1024 px JPEG; geometry and weighted skin retained.",
+    "Unused animation tracks, UV sets and zero-weight joint indices removed.",
+    "Crocodile slow walk adapted from run; articulated hit and settled side-collapse death authored.",
+    "Hyena death retimed to 0.88 s; crocodile bite/stomp retimed to 0.98/0.85 s.",
+    "Actual horn/jaw/head marker strike paths sampled at 36 Hz."
+  ],
+  "models": {
+    "rhino": {
+      "title": "Indian Rhinoceros",
+      "url": "https://sketchfab.com/3d-models/indian-rhinoceros-dd9e26696bd84211ae4b09f0d5dfb162",
+      "source": {
+        "bytes": 2124380,
+        "sha256": "290ee6fb372624cdb4f81b982f8503d49cc5e3cd15fcbef1f03c387d683f9934"
+      },
+      "output": {
+        "bytes": 477272,
+        "sha256": "338f7e74c3d5c390f5ade1bc4445525b7a3e3c680b6053b9e2e91e0c32649af6"
+      },
+      "bytes": 477272,
+      "triangles": 1928,
+      "bounds": [
+        [
+          -0.61071,
+          0.0,
+          -1.93546
+        ],
+        [
+          0.61071,
+          1.65,
+          1.93546
+        ]
+      ],
+      "height": 1.65,
+      "width": 0.61071,
+      "front": 1.93546,
+      "back": 1.93546,
+      "clips": {
+        "charge": 1.84,
+        "death": 2.76,
+        "hit": 1.0,
+        "horn": 1.0,
+        "idle": 2.0,
+        "run": 0.8,
+        "walk": 1.0
+      },
+      "gait": [
+        1.65,
+        2.23
+      ],
+      "collisionHalfExtents": [
+        0.55,
+        1.25
+      ]
+    },
+    "hyena": {
+      "title": "Hyena",
+      "url": "https://sketchfab.com/3d-models/hyena-134831b49ca54a1ab8f5bf28441fc2fc",
+      "source": {
+        "bytes": 3549680,
+        "sha256": "fadd4cdc0c4dd351a786a49d4c20f5817706a23033fbabb10c079e9e1de3daa9"
+      },
+      "output": {
+        "bytes": 561772,
+        "sha256": "2d9bf5134743f74e304a8978095c9be563bd5a5105e8f648574e61267189fcc0"
+      },
+      "bytes": 561772,
+      "triangles": 2375,
+      "bounds": [
+        [
+          -0.2305,
+          0.0,
+          -0.76846
+        ],
+        [
+          0.2305,
+          0.95,
+          0.76846
+        ]
+      ],
+      "height": 0.95,
+      "width": 0.2305,
+      "front": 0.76846,
+      "back": 0.76846,
+      "clips": {
+        "bite": 1.91667,
+        "death": 0.88,
+        "hit": 0.625,
+        "idle": 1.66667,
+        "run": 0.58333,
+        "taunt": 1.25,
+        "walk": 1.0
+      },
+      "gait": [
+        0.9,
+        3.15
+      ],
+      "collisionHalfExtents": [
+        0.23,
+        0.52
+      ]
+    },
+    "crocodile": {
+      "title": "Crocodile",
+      "url": "https://sketchfab.com/3d-models/crocodile-172fe452ff70488191ba92779e5f4c31",
+      "source": {
+        "bytes": 2116368,
+        "sha256": "8c164801938441c5710155efc42aa0a96b6fcbadbcbad7f2feaae18dfde9dcac"
+      },
+      "output": {
+        "bytes": 833156,
+        "sha256": "7e26d556af99497d09350bc8144755dd4e68b6637fa723d5859c8f0457a2c6a6"
+      },
+      "bytes": 833156,
+      "triangles": 4940,
+      "bounds": [
+        [
+          -0.61059,
+          -0.0,
+          -1.64269
+        ],
+        [
+          0.61059,
+          0.42,
+          1.64269
+        ]
+      ],
+      "height": 0.42,
+      "width": 0.61059,
+      "front": 1.64269,
+      "back": 1.64269,
+      "clips": {
+        "bite": 0.98,
+        "death": 1.65,
+        "hit": 0.5,
+        "idle": 5.2,
+        "run": 0.63333,
+        "stomp": 0.85,
+        "walk": 1.3
+      },
+      "gait": [
+        0.74,
+        1.75
+      ],
+      "collisionHalfExtents": [
+        0.38,
+        0.72
+      ]
+    }
+  }
+}

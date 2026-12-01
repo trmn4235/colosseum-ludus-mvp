@@ -7,7 +7,7 @@ const {rigRuntime}=require('./performance-v84.cjs');
 const root=path.resolve(__dirname,'..');
 const load=(n)=>fs.readFileSync(path.join(root,n),'utf8');
 const runtime=rigRuntime('arena.html',{root,skipEquipment:true}).then(c=>{
-  for(const file of ['arena-animals-v298.js','assets/animals-v298/strikes.js']){
+  for(const file of ['arena-animals-v298.js','assets/animals-v298/strikes.js','assets/animals-v300/strikes.js']){
     vm.runInContext(load(file),c,{filename:file});
   }
   return c;
@@ -20,7 +20,7 @@ function duel(c,key,random=()=>.76){
   return {combat,p,a};
 }
 
-test('six single-opponent encounters use player combat, finite movement and species attack contact',async()=>{
+test('nine single-opponent encounters use player combat, finite movement and species attack contact',async()=>{
   const c=await runtime;
   for(const key of Object.keys(c.ArenaAnimalsV298.species)){
     const {combat,p,a}=duel(c,key);
@@ -50,7 +50,7 @@ test('six single-opponent encounters use player combat, finite movement and spec
   }
 });
 
-test('six GLBs load in the arena Three.js version with playable skin animations',async()=>{
+test('nine GLBs load in the arena Three.js version with playable skin animations',async()=>{
   const c=await runtime;
   for(const key of Object.keys(c.ArenaAnimalsV298.species)){
     const asset=await c.ArenaAnimalsV298.load(c.THREE,key,c.ArenaAssetLoad);
@@ -60,7 +60,7 @@ test('six GLBs load in the arena Three.js version with playable skin animations'
     view.root.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m);});
     assert.ok(meshes.length>0,key);
     const limit=key==='elephant'?1500000:2500000;
-    assert.ok(fs.statSync(path.join(root,'assets','animals-v298',key+'.glb')).size<=limit,key+' model size');
+    assert.ok(fs.statSync(path.join(root,c.ArenaAnimalsV298.species[key].assetPath||'assets/animals-v298/'+key+'.glb')).size<=limit,key+' model size');
     if(key==='elephant')assert.ok(Math.abs(view.clips.get('trunkWhip').duration-6)<.01);
     const stride=[{action:'idle',move:0,state:'idle'},{action:'idle',move:.5,state:'walk'},{action:'idle',move:1,state:'run'}];
     const attacks=c.ArenaAnimalsV298.species[key].attacks.map(clip=>({
@@ -90,7 +90,7 @@ test('practice requires a valid class and species, creates zero reward records, 
   assert.equal(request.snapshot.gladiator.name,'Lucius');
   assert.equal(request.rule_version,undefined);
   assert.equal(new c.ArenaCombat().reset('normal','murmillo','4x5').fighters.length,20);
-  assert.match(load('arena.html'),/if\(!LudusBattle.ticket.animal\)LudusBattle.stage/);
-  assert.match(load('arena.html'),/if\(LudusBattle.ticket\?\.animal\|\|rewardSaving\|\|rewardSaved\)return/);
+  assert.match(load('arena.html'),/if\(!LudusBattle.ticket.animal&&!LudusBattle.ticket.archerPractice\)LudusBattle.stage/);
+  assert.match(load('arena.html'),/if\(LudusBattle.ticket\?\.animal\|\|LudusBattle.ticket\?\.archerPractice\|\|rewardSaving\|\|rewardSaved\)return/);
   assert.match(load('savas.html'),/if\(mode==='animals'\)[\s\S]+?travel\('arena.html\?practice=animals/);
 });

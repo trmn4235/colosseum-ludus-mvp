@@ -1,0 +1,609 @@
+{
+  "version": 300,
+  "note": "Indian rhinoceros and spotted-hyena calls are real species recordings. Crocodile sounds are an explicitly credited, recorded physical-foley growl design, not a crocodile field recording. Hurt variants are short edits of ordinary calls/foley for game response, not recordings of injured animals. All clips have edge fades and are mono 44.1 kHz / 96 kbps MP3. Bow/arrow sound recordings and recorded whip foley. Arrow-flight is deliberately a foley design, not a field recording of an arrow. Publicly served Freesound preview MP3s were trimmed, filtered, normalized and converted to mono 44.1kHz MP3 96kbps.",
+  "sources": {
+    "rhino": {
+      "file": "rhino.mp3",
+      "title": "Indian rhinoceros (Rhinoceros unicornis)",
+      "author": "Breviceps",
+      "url": "https://freesound.org/people/Breviceps/sounds/535810/",
+      "downloadUrl": "https://cdn.freesound.org/previews/535/535810_9159316-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Indian rhinoceros recorded with a mobile phone; field recording.",
+      "sourceSha256": "755a5ac3f78093fcd0b8b083e8dead4f240f4b54c44ab386fcc95fddacf116fa"
+    },
+    "hyena1": {
+      "file": "hyena1.oga",
+      "title": "Giggling call of a spotted hyena — Additional file 1, Ursa",
+      "author": "Nicolas Mathevon, Aaron Koralek, Mary Weldele, Stephen E. Glickman, Frédéric E. Theunissen",
+      "url": "https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S1.oga",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S1.oga",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "recording": "Spotted hyena giggle bout from Ursa; supplementary recording to What the hyena's laugh tells (BMC Ecology 2010), doi:10.1186/1472-6785-10-9.",
+      "sourceSha256": "8659512192551db769ddeb8bbb95825d117253316cb52d76fee2a53fb18e6460"
+    },
+    "hyena5": {
+      "file": "hyena5.oga",
+      "title": "Giggling call of a spotted hyena — Additional file 5, Winnie",
+      "author": "Nicolas Mathevon, Aaron Koralek, Mary Weldele, Stephen E. Glickman, Frédéric E. Theunissen",
+      "url": "https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S5.oga",
+      "downloadUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Giggling_call_of_a_spotted_hyena_%28Crocuta_crocuta%29_-_1472-6785-10-9-S5.oga",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "recording": "Spotted hyena giggle bout from Winnie; supplementary recording to What the hyena's laugh tells (BMC Ecology 2010), doi:10.1186/1472-6785-10-9.",
+      "sourceSha256": "c7109e22d88ba2eb53e8950c98de3318ab6fae5a739e3dd0fc586c30d860b43e"
+    },
+    "crocodile-foley": {
+      "file": "crocodile_foley.mp3",
+      "title": "CrocodilianTypeGrowl",
+      "author": "Ovkovko",
+      "url": "https://freesound.org/people/Ovkovko/sounds/825609/",
+      "downloadUrl": "https://cdn.freesound.org/previews/825/825609_17675403-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "recording": "Physical instrument-rubbing foley designed as a crocodilian growl. This is NOT a wild crocodile field recording, and no unrelated animal has been relabelled.",
+      "sourceSha256": "f476ba5c2af067b3d66630c8a8fab40842ed0ff8e4355d3fc64b8adc9e533d70"
+    },
+    "bow-draw": {
+      "url": "https://freesound.org/people/Paveroux/sounds/490556/",
+      "author": "Paveroux",
+      "title": "Bow Drawn",
+      "description": "A bow being slowly drawn into firing position.",
+      "downloadUrl": "https://cdn.freesound.org/previews/490/490556_992525-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "29adee6d39f6e1a4fff3d5e65436d41abc5ac0b0c6b96110490d115d5aca84cf"
+    },
+    "bow-release": {
+      "url": "https://freesound.org/people/Ali_6868/sounds/384915/",
+      "author": "Ali_6868",
+      "title": "Bow Release (Bow and Arrow)",
+      "description": "Recorded bow release, originally for a university project.",
+      "downloadUrl": "https://cdn.freesound.org/previews/384/384915_984733-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "9877a45a92df6bee74d2b6e97557b217eca606d9f668eb22e67004a273d1c530"
+    },
+    "bow-flight": {
+      "url": "https://freesound.org/people/modusmogulus/sounds/789389/",
+      "author": "modusmogulus",
+      "title": "Arrow Flyby",
+      "description": "Arrow-flight foley recorded from a whip; not a field recording of an arrow.",
+      "downloadUrl": "https://cdn.freesound.org/previews/789/789389_15956618-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "6b40f10f00484a921cb6a970a16f76ab864d9026294a56a5971b17adb1dd8828"
+    },
+    "bow-hit": {
+      "url": "https://freesound.org/people/cyoung510/sounds/521242/",
+      "author": "cyoung510",
+      "title": "arrow_.hits_target.wav",
+      "description": "Recorded arrows hitting a target.",
+      "downloadUrl": "https://cdn.freesound.org/previews/521/521242_3249650-lq.mp3",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "sourceSha256": "374c906f1bb1040f51e8f428c47e30b503375e4112ffbbe33d8822ed0e954ee4"
+    }
+  },
+  "files": [
+    {
+      "file": "animals/rhino-call-1.mp3",
+      "species": "rhino",
+      "role": "call",
+      "sourceId": "rhino",
+      "sourceUrl": "https://freesound.org/people/Breviceps/sounds/535810/",
+      "author": "Breviceps",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.025,
+        "sourceEndSeconds": 0.72,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.54
+      },
+      "bytes": 9134,
+      "decodedSeconds": 0.6950113378684807,
+      "peak": 0.5134127736091614,
+      "rms": 0.1178663894534111,
+      "sha256": "f20d88d64641d4bc2216c235c33602e9ca96bde9d5e88ac57c5240e22090404a",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.731429"
+        }
+      }
+    },
+    {
+      "file": "animals/rhino-call-2.mp3",
+      "species": "rhino",
+      "role": "call",
+      "sourceId": "rhino",
+      "sourceUrl": "https://freesound.org/people/Breviceps/sounds/535810/",
+      "author": "Breviceps",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 1.15,
+        "sourceEndSeconds": 1.89,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.54
+      },
+      "bytes": 9761,
+      "decodedSeconds": 0.74,
+      "peak": 0.5141022205352783,
+      "rms": 0.09659247100353241,
+      "sha256": "0e843cc15670592abe89fbb858b094933e517e26d1a91a9b4b7dc11754a182ce",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.783673"
+        }
+      }
+    },
+    {
+      "file": "animals/rhino-hurt-1.mp3",
+      "species": "rhino",
+      "role": "hurt",
+      "sourceId": "rhino",
+      "sourceUrl": "https://freesound.org/people/Breviceps/sounds/535810/",
+      "author": "Breviceps",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 2.1,
+        "sourceEndSeconds": 2.65,
+        "playbackRate": 1.03,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.52
+      },
+      "bytes": 7253,
+      "decodedSeconds": 0.5339909297052154,
+      "peak": 0.49742501974105835,
+      "rms": 0.11783742159605026,
+      "sha256": "0674715921f788bad9893d9bf7e07f61777784bcbbb8ad21aa849c21def7743e",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.574694"
+        }
+      }
+    },
+    {
+      "file": "animals/hyena-call-1.mp3",
+      "species": "hyena",
+      "role": "call",
+      "sourceId": "hyena1",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S1.oga",
+      "author": "Nicolas Mathevon, Aaron Koralek, Mary Weldele, Stephen E. Glickman, Frédéric E. Theunissen",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.065,
+        "sourceEndSeconds": 0.99,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.52
+      },
+      "bytes": 11955,
+      "decodedSeconds": 0.9249886621315193,
+      "peak": 0.4974985122680664,
+      "rms": 0.05724502354860306,
+      "sha256": "60b5896ed548477337e29c937653594262fff6f76518ae9cd8fd328881e36d44",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.966531"
+        }
+      }
+    },
+    {
+      "file": "animals/hyena-call-2.mp3",
+      "species": "hyena",
+      "role": "call",
+      "sourceId": "hyena5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S5.oga",
+      "author": "Nicolas Mathevon, Aaron Koralek, Mary Weldele, Stephen E. Glickman, Frédéric E. Theunissen",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.1,
+        "sourceEndSeconds": 0.99,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.52
+      },
+      "bytes": 11642,
+      "decodedSeconds": 0.89,
+      "peak": 0.4949878454208374,
+      "rms": 0.06851865351200104,
+      "sha256": "ce9e156de49ba088d8c4fc4bf1eed1ce8b3a8df65822c73e7f4a5ad04f074d86",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.940408"
+        }
+      }
+    },
+    {
+      "file": "animals/hyena-hurt-1.mp3",
+      "species": "hyena",
+      "role": "hurt",
+      "sourceId": "hyena5",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giggling_call_of_a_spotted_hyena_(Crocuta_crocuta)_-_1472-6785-10-9-S5.oga",
+      "author": "Nicolas Mathevon, Aaron Koralek, Mary Weldele, Stephen E. Glickman, Frédéric E. Theunissen",
+      "license": "CC-BY-2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.315,
+        "sourceEndSeconds": 0.665,
+        "playbackRate": 1.02,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.06862745098039216,
+        "normalizedPeak": 0.5
+      },
+      "bytes": 5059,
+      "decodedSeconds": 0.3431519274376417,
+      "peak": 0.4782397747039795,
+      "rms": 0.10112427920103073,
+      "sha256": "8d531e29d6aa1197279f6fbfce95a96283aad5500247eed749de7792b483aed8",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.391837"
+        }
+      }
+    },
+    {
+      "file": "animals/crocodile-call-1.mp3",
+      "species": "crocodile",
+      "role": "call",
+      "sourceId": "crocodile-foley",
+      "sourceUrl": "https://freesound.org/people/Ovkovko/sounds/825609/",
+      "author": "Ovkovko",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.06,
+        "sourceEndSeconds": 1.28,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.49
+      },
+      "bytes": 15404,
+      "decodedSeconds": 1.22,
+      "peak": 0.46670767664909363,
+      "rms": 0.0886644646525383,
+      "sha256": "bde6b47fab659a7bd5e77ae882e716cd008a9e2242239e57877d6d0f1858df8f",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.253878"
+        }
+      }
+    },
+    {
+      "file": "animals/crocodile-call-2.mp3",
+      "species": "crocodile",
+      "role": "call",
+      "sourceId": "crocodile-foley",
+      "sourceUrl": "https://freesound.org/people/Ovkovko/sounds/825609/",
+      "author": "Ovkovko",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 2.32,
+        "sourceEndSeconds": 3.73,
+        "playbackRate": 1,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.49
+      },
+      "bytes": 17598,
+      "decodedSeconds": 1.41,
+      "peak": 0.465717613697052,
+      "rms": 0.09387709200382233,
+      "sha256": "7f7c384cb8aff529285e1c74fe7906f7922f88444fd983bce1a31880ffa111a6",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.436735"
+        }
+      }
+    },
+    {
+      "file": "animals/crocodile-hurt-1.mp3",
+      "species": "crocodile",
+      "role": "hurt",
+      "sourceId": "crocodile-foley",
+      "sourceUrl": "https://freesound.org/people/Ovkovko/sounds/825609/",
+      "author": "Ovkovko",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.69,
+        "sourceEndSeconds": 1.24,
+        "playbackRate": 1.04,
+        "mono": true,
+        "highpassHz": 55,
+        "lowpassHz": 8000,
+        "fadeInSeconds": 0.012,
+        "fadeOutSeconds": 0.085,
+        "normalizedPeak": 0.49
+      },
+      "bytes": 7253,
+      "decodedSeconds": 0.5288662131519274,
+      "peak": 0.464587926864624,
+      "rms": 0.0936841070652008,
+      "sha256": "b70a3c7bd0717c7b190235c772ac5ab92d208e50269f7b9dcd7687674652a585",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.574694"
+        }
+      }
+    },
+    {
+      "file": "archer/bow-draw-1.mp3",
+      "role": "draw",
+      "sourceId": "bow-draw",
+      "sourceUrl": "https://freesound.org/people/Paveroux/sounds/490556/",
+      "author": "Paveroux",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0,
+        "sourceEndSeconds": 1.3,
+        "tempo": 1.3,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 5000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.46
+      },
+      "bytes": 12896,
+      "decodedSeconds": 1.0089795918367348,
+      "peak": 0.4377119839191437,
+      "rms": 0.021661579608917236,
+      "sha256": "1ba9d394fd734f1879451c6f59940e744505dfd08480bc60fc06f717ebc13a3a",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "1.044898"
+        }
+      }
+    },
+    {
+      "file": "archer/bow-release-1.mp3",
+      "role": "release",
+      "sourceId": "bow-release",
+      "sourceUrl": "https://freesound.org/people/Ali_6868/sounds/384915/",
+      "author": "Ali_6868",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.185,
+        "sourceEndSeconds": 0.54,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 9000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.58
+      },
+      "bytes": 5059,
+      "decodedSeconds": 0.3512925170068027,
+      "peak": 0.5527122020721436,
+      "rms": 0.06205407902598381,
+      "sha256": "4e4d6429c60cec3bde6553c7e197d1b284701d54b330e57d09a9769455081757",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.391837"
+        }
+      }
+    },
+    {
+      "file": "archer/arrow-flight-1.mp3",
+      "role": "flight",
+      "sourceId": "bow-flight",
+      "sourceUrl": "https://freesound.org/people/modusmogulus/sounds/789389/",
+      "author": "modusmogulus",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0,
+        "sourceEndSeconds": 0.46,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 6000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.38
+      },
+      "bytes": 6313,
+      "decodedSeconds": 0.46,
+      "peak": 0.3636622130870819,
+      "rms": 0.056816522032022476,
+      "sha256": "5163452331dddd67da06076995b7e4ca1323cffc2495cfba695f9d5feb061c64",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.496327"
+        }
+      }
+    },
+    {
+      "file": "archer/arrow-hit-1.mp3",
+      "role": "hit",
+      "sourceId": "bow-hit",
+      "sourceUrl": "https://freesound.org/people/cyoung510/sounds/521242/",
+      "author": "cyoung510",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "transforms": {
+        "sourceStartSeconds": 0.275,
+        "sourceEndSeconds": 0.68,
+        "tempo": 1,
+        "mono": true,
+        "highpassHz": 85,
+        "lowpassHz": 9000,
+        "fadeInSeconds": 0.004,
+        "fadeOutSeconds": 0.055,
+        "normalizedPeak": 0.6
+      },
+      "bytes": 5686,
+      "decodedSeconds": 0.4050113378684807,
+      "peak": 0.5732324719429016,
+      "rms": 0.03876375034451485,
+      "sha256": "c1d07b5dca376e51543461c8fcc33a4f21d6378d7c2ab79a452725dee7a04c95",
+      "ffprobe": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100",
+            "channels": 1
+          }
+        ],
+        "format": {
+          "duration": "0.444082"
+        }
+      }
+    }
+  ],
+  "totalBytes": 125013
+}

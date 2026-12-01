@@ -62,6 +62,7 @@ var ArenaAuthoredMotion=(()=>{
   }
   if(f.action==='bash')return ['shieldBash',clamp(f.timer/f.duration),1];
   if(f.action==='hook')return ['block',.5,1];
+  if(f.archerV300&&typeof ArenaArcherV300!=='undefined'){const choice=ArenaArcherV300.authoredChoice(f,time);if(choice)return choice;}
   if(f.archer&&f.bowReleaseUntil>time)return ['bowRelease',clamp(1-(f.bowReleaseUntil-time)/.24),1];
   if(f.archer&&f.bowDrawUntil>time)return ['bowDraw',clamp(1-(f.bowDrawUntil-time)/.35),1];
   if(f.guardFlash>0)return ['guardHit',clamp(1-f.guardFlash/.20),.7];
