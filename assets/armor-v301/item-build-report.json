@@ -1,0 +1,157 @@
+{
+  "version": 301,
+  "items": [
+    {
+      "id": "roman_chest",
+      "sourceUid": "b1775128255145479b5571f8d584b04a",
+      "sourceBytes": 18287304,
+      "sourceSha256": "73d2ca7e71d5f122a157bff274149f36d852df4d4cacebc90c148a8cc309ea5c",
+      "sourceTriangles": 496,
+      "outputBytes": 378840,
+      "outputSha256": "a693f1d1dc481f60046b0304106c405e75f0a5ab5f80ab6d653d51b8bca19706",
+      "outputTriangles": 496,
+      "outputMeshes": 1,
+      "materials": 1,
+      "images": [
+        {
+          "role": "normal",
+          "sourceDimensions": [
+            4096,
+            4096
+          ],
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "bytes": 172282,
+          "normalVectorsRenormalized": true,
+          "encoding": "WebP lossy",
+          "quality": 97
+        },
+        {
+          "role": "base",
+          "sourceDimensions": [
+            4096,
+            4096
+          ],
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "bytes": 146466,
+          "normalVectorsRenormalized": false,
+          "encoding": "WebP lossy",
+          "quality": 90
+        },
+        {
+          "role": "orm",
+          "sourceDimensions": [
+            4096,
+            4096
+          ],
+          "dimensions": [
+            512,
+            512
+          ],
+          "bytes": 45842,
+          "normalVectorsRenormalized": false,
+          "encoding": "WebP lossy",
+          "quality": 97
+        }
+      ],
+      "meshName": "roman_chest_geometry",
+      "positionBounds": {
+        "min": [
+          -0.3100000023841858,
+          -0.30250000953674316,
+          -0.13999998569488525
+        ],
+        "max": [
+          0.3100000023841858,
+          0.30250000953674316,
+          0.14000003039836884
+        ]
+      },
+      "geometryDecimated": false,
+      "uvsPreserved": true,
+      "sourceCustomNormalsTransformed": true,
+      "rigRequired": false
+    },
+    {
+      "id": "manica_support",
+      "sourceUid": "2ceaf152c27243c99b2c79da3c5115cb",
+      "sourceBytes": 12886116,
+      "sourceSha256": "20b9355edc1396e24d75b343fbdb3ee915c2300a75fde53e00947c124e37253b",
+      "sourceTriangles": 992,
+      "outputBytes": 206272,
+      "outputSha256": "b7704dcd75b19a0bef75f4fa4ef6261ce3fc30b7fea61f3bc74790d9056893cc",
+      "outputTriangles": 992,
+      "outputMeshes": 1,
+      "materials": 1,
+      "images": [
+        {
+          "role": "normal",
+          "sourceDimensions": [
+            2048,
+            2048
+          ],
+          "dimensions": [
+            512,
+            512
+          ],
+          "bytes": 89916,
+          "normalVectorsRenormalized": true,
+          "encoding": "WebP lossy",
+          "quality": 97
+        },
+        {
+          "role": "orm",
+          "sourceDimensions": [
+            2048,
+            2048
+          ],
+          "dimensions": [
+            512,
+            512
+          ],
+          "bytes": 54964,
+          "normalVectorsRenormalized": false,
+          "encoding": "WebP lossy",
+          "quality": 97
+        },
+        {
+          "role": "base",
+          "sourceDimensions": [
+            2048,
+            2048
+          ],
+          "dimensions": [
+            512,
+            512
+          ],
+          "bytes": 32334,
+          "normalVectorsRenormalized": false,
+          "encoding": "WebP lossy",
+          "quality": 90
+        }
+      ],
+      "meshName": "fore_geometry",
+      "positionBounds": {
+        "min": [
+          -0.08999999612569809,
+          -0.125,
+          -0.08999999612569809
+        ],
+        "max": [
+          0.08999999612569809,
+          0.125,
+          0.08999999612569809
+        ]
+      },
+      "geometryDecimated": false,
+      "uvsPreserved": true,
+      "sourceCustomNormalsTransformed": true,
+      "rigRequired": false
+    }
+  ]
+}

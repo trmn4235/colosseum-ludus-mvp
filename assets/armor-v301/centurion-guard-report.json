@@ -1,0 +1,51 @@
+{
+  "source": "centurion-source.glb",
+  "sourceBytes": 10449020,
+  "sourceSha256": "4956bb60a97a0320c8abd17f9cd83825731b2452ad055082ca0013a072151de6",
+  "sourceTriangles": 13866,
+  "outputTriangles": 6067,
+  "outputBytes": 1056940,
+  "outputSha256": "69141321713f60762c196258c2f0321a9e9ebc73e6192c5349fb0648d5dfa9b7",
+  "textureMax": 1024,
+  "textureSizes": {
+    "baseColor": 1024,
+    "normal": 512,
+    "metallicRoughness": 512
+  },
+  "meshCount": 1,
+  "skins": 0,
+  "animations": 0,
+  "fit": "Marcus runtime standing pose, 190cm",
+  "changes": [
+    "source color atlas retained at 1K; normal and roughness maps at 512px",
+    "whole outfit simplified",
+    "forearm shells rotated onto runtime forearms",
+    "calf and sandal centers adjusted",
+    "static mesh joined for one material draw call"
+  ],
+  "visualVerified": true,
+  "portrait": {
+    "path": "assets/staff-v288/guard.webp",
+    "width": 300,
+    "height": 400,
+    "bytes": 16086,
+    "sha256": "86a55f1aa0395255ca5bbfb3d9d11d50e9ff9d1c9618a6dad2bea4c665785eb9",
+    "source": "actual fitted Marcus runtime geometry, original face materials, Cycles CPU render"
+  },
+  "reviewEvidence": [
+    "guard-fit.png: full body, front three-quarter view, 700x900",
+    "guard-portrait.png: head and torso, 600x800, downsampled to 300x400"
+  ],
+  "reviewNotes": [
+    "190cm runtime body and existing face/beard/brows retained",
+    "cuffs centered on resting forearms",
+    "sandals centered on feet; toes intentionally exposed",
+    "tunic, sandals and crop hair replaced only when armor loads successfully",
+    "portrait() respects guard role portrait URL; staff UI size and layout unchanged"
+  ],
+  "reproduce": [
+    "node tools/armor-v301/export_guard_fit.cjs /path/to/assets-v301-source/guard-pose.json",
+    "blender -b -t 8 --python tools/armor-v301/prepare_guard.py -- /path/to/assets-v301-source/centurion-source.glb",
+    "python tools/armor-v301/package_guard.py /path/to/assets-v301-source --reviewed"
+  ]
+}

@@ -19,7 +19,7 @@ test('packing preserves every triangle, vertex position and material assignment'
 test('every rig uses the budgeted files without falling back to a heavier helmet',()=>{
  for(const file of ['arena.html','savas.html','multiplayer.html','ludus.html','caravan-rig-v126.js']){const s=fs.readFileSync(file,'utf8'),data=JSON.parse(s.match(/var LUDUS_HELMET_DATA=(\{[^;]+\});/)[1]);for(const row of report.helmets.filter(h=>!h.id.endsWith('_helmet')))assert.equal(data[row.id],row.file,file+' '+row.id);}
  for(const row of report.helmets.filter(h=>h.id.endsWith('_helmet'))){const file=require('node:path').normalize('assets/equipment-v167/'+c.LudusEquipmentCatalog.entry(row.id).file);assert.equal(file,row.file);}
- for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html'])assert.match(fs.readFileSync(page,'utf8'),/equipment-catalog-v167\.js\?v=revision198/);
+ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html'])assert.match(fs.readFileSync(page,'utf8'),/equipment-catalog-v167\.js\?v=revision301/);
  const loaders=[
   ['caravan-battle-v126.js',/await script\(([^;]+)\);CaravanLoading/],
   ['pit-visit-v172.js',/s\.src=([^;]+);/]

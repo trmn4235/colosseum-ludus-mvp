@@ -1,0 +1,45 @@
+{
+  "version": 301,
+  "icons": [
+    {
+      "id": "roman_chest",
+      "file": "roman_chest.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 29046,
+      "sha256": "853d451992988315034216abceabd701244a0311d100833b4b244478d194e52b",
+      "modelSha256": "a693f1d1dc481f60046b0304106c405e75f0a5ab5f80ab6d653d51b8bca19706",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        41,
+        30,
+        293,
+        288
+      ],
+      "source": "Blender Cycles render of shipped GLB; no generated imagery"
+    },
+    {
+      "id": "manica_support",
+      "file": "manica_support.webp",
+      "width": 320,
+      "height": 320,
+      "bytes": 15560,
+      "sha256": "2363b7ccfbe72707c0bc027606d26e374839d5d2f77d2c8d5c2406ffa25c349f",
+      "modelSha256": "b7704dcd75b19a0bef75f4fa4ef6261ce3fc30b7fea61f3bc74790d9056893cc",
+      "alphaRange": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        70,
+        46,
+        249,
+        287
+      ],
+      "source": "Blender Cycles render of shipped GLB; no generated imagery"
+    }
+  ]
+}

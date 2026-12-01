@@ -65,7 +65,7 @@
   if(region==='chest'&&f.chest)return 'torso';
   if(['legs','leftLeg','rightLeg'].includes(region)&&f.greaves)return 'leg';
   // The current imported manica is mounted on the right arm, never the bare left arm.
-  if(region==='rightArm'&&f.shoulders&&['manica_segmented','manica_leather','manica_lion'].includes(f.shoulderModel))return 'arm';
+  if(region==='rightArm'&&f.shoulders&&['manica_segmented','manica_leather','manica_lion','manica_support'].includes(f.shoulderModel))return 'arm';
   return null;
  }
  function damage(a,v,base,region){

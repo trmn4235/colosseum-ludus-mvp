@@ -39,7 +39,7 @@ async function openRole(page,role){await page.evaluate(role=>profile.open(role),
   for(const role of roles){
    await openRole(page,role);assert.equal(await page.locator('.ss288-overall strong').innerText(),'20 / 100');assert.equal(await page.locator('.ss288-passive').count(),2);
    assert.equal(await page.locator('.ss288-person').count(),0);assert.equal(await page.locator('#specialStaffModal canvas').count(),0);
-   const image=await page.locator('.ss288-portrait img').getAttribute('src');assert.equal(image,'assets/staff-v288/'+role+'.webp');
+   const image=await page.locator('.ss288-portrait img').getAttribute('src');assert.equal(image,'assets/staff-v288/'+role+'.webp'+(role==='guard'?'?v=revision301':''));
    assert.equal(await page.locator('.ss288-calculation').count(),role==='smith'?1:0);
   }
   await openRole(page,'smith');await page.getByRole('button',{name:'İşlem hesabı',exact:true}).click();assert.deepEqual(await page.evaluate(()=>__calculationCalls),['smith']);

@@ -1,0 +1,48 @@
+{
+  "version": 301,
+  "modelOrigin": "https://pub-6910705f63a54355a6ec8cb2acbc2223.r2.dev/",
+  "verification": "Authenticated Cloudflare R2 GET compared with approved local GLBs",
+  "objects": [
+    {
+      "key": "assets/armor-v301/roman_chest.glb",
+      "bytes": 378840,
+      "sha256": "a693f1d1dc481f60046b0304106c405e75f0a5ab5f80ab6d653d51b8bca19706",
+      "verified": true,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "key": "assets/armor-v301/manica_support.glb",
+      "bytes": 206272,
+      "sha256": "b7704dcd75b19a0bef75f4fa4ef6261ce3fc30b7fea61f3bc74790d9056893cc",
+      "verified": true,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "key": "assets/armor-v301/centurion_guard.glb",
+      "bytes": 1056940,
+      "sha256": "69141321713f60762c196258c2f0321a9e9ebc73e6192c5349fb0648d5dfa9b7",
+      "verified": true,
+      "contentType": "model/gltf-binary"
+    },
+    {
+      "key": "assets/armor-v301/hoplite_story.glb",
+      "bytes": 1607620,
+      "sha256": "82aa38f44cd679061a81e39955f100376b10535c3d5abc347063336ff55b7377",
+      "verified": true,
+      "contentType": "model/gltf-binary"
+    }
+  ],
+  "publicOriginCheck": {
+    "status": "blocked-from-executor",
+    "httpStatus": 403,
+    "body": "error code: 1010",
+    "verifiedVia": "Authenticated Cloudflare R2 GET with exact bytes and SHA-256; metadata lists model/gltf-binary"
+  },
+  "database": {
+    "migration": "selected_armor_v301",
+    "catalogAndBothRecipeTablesVerified": true,
+    "rankedRightArmAllowlistVerified": true,
+    "caravanDefenseVersion": 8,
+    "deployedStaffFileMatchedLocal": true
+  }
+}

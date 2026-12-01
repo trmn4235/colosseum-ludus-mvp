@@ -37,7 +37,7 @@ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','ca
  c.ImportedGladiator.dispose(m);
 });
 test('every entry point and dynamic loader invalidates changed cached scripts',()=>{
- for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html'])assert.match(fs.readFileSync(root+'/'+page,'utf8'),/equipment-catalog-v167\.js\?v=revision198/);
+ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html'])assert.match(fs.readFileSync(root+'/'+page,'utf8'),/equipment-catalog-v167\.js\?v=revision301/);
  const {assertCacheRevision}=require('./cache-url.cjs');
  for(const [page,file]of [['caravan-field.html','caravan-battle-v126.js'],['san-avlusu.html','pit-visit-v172.js']]){
   const html=fs.readFileSync(root+'/'+page,'utf8'),url=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]).find(src=>src.split('?')[0]===file);

@@ -2,6 +2,8 @@
 (function(root){
  'use strict';
  const rows=[
+  {sku:'roman-chest', kind:'chest', model:'roman_chest', name:'Roma göğüs zırhı', icon:'assets/items-v301/roman_chest.webp'},
+  {sku:'manica-support', kind:'gloves', model:'manica_support', name:'Destekli deri kolluk', icon:'assets/items-v301/manica_support.webp'},
   {sku:'chest-officer', kind:'chest', model:'officer_chest', name:'Roma subayı göğüs zırhı', icon:'assets/items-v295/officer_chest.webp'},
   {sku:'chest-officer-black', kind:'chest', model:'officer_chest_black', name:'Siyah Roma subayı göğüs zırhı', icon:'assets/items-v295/officer_chest_black.webp'},
   {
