@@ -53,7 +53,8 @@ function setup(combat,key){
 }
 
 function botStep(combat,f,dt){
-  const player=combat.fighters[0];
+  const player=typeof combat.storyGXTargetV302==='function'?combat.storyGXTargetV302(f):combat.fighters[0];
+  f.target=player?.id??null;
   const spec=species[f.animal];
   if(!combat.enemy(f,player))return;
   const dx=player.x-f.x,dz=player.z-f.z;
@@ -101,7 +102,8 @@ function strikePoint(f,strike,time){
 
 function attackStep(combat,f,before,dt,motion){
   const strike=root.ArenaAnimalStrikesV298[f.animal][f.animalStrike];
-  const player=combat.fighters[0];
+  const player=typeof combat.storyGXTargetV302==='function'?combat.fighters[f.target]:combat.fighters[0];
+  if(!combat.enemy(f,player))return;
   if(f.timer<=strike.end&&f.timer>=strike.start*.48){
     // A committed attack moves along its original facing. Range still comes from the animated limb.
     const distance=Math.hypot(player.x-f.x,player.z-f.z);

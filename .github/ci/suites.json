@@ -43,7 +43,9 @@
         "tests/arena-archer-*",
         "tests/arena-expansion-*",
         "tools/animals-v300/**",
-        "tools/audio-v300/**"
+        "tools/audio-v300/**",
+        "story-gx-*",
+        "tests/story-gx-*"
       ]
     },
     {
