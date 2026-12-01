@@ -8,6 +8,33 @@ on:
 permissions:
   contents: read
 jobs:
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install isolated Story browser tools
+        run: npm install --no-save --no-package-lock playwright@1.64.1
+      - name: Authored season, encounter rules and progression
+        run: node --test tests/story-season-catalog-v303.cjs tests/story-campaign-v303.cjs tests/story-season-integration-v303.cjs
+      - name: Install browser
+        timeout-minutes: 3
+        run: npx playwright install --only-shell chromium
+      - name: Chapter preparation and mixed Story battles
+        env:
+          STORY_SEASON_SCREENSHOT_DIR: /tmp/story-season-v303
+        run: node tests/story-season-browser-v303.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: story-season-v303
+          path: /tmp/story-season-v303
+          if-no-files-found: ignore
   combat:
     runs-on: ubuntu-latest
     timeout-minutes: 15

@@ -90,8 +90,8 @@ test('practice requires a valid class and species, creates zero reward records, 
   assert.equal(request.snapshot.gladiator.name,'Lucius');
   assert.equal(request.rule_version,undefined);
   assert.equal(new c.ArenaCombat().reset('normal','murmillo','4x5').fighters.length,20);
-  assert.ok(/if\(!LudusBattle.ticket.animal&&!LudusBattle.ticket.archerPractice&&!LudusBattle.ticket.storyGXPractice\)LudusBattle.stage/.test(load('arena.html')),'all practice routes exclude result staging');
-  assert.ok(/if\(LudusBattle.ticket\?\.animal\|\|LudusBattle.ticket\?\.archerPractice\|\|LudusBattle.ticket\?\.storyGXPractice\|\|rewardSaving\|\|rewardSaved\)return/.test(load('arena.html')),'all practice routes exclude reward writes');
+  assert.ok(/if\(!LudusBattle.ticket.animal&&!LudusBattle.ticket.archerPractice&&!LudusBattle.ticket.storyGXPractice&&!LudusBattle.ticket.storyChapter\)LudusBattle.stage/.test(load('arena.html')),'practice and local Story routes exclude account result staging');
+  assert.ok(/if\(LudusBattle.ticket\?\.animal\|\|LudusBattle.ticket\?\.archerPractice\|\|LudusBattle.ticket\?\.storyGXPractice\|\|LudusBattle.ticket\?\.storyChapter\|\|rewardSaving\|\|rewardSaved\)return/.test(load('arena.html')),'practice and local Story routes exclude reward writes');
   assert.match(load('savas.html'),/if\(mode==='animals'\)[\s\S]+?travel\('arena.html\?practice=animals/);
 });
 

@@ -76,7 +76,7 @@ async function start(mode,key){
   for(const [width,height]of [[852,393],[568,320]]){
    await page.setViewportSize({width,height});
    const boxes=await page.locator('#modePage .heading h1, #modePage .heading [data-mode]').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {text:n.textContent,x:b.x,y:b.y,right:b.right,bottom:b.bottom};}));
-   assert.equal(boxes.length,4);
+   assert.equal(boxes.length,5);
    for(const b of boxes)assert.ok(b.x>=0&&b.y>=0&&b.right<=width&&b.bottom<=height,b.text+' fits preparation '+width);
    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y,'preparation headings and entries do not overlap '+width);}
    await screenshot('preparation-'+width);

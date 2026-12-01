@@ -3,7 +3,7 @@
  'use strict';
  const $=s=>document.querySelector(s), setup=$('#setupPage'), grid=$('#setupPage .setup');
  if(!setup||!grid)return;
- document.documentElement.dataset.release='302';
+ document.documentElement.dataset.release='303';
  const roster=$('#setupPage .roster'), preview=$('#setupPage .preview');
  grid.prepend(roster);roster.querySelector('h2').textContent='GLADYATÖR SEÇ';
  const identity=document.createElement('div');identity.className='prep-name-v297';identity.append($('#fighterName'));preview.prepend(identity);
@@ -18,6 +18,7 @@
   subtitle.hidden=mode!=='4x5';stats.hidden=!['4x5','solo20','survival'].includes(mode);
  };
  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['data-preparation-mode']});sync();
+ document.dispatchEvent(new Event('ludus-preparation-layout-ready'));
  // Keep paging buttons accessible and support scroll gestures for the compact lists.
  for(const [host,prev,next]of [['#fighters','#previousFighters','#nextFighters'],['#inventory','#previousItems','#nextItems']]){
   let startY=null;$(host).addEventListener('touchstart',e=>{startY=e.touches[0]?.clientY;},{passive:true});
