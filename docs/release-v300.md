@@ -6,6 +6,8 @@ The archer reuses the existing gladiator body and licensed CC0 KayKit bow draw/r
 
 Hayvan Arenası adds Indian rhinoceros, spotted hyena and crocodile. The three optimized, self-contained GLBs total 1,872,200 bytes. All have idle, walk, run, hit, death and attacks. Rhino horn swings, hyena pounce/bite and crocodile jaw/stomp paths are sampled from the actual skeletons. The crocodile lacked hit/death clips in the source; both were authored for this adaptation. Only the selected animal model is loaded.
 
+Animal death presentation after a match follows visible elapsed time independently of the combat catch-up cap. The result screen waits for the rendered death clip to finish, including on very low frame rates; hidden and portrait intervals do not advance the pose. Normal combat and human animation timing remain unchanged.
+
 Thirteen additional MP3 files total 125,013 bytes: two calls and one hurt response per animal, plus bow draw/release, arrow flight and impact. Rhino and hyena use real species recordings. Crocodile growls are explicitly recorded physical foley, not field recordings; hurt responses are edited sound designs. Audio uses existing distance, volume, mute and lifecycle controls. The archer impact avoids duplicate generic hit audio while preserving the hurt reaction. Complete attribution and transformations are in assets/animals-v300/CREDITS.md, assets/audio-v300/CREDITS.md and asset-credits-v21.txt.
 
 No database migration or reward rule changes. Real battle tickets, player inventory, the existing six animals, multiplayer sound and naval/elite routes retain their previous behavior. Archer and animal practice never stage result outbox entries or call battle start/finish RPCs.

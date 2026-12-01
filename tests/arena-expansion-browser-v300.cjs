@@ -168,6 +168,7 @@ async function animalCase(key){
  await page.waitForFunction(()=>expansionTest.models[1].state==='death'&&expansionTest.combat.fighters[1].deadTime>.5,null,{timeout:8000});
  validAnimal(await sampleAnimal(),key+'-death');await screenshot(key+'-death');
  await page.locator('#result:not([hidden])').waitFor({timeout:15000});
+ assert.ok(await page.evaluate(()=>{const m=expansionTest.models[1];return m.state==='death'&&m.current.time>=m.clips.get('death').duration-1e-6;}),'result waits for the complete rendered animal death clip');
  validAnimal(await sampleAnimal(),key+'-death-complete');await animalInspection(key+'-death-complete');
  assert.equal(await page.evaluate(()=>expansionTest.arenaSound.getStatus().voices),0,'animal result is silent');
  const result=await page.locator('#result').innerText();
@@ -250,8 +251,8 @@ async function archerCase(role){
  if(page){
   console.error('Browser errors:',errors,'Missing assets:',failedAssets,'Forbidden calls:',forbiddenCalls);
   try{console.error('Last arena state:',await page.evaluate(()=>window.expansionTest?{
-   fighters:expansionTest.combat.fighters.map(f=>({id:f.id,animal:f.animal,archer:f.archerV300,hp:f.hp,action:f.action,timer:f.timer,x:f.x,z:f.z})),
-   recent:expansionTest.observed.slice(-15),sound:expansionTest.arenaSound.getStatus(),started:expansionTest.started
+   fighters:expansionTest.combat.fighters.map(f=>({id:f.id,animal:f.animal,archer:f.archerV300,hp:f.hp,action:f.action,timer:f.timer,deadTime:f.deadTime,x:f.x,z:f.z})),
+   models:expansionTest.models.filter(m=>m.animal).map(m=>({animal:m.animal,state:m.state,time:m.current?.time,deathDuration:m.clips.get('death')?.duration})),recent:expansionTest.observed.slice(-15),sound:expansionTest.arenaSound.getStatus(),started:expansionTest.started
   }:document.body.innerText.slice(-1200)));await screenshot('failure');}catch{}
  }
  process.exitCode=1;

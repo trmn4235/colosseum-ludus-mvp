@@ -94,3 +94,54 @@ test('practice requires a valid class and species, creates zero reward records, 
   assert.match(load('arena.html'),/if\(LudusBattle.ticket\?\.animal\|\|LudusBattle.ticket\?\.archerPractice\|\|rewardSaving\|\|rewardSaved\)return/);
   assert.match(load('savas.html'),/if\(mode==='animals'\)[\s\S]+?travel\('arena.html\?practice=animals/);
 });
+
+
+test('animal results await rendered death completion at low FPS and exclude hidden or paused time',async()=>{
+  const c=await runtime,html=load('arena.html');
+  const frameStart=html.indexOf('function frame(now)'),frameEnd=html.indexOf(' const renderAlpha=',frameStart);
+  assert.ok(frameStart>=0&&frameEnd>frameStart);
+  const frame=html.slice(frameStart,frameEnd)+'return {dt,presentationDt};}';
+  const ready=html.slice(html.indexOf('function resultAnimationComplete(){'),html.indexOf('function showResult(){'));
+  const visibility=html.match(/document\.addEventListener\('visibilitychange',\(\)=>\{(.*?)\}\);/)[1];
+  for(const key of ['rhino','hyena','crocodile']){
+    const asset=await c.ArenaAnimalsV298.load(c.THREE,key,c.ArenaAssetLoad);
+    for(const interval of [1/60,.5,2]){
+      const model=c.ArenaAnimalsV298.create(c.THREE,key,asset),{combat,p,a}=duel(c,key);
+      Object.assign(a,{hp:0,deadTime:0,action:'down'});Object.assign(combat,{finished:true,result:'win'});
+      const clock={now:1000},context=vm.createContext({
+        combat,models:[null,model],started:true,paused:false,portrait:false,last:1000,renderRequested:false,
+        document:{hidden:false},performance:{now:()=>clock.now},requestAnimationFrame(){},
+        ArenaRuntime:c.ArenaRuntime,perfMeter:{suspend(){}},adaptiveQuality:{reset(){}},
+        $:()=>({hidden:true}),active:()=>false,clearInput(){},setPaused(){},syncArenaSound(){}
+      });
+      vm.runInContext(frame+';'+ready+';function visibility(){'+visibility+'}',context);
+      assert.equal(context.resultAnimationComplete(),false,'unrendered death is not complete');
+      const step=seconds=>{
+        clock.now+=seconds*1000;const delta=context.frame(clock.now);
+        if(delta)c.ArenaAnimalsV298.animate(c.THREE,a,model,delta.dt);
+        return delta;
+      };
+      // A tab can receive no animation frames while hidden. Both visibility edges reset the clock.
+      context.document.hidden=true;context.visibility();clock.now+=30000;
+      context.document.hidden=false;context.visibility();step(1/60);
+      assert.ok(Math.abs(a.deadTime-1/60)<1e-8,'background time is excluded');
+      const before=a.deadTime;context.paused=true;step(10);
+      assert.equal(a.deadTime,before,'paused time is excluded');
+      context.paused=false;step(1/60);
+      assert.ok(Math.abs(a.deadTime-before-1/60)<1e-8,'resume advances one visible frame');
+      const duration=model.clips.get('death').duration;
+      for(let i=0;i<Math.ceil(duration/interval)+2&&!context.resultAnimationComplete();i++){
+        const before=a.deadTime;step(interval);
+        assert.ok(Math.abs(a.deadTime-before-interval)<1e-8,'animal presentation is not slowed by the combat delta cap');
+        if(a.deadTime<duration-1e-6)assert.equal(context.resultAnimationComplete(),false,'partial clip cannot open results');
+      }
+      assert.equal(context.resultAnimationComplete(),true,key+' completes at '+1/interval+' FPS');
+      assert.ok(model.current.time>=duration-1e-6,'final death pose was actually applied');
+      // Normal match timing keeps the existing capped delta and has no animal result gate.
+      p.hp=0;p.deadTime=0;delete a.animal;context.models=[{},{}];step(2);
+      assert.equal(p.deadTime,.25);assert.equal(context.resultAnimationComplete(),true);
+      model.mixer.stopAllAction();model.mixer.uncacheRoot(asset.scene);
+    }
+    const final=c.ArenaAnimalsV298.create(c.THREE,key,asset);c.ArenaAnimalsV298.dispose(final);
+  }
+});
