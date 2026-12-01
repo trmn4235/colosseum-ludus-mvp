@@ -165,7 +165,9 @@
         }else gain.connect(buses[bus]);
         const voice={source,nodes:[source,gain,...(panner?[panner]:[])],kind,file,priority,at:clock,loop:!!settings.loop,voiceGroup:settings.voiceGroup};
         source.onended=()=>release(voice);active.add(voice);
-        source.start();
+        // A short flight layer follows the bow release; scheduled nodes still belong
+        // to active, so pause/mute/disposal cancels them before they can sound.
+        if(settings.delay)source.start(clock+clamp(settings.delay,0,.12));else source.start();
         lastClips.set(key,file);cooldowns.set(key,clock+(settings.cooldown||0));
         played[kind]=(played[kind]||0)+1;startedCount++;
         if(settings.loop)crowdVoice=voice;
@@ -212,17 +214,32 @@
       const playerId=view.player??0;
       const player=typeof playerId==='object'?playerId:(fighters[playerId]?.id===playerId?fighters[playerId]:fighters.find(f=>f?.id===playerId));
       const source=fighters[event.source]?.id===event.source?fighters[event.source]:fighters.find(f=>f?.id===event.source);
-      const pos=spatial(actor,player,finite(view.cameraYaw,Math.PI));if(!pos)return false;
-      const id=actor?.id??event.id??0,priority=id===(player?.id??0)||event.source===(player?.id??0)?4:2;
+      const location=event.type==='arrowimpact'&&Number.isFinite(event.point?.x)&&Number.isFinite(event.point?.z)
+        ?{x:event.point.x,z:event.point.z}:actor;
+      const pos=spatial(location,player,finite(view.cameraYaw,Math.PI));if(!pos)return false;
+      const id=actor?.id??event.id??0,priority=id===(player?.id??0)||event.source===(player?.id??0)||event.target===(player?.id??0)?4:2;
+      const level=(name,fallback)=>finite(manifest.levels?.[name],fallback);
+      const arrowImpact=event.projectile==='arrow'&&list(common.arrowHit).some(file=>buffers.has(file));
       const opts=(name,gain=.7,cooldown=.09,extra={})=>({gain:gain*pos.gain,pan:pos.pan,key:name+':'+id,cooldown,priority,...extra});
       const effect=(name,gain,cooldown,extra)=>play(common[name],name,opts(name,gain,cooldown,extra));
       const voice=(kind)=>{
         if(actor?.animal)return play(manifest.animals?.[actor.animal]?.[kind],actor.animal+'-'+kind,
-          opts('voice-'+kind,kind==='hurt'?.85:.9,kind==='hurt'?.45:1.35,{voiceGroup:'voice:'+id,priority:kind==='hurt'?priority+1:priority,pitch:.045}));
+          opts('voice-'+kind,level(actor.animal+(kind==='hurt'?'Hurt':'Call'),kind==='hurt'?.85:.9),kind==='hurt'?.45:1.35,{voiceGroup:'voice:'+id,priority:kind==='hurt'?priority+1:priority,pitch:.045}));
         return effect(kind==='hurt'?'hurt':'attack',kind==='hurt'?.7:.5,kind==='hurt'?.40:.28,{voiceGroup:'voice:'+id,priority:kind==='hurt'?priority+1:priority});
       };
       switch(event.type){
         case 'animalIntro':case 'animalTell':return actor?.animal?voice('call'):false;
+        case 'bowdraw':return effect('bowDraw',level('bowDraw',.28),.28,{voiceGroup:'bow:'+id,pitch:.035});
+        case 'bowshot':{
+          const release=effect('bowRelease',level('bowRelease',.55),.25,{voiceGroup:'bow:'+id,pitch:.035});
+          const flight=effect('arrowFlight',level('arrowFlight',.24),.25,{delay:.06,priority:priority-1,pitch:.045});
+          return release||flight;
+        }
+        case 'arrowimpact':{
+          if(!['flesh','shield','ground','ally'].includes(event.surface))return false;
+          const surfaceGain=event.surface==='ground'?.48:event.surface==='ally'?.58:event.surface==='shield'?1.15:1;
+          return effect('arrowHit',level('arrowHit',.55)*surfaceGain,.065,{pitch:.04});
+        }
         case 'swing':{
           if(actor?.animal)return false;
           const swish=effect('swing',event.heavy?.65:.45,.12,{priority:priority-1});
@@ -233,13 +250,13 @@
         case 'dodge':return !actor?.animal&&effect('roll',.65,.38);
         case 'hit':{
           if(!(event.damage>0))return false;
-          const impact=effect(event.metal&&!source?.animal?'metal':'flesh',.78,.075);
+          const impact=!arrowImpact&&effect(event.metal&&!source?.animal?'metal':'flesh',.78,.075);
           const hurt=voice('hurt');
           if(event.critical&&pos.near&&scene.crowd)play(common.cheer,'cheer',{bus:'crowd',gain:.45,cooldown:8,key:'cheer',priority:1});
           return impact||hurt;
         }
-        case 'block':case 'bashhit':return effect('shield',event.heavy?.95:.78,.10);
-        case 'parry':return effect(event.perfect?'shield':'metal',.85,.10);
+        case 'block':case 'bashhit':return !arrowImpact&&effect('shield',event.heavy?.95:.78,.10);
+        case 'parry':return !arrowImpact&&effect(event.perfect?'shield':'metal',.85,.10);
         case 'knockdown':return effect('flesh',.65,.18);
         case 'finish':return scene.crowd&&play(common.cheer,'cheer',{bus:'crowd',gain:.65,cooldown:5,key:'cheer',priority:3});
         default:return false;

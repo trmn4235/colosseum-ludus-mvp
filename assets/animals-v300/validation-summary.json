@@ -1,0 +1,46 @@
+{
+  "loader": "Application owner-three-r160.js GLTFLoader",
+  "browser": "Chromium, SwiftShader",
+  "sampledClipCount": 21,
+  "sampledPoses": 105,
+  "decodedTextureCheck": true,
+  "finiteSkinnedVertices": true,
+  "renderedReview": [
+    "idle",
+    "attack",
+    "death"
+  ],
+  "pageErrors": [],
+  "models": {
+    "rhino": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "warningCodes": [
+        "NODE_SKINNED_MESH_NON_ROOT"
+      ],
+      "skinnedMeshes": 1,
+      "bones": 37,
+      "vertices": 1268
+    },
+    "hyena": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "warningCodes": [
+        "NODE_SKINNED_MESH_NON_ROOT"
+      ],
+      "skinnedMeshes": 1,
+      "bones": 35,
+      "vertices": 1646
+    },
+    "crocodile": {
+      "validationErrors": 0,
+      "validationWarnings": 1,
+      "warningCodes": [
+        "NODE_SKINNED_MESH_NON_ROOT"
+      ],
+      "skinnedMeshes": 1,
+      "bones": 47,
+      "vertices": 3930
+    }
+  }
+}

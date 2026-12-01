@@ -9,7 +9,10 @@ const species=Object.freeze({
   jaguar:{name:'Jaguar',hp:83,height:.96,gait:[.77,4.70],width:.27,halfLength:.62,speed:4.8,walk:1.7,turn:6.7,armor:.97,near:1.20,rest:.44,attacks:['swipe','bite']},
   elephant:{name:'Fil',hp:210,height:2.75,gait:[1.27,4.43],width:.79,halfLength:1.47,speed:2.9,walk:1.55,turn:2.3,armor:1.23,near:2.60,rest:.92,attacks:['trunkWhip','sweep','trunkWhip','charge']},
   boar:{name:'Yaban domuzu',hp:88,height:.88,gait:[.66,1.88],width:.27,halfLength:.57,speed:3.9,walk:1.25,turn:3.0,armor:1.08,near:1.23,rest:.66,attacks:['charge','bite']},
-  bear:{name:'Ayı',hp:145,height:1.66,gait:[.98,7.68],width:.51,halfLength:.82,speed:3.55,walk:1.65,turn:4.0,armor:1.13,near:1.8,rest:.77,attacks:['swipe','charge']}
+  bear:{name:'Ayı',hp:145,height:1.66,gait:[.98,7.68],width:.51,halfLength:.82,speed:3.55,walk:1.65,turn:4.0,armor:1.13,near:1.8,rest:.77,attacks:['swipe','charge']},
+  rhino:{name:'Gergedan',hp:170,height:1.65,gait:[1.65,2.23],width:.55,halfLength:1.25,speed:3.7,walk:1.65,turn:2.4,armor:1.18,near:2.1,rest:.90,attacks:['horn','charge'],assetPath:'assets/animals-v300/rhino.glb'},
+  hyena:{name:'Sırtlan',hp:76,height:.95,gait:[.90,3.15],width:.23,halfLength:.52,speed:4.0,walk:1.45,turn:6.3,armor:.96,near:1.20,rest:.50,attacks:['bite'],assetPath:'assets/animals-v300/hyena.glb'},
+  crocodile:{name:'Timsah',hp:125,height:.42,gait:[.74,1.75],width:.38,halfLength:.72,speed:2.0,walk:.80,turn:2.6,armor:1.20,near:1.70,rest:.85,attacks:['bite','stomp'],assetPath:'assets/animals-v300/crocodile.glb'}
 });
 const own=(o,k)=>Object.hasOwn(o,k);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
@@ -69,7 +72,7 @@ function botStep(combat,f,dt){
   }
   if(facing>1.12)return;
   const flank=f.cooldown>0&&distance<spec.near+.22;
-  if(flank&&f.animal!=='elephant'&&f.animal!=='boar'){
+  if(flank&&!['elephant','boar','rhino','crocodile'].includes(f.animal)){
     const sign=f.attackIndex%2?1:-1;
     f.x+=Math.cos(direction)*sign*spec.walk*.65*dt;
     f.z-=Math.sin(direction)*sign*spec.walk*.65*dt;
@@ -193,7 +196,7 @@ function projectileContact(motion,a,b,f){
 }
 
 function load(T,key,loadBytes){
-  return loadBytes('assets/animals-v298/'+key+'.glb',()=>{},species[key].name)
+  return loadBytes(species[key].assetPath||'assets/animals-v298/'+key+'.glb',()=>{},species[key].name)
     .then(bytes=>new T.GLTFLoader().parseAsync(bytes,''));
 }
 
@@ -270,7 +273,7 @@ function dispose(model){
 }
 
 const api={mode,species,prepareSelection,practiceTicket,setup,botStep,attackStep,minimumDistance,
-  target,fighterContact,projectileContact,load,create,animate,dispose};
+  volumes,target,fighterContact,projectileContact,load,create,animate,dispose};
 if(typeof module==='object')module.exports=api;
 else root.ArenaAnimalsV298=api;
 })(globalThis);

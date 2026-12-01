@@ -1,0 +1,58 @@
+{
+  "version": 300,
+  "basePath": "assets/audio-v300/",
+  "animals": {
+    "rhino": {
+      "call": [
+        "animals/rhino-call-1.mp3",
+        "animals/rhino-call-2.mp3"
+      ],
+      "hurt": [
+        "animals/rhino-hurt-1.mp3"
+      ]
+    },
+    "hyena": {
+      "call": [
+        "animals/hyena-call-1.mp3",
+        "animals/hyena-call-2.mp3"
+      ],
+      "hurt": [
+        "animals/hyena-hurt-1.mp3"
+      ]
+    },
+    "crocodile": {
+      "call": [
+        "animals/crocodile-call-1.mp3",
+        "animals/crocodile-call-2.mp3"
+      ],
+      "hurt": [
+        "animals/crocodile-hurt-1.mp3"
+      ]
+    }
+  },
+  "archer": {
+    "draw": [
+      "archer/bow-draw-1.mp3"
+    ],
+    "release": [
+      "archer/bow-release-1.mp3"
+    ],
+    "flight": [
+      "archer/arrow-flight-1.mp3"
+    ],
+    "hit": [
+      "archer/arrow-hit-1.mp3"
+    ]
+  },
+  "suggestedGain": {
+    "rhinoCall": 0.56,
+    "hyenaCall": 0.48,
+    "crocodileCall": 0.55,
+    "animalHurt": 0.46,
+    "bowDraw": 0.28,
+    "bowRelease": 0.55,
+    "arrowFlight": 0.24,
+    "arrowHit": 0.55
+  },
+  "totalBytes": 125013
+}

@@ -37,7 +37,13 @@
         "assets/audio-v299/**",
         "tests/arena-animals-*",
         "tests/arena-audio-*",
-        "tests/multiplayer-audio-*"
+        "tests/multiplayer-audio-*",
+        "assets/animals-v300/**",
+        "assets/audio-v300/**",
+        "tests/arena-archer-*",
+        "tests/arena-expansion-*",
+        "tools/animals-v300/**",
+        "tools/audio-v300/**"
       ]
     },
     {
