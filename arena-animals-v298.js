@@ -121,8 +121,8 @@ function attackStep(combat,f,before,dt,motion){
   if(!region)return;
   f.hitDone=true;
   if(player.action==='dodge'&&player.timer<.37){
-    combat.stats.dodges++;
-    combat.emit('evade',{id:0,source:f.id});
+    if(player.id===0)combat.stats.dodges++;
+    combat.emit('evade',{id:player.id,source:f.id});
     return;
   }
   f.attackRegion=region;

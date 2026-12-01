@@ -240,7 +240,25 @@
   Object.freeze(assignments);battles.set(combat,{roster:combat.fighters,fighters:selected,assignments});
   return {active:true,assignments};
  }
- const api=Object.freeze({definitions,prepare,readManifest,readModel,attach,detach});
+ // Story supplies an authored roster; ordinary Colosseum scheduling remains in attach().
+ function attachStory(combat,rows,options={}){
+  if(options.mode!=='story'||options.singlePlayer!==true||options.ranked||options.multiplayer||options.naval||options.pit||
+     combat?.mode!=='4x5'||combat.naval||combat.pitRound||combat.survival||!Array.isArray(rows))return {active:false,reason:'ineligible-story',assignments:[]};
+  const loadout=options.loadout,byKey={victor:definitions[1],imperator:definitions[0],legatus};
+  if(!loadout?.apply||!loadout?.refresh||typeof combat.damage!=='function')return {active:false,reason:'missing-hooks',assignments:[]};
+  const selected=rows.map(row=>({f:combat.fighters[row.fighterId],definition:byKey[row.key]}));
+  if(new Set(rows.map(row=>row.fighterId)).size!==rows.length||selected.some(({f,definition})=>!f||f.id===0||f.hp<=0||!definition))
+   return {active:false,reason:'invalid-story-roster',assignments:[]};
+  detach(combat);wrapLoadout(loadout);wrapCombat(combat);
+  const assignments=selected.map(({f,definition})=>{
+   const state={combat,definition,baseMaxHp:f.maxHp,originalName:f.name,probe:{x:0,z:0},flankSide:f.id%2?1:-1,flankUntil:0,nextFlank:0,flankTarget:null};
+   fighters.set(f,state);f.eliteBotV295=Object.freeze({key:definition.key,name:definition.name,variant:definition.variant});
+   applyStats(f,state,healthRatio(f));return Object.freeze({fighterId:f.id,key:definition.key});
+  });
+  Object.freeze(assignments);battles.set(combat,{roster:combat.fighters,fighters:selected.map(row=>row.f),assignments});
+  return {active:true,assignments};
+ }
+ const api=Object.freeze({definitions,prepare,readManifest,readModel,attach,attachStory,detach});
  root.ArenaEliteBotsV295=api;
  if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -45,7 +45,12 @@
         "tools/animals-v300/**",
         "tools/audio-v300/**",
         "story-gx-*",
-        "tests/story-gx-*"
+        "tests/story-gx-*",
+        "story-season-*",
+        "story-campaign-*",
+        "story-preparation-*",
+        "tests/story-season-*",
+        "tests/story-campaign-*"
       ]
     },
     {
