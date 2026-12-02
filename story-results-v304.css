@@ -83,3 +83,42 @@ body[data-story-result="true"] #landscapeGate,body[data-story-result="true"] #po
  #result[data-story-result="true"] #storyResultNextTitle{font-size:21px}
  #result[data-story-result="true"] .result-actions button{min-height:44px;flex:1}
 }
+/* V305: actual damage, awarded denarius and persistent city recognition. */
+@layer ludus-theme-v275{
+ #result[data-story-weekly="true"] .result-summary h2{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-height:28px!important;margin-bottom:4px!important}
+ #result[data-story-weekly="true"] .story-result-damage{display:flex!important;align-items:center!important;gap:8px!important;text-align:right!important;color:#f7dfa6!important}
+ #result[data-story-weekly="true"] .story-result-damage small{font:700 8px/1.2 Arial!important;letter-spacing:.04em!important;max-width:60px!important;color:#cdbb96!important}
+ #result[data-story-weekly="true"] #storyResultDamage{font:700 25px/1 Georgia!important;color:#f9df9a!important;white-space:nowrap!important}
+ #result[data-story-weekly="true"] #storyResultReward{color:#f4dfb3!important;background:#101722ed!important;border:1px solid #ad8d52!important}
+ #result[data-story-weekly="true"] #storyResultReward[data-awarded="true"]{color:#fbe4a0!important;background:#332619ed!important;border-color:#d0ab5d!important}
+}
+#result[data-story-weekly="true"] .result-standing{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px}
+#result[data-story-weekly="true"] #storyResultReward{position:absolute;top:10px;right:10px;z-index:1;padding:7px 10px;border-radius:4px;font:700 13px/1.1 Georgia;box-shadow:0 2px 12px #0007}
+#result[data-story-weekly="true"] .story-result-reputation{display:flex;flex-direction:column;gap:4px;width:100%;min-width:0;flex:none;padding-bottom:5px;border-bottom:1px solid #b59a5e25}
+#result[data-story-weekly="true"] .story-result-reputation>div:first-child{display:flex;justify-content:space-between;gap:8px;font:10px/1.1 Arial;color:#c6c5ad}
+#result[data-story-weekly="true"] #storyResultRecognitionValue{color:#a6d4ac;white-space:nowrap}
+#result[data-story-weekly="true"] #storyResultRecognition{height:5px;overflow:hidden;background:#091713;border:1px solid #496a51;border-radius:4px}
+#result[data-story-weekly="true"] #storyResultRecognition i{display:block;height:100%;background:linear-gradient(90deg,#519875,#b4d998)}
+#result[data-story-weekly="true"] #storyResultNextTitle{margin:3px 0;font-size:clamp(14px,3.4dvh,22px)}
+@media(max-height:360px) and (orientation:landscape){
+ @layer ludus-theme-v275{
+  #result[data-story-weekly="true"] .result-summary h2{min-height:23px!important;font-size:10px!important;gap:4px!important;padding-bottom:4px!important;margin-bottom:1px!important}
+  #result[data-story-weekly="true"] .story-result-damage{gap:4px!important}
+  #result[data-story-weekly="true"] .story-result-damage small{font-size:6px!important;max-width:40px!important}
+  #result[data-story-weekly="true"] #storyResultDamage{font-size:21px!important}
+ }
+ #result[data-story-weekly="true"] .result-standing{gap:4px;padding:6px 8px}
+ #result[data-story-weekly="true"] .story-result-reputation{gap:2px;padding-bottom:3px}
+ #result[data-story-weekly="true"] .story-result-reputation>div:first-child{font-size:8px}
+ #result[data-story-weekly="true"] #storyResultRecognition{height:4px}
+ #result[data-story-weekly="true"] #storyResultReward{top:7px;right:7px;font-size:11px;padding:5px 7px}
+ #result[data-story-weekly="true"] #storyResultNextTitle{font-size:13px;margin:2px 0}
+ #result[data-story-weekly="true"] #storyResultNextTeams{font-size:8px}
+ #result[data-story-weekly="true"] #storyResultSeason{font-size:18px}
+}
+@media(orientation:portrait){
+ #result[data-story-weekly="true"] .result-columns{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) minmax(115px,.75fr)}
+ #result[data-story-weekly="true"] .result-standing{gap:8px}
+ #result[data-story-weekly="true"] #storyResultReward{font-size:14px}
+ #result[data-story-weekly="true"] #storyResultNextTitle{font-size:19px}
+}
