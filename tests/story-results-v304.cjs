@@ -10,8 +10,8 @@ const ticket=(id=1,owner='player')=>({storyChapter:id,storyOwner:owner});
 test('Win persists only this owner and Continue opens the actual next preparation chapter',()=>{
  const {api,campaign,season,storage}=fixture(),state=api.resolve({result:'win'},ticket());
  assert.equal(state.saved,true);assert.equal(state.chapter.id,1);assert.equal(state.next.id,2);assert.equal(state.next.title,season.get(2).title);
- assert.equal(api.continueHref(state),'savas.html?story=2&v=revision304');
- assert.equal(state.backHref,'savas.html?story=1&v=revision304');
+ assert.equal(api.continueHref(state),'savas.html?story=2&v=revision305');
+ assert.equal(state.backHref,'savas.html?story=1&v=revision305');
  assert.equal(campaign.readProgress(storage,'player').completed.length,1);
  assert.equal(campaign.readProgress(storage,'another').completed.length,0);
  api.resolve({result:'win'},ticket());assert.equal(campaign.readProgress(storage,'player').completed.length,1);
@@ -21,7 +21,7 @@ test('Defeat keeps the current chapter unlocked and never advances or writes pro
  const {api,campaign,storage}=fixture();let writes=0;storage.setItem=()=>writes++;
  const state=api.resolve({result:'loss'},ticket());
  assert.equal(state.won,false);assert.equal(state.next,null);assert.equal(state.final,false);assert.equal(writes,0);
- assert.equal(api.continueHref(state),'savas.html?story=1&v=revision304');
+ assert.equal(api.continueHref(state),'savas.html?story=1&v=revision305');
  assert.equal(campaign.canEnter(storage,'player',2),false);
 });
 
@@ -32,7 +32,7 @@ test('Failed progress persistence disables Continue until an actual successful s
  assert.equal(campaign.canEnter(storage,'player',2),false);
  storage.setItem=write;
  assert.equal(api.continueHref(failed),null,'changing storage alone does not imply a saved victory');
- const retry=api.resolve({result:'win'},ticket());assert.equal(retry.saved,true);assert.equal(api.continueHref(retry),'savas.html?story=2&v=revision304');
+ const retry=api.resolve({result:'win'},ticket());assert.equal(retry.saved,true);assert.equal(api.continueHref(retry),'savas.html?story=2&v=revision305');
 });
 
 test('Read-back verifies persistence, and clicking rechecks cleared or changed owner progress',()=>{
@@ -48,8 +48,8 @@ test('Final chapter completes the season without inventing chapter 201 or disabl
  const {api,campaign,storage}=fixture();for(let id=1;id<200;id++)campaign.complete(storage,'player',id,true);
  const state=api.resolve({result:'win'},ticket(200));
  assert.equal(state.final,true);assert.equal(state.saved,true);assert.equal(state.next,null);assert.equal(api.continueHref(state),null);
- assert.equal(state.backHref,'savas.html?story=200&v=revision304');assert.equal(campaign.readProgress(storage,'player').completed.length,200);
- const loss=api.resolve({result:'loss'},ticket(200));assert.equal(loss.final,false);assert.equal(api.continueHref(loss),'savas.html?story=200&v=revision304');
+ assert.equal(state.backHref,'savas.html?story=200&v=revision305');assert.equal(campaign.readProgress(storage,'player').completed.length,200);
+ const loss=api.resolve({result:'loss'},ticket(200));assert.equal(loss.final,false);assert.equal(api.continueHref(loss),'savas.html?story=200&v=revision305');
 });
 
 test('An unavailable localStorage getter still produces a recoverable unsaved victory',()=>{

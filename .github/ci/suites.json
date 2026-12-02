@@ -54,6 +54,9 @@
         "story-results-*",
         "tests/story-results-*",
         "tests/story-v304-*",
+        "story-weekly-*",
+        "tests/story-weekly-*",
+        "supabase/migrations/*story_weekly*",
         "assets/story-v304/**"
       ]
     },

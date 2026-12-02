@@ -1,10 +1,10 @@
-/* V303: authored single-player Story battles. Equipment is copied for the encounter;
- * progression is per account on this device and grants no inventory or currency. */
+/* Authored Story combat. V305 weekly tickets select a server-dated roster;
+ * equipment remains an encounter copy. Legacy local progress is archive-only. */
 (function(root){
  'use strict';
  const selectionKey='colosseum:story-selection:v303',context=Object.freeze({mode:'story',singlePlayer:true});
  const clone=value=>JSON.parse(JSON.stringify(value));
- const chapter=id=>root.StorySeasonV303?.get(Number(id))||null;
+ const chapter=(id,week)=>week?root.StoryWeeklyV305?.get(Number(id),week)||null:root.StorySeasonV303?.get(Number(id))||null;
  const progressKey=owner=>'colosseum:story-progress:v303:'+encodeURIComponent(String(owner||''));
  function readProgress(storage,owner){
   let value;try{value=JSON.parse(storage?.getItem(progressKey(owner))||'null');}catch{}
@@ -56,10 +56,10 @@
   return {gladiator,items};
  }
  const eliteFiles={victor:{key:'hoplomachus',file:'assets/armor-v295/hoplomachus-v295.glb'},imperator:{key:'aegis',file:'assets/armor-v295/aegis.glb'},legatus:{key:'aegis',file:'assets/armor-v295/aegis.glb'},hoplite:{key:'hoplite',file:'assets/armor-v301/hoplite_story.glb'}};
- function units(id){const c=chapter(id);return c?[...c.allies,...c.enemies]:[];}
- async function loadAssets(T,id,assetLoader){
+ function units(id,week){const c=chapter(id,week);return c?[...c.allies,...c.enemies]:[];}
+ async function loadAssets(T,id,assetLoader,week){
   const templates=new Map(),animals=new Map(),requests=new Map();
-  for(const unit of units(id)){
+  for(const unit of units(id,week)){
    if(unit.kind==='elite'){
     const info=eliteFiles[unit.key];if(!info)throw Error('Özel savaşçı bulunamadı.');
     if(!requests.has('elite:'+info.key))requests.set('elite:'+info.key,async()=>templates.set(info.key,await root.ArenaEliteBotsV295.readModel(info.file)));
@@ -74,10 +74,11 @@
    attackIndex:0,cooldown:1.25,attackBonus:1,speedBonus:1,spareSword:false});
  }
  function setup(combat,id,loadout,playerSnapshot,options={}){
-  const c=chapter(id),count=c&&1+c.allies.length+c.enemies.length;
+  const c=chapter(id,options.week),count=c&&1+c.allies.length+c.enemies.length;
   if(!c||!count||count>combat.fighters.length||!loadout?.refresh)throw Error('Story savaş kadrosu hazır değil.');
   root.ArenaEliteBotsV295?.detach(combat);
   combat.fighters=combat.fighters.slice(0,count);combat.allowDrops=false;
+  for(const fighter of combat.fighters)delete fighter.storyChampionV305;
   localLoadout(combat.fighters[0],loadout,playerSnapshot);
   Object.assign(combat.fighters[0],{team:0,x:0,z:6,angle:Math.PI});
   root.StoryGXCombatV302.install(combat,context,{loadout});
@@ -105,12 +106,20 @@
   if(eliteRows.length)root.ArenaEliteBotsV295.attachStory(combat,eliteRows,{...context,loadout});
   if(roster.some(row=>row.unit.kind==='archer'))root.ArenaArcherV300.install(combat,{radius:17.1});
   root.StoryGXTacticsV302.install(combat,context);
-  installCampaignCombat(combat);combat.storyCampaignV303={chapterId:c.id,active:true};
+  if(options.week){
+   const championIndex=c.champion?.enemyIndex,unit=c.enemies[championIndex];
+   if(!Number.isInteger(championIndex)||!unit?.champion||unit.kind==='animal')throw Error('Haftalık karşılaşmanın şampiyonu eksik.');
+   const fighter=combat.fighters[1+c.allies.length+championIndex];
+   fighter.storyChampionV305={...c.champion};
+   fighter.name=(unit.name||fighter.name)+' · '+c.champion.cityName+' Şampiyonu';
+  }
+  installCampaignCombat(combat);combat.storyCampaignV303={chapterId:c.id,active:true,weekId:options.week?c.weekId:null};
   return combat;
  }
  function clear(combat){
   combat.drops=combat.drops.filter(d=>d.storyOwnerV303===undefined);
   combat.projectiles=combat.projectiles.filter(d=>d.storyOwnerV303===undefined);
+  for(const fighter of combat.fighters)delete fighter.storyChampionV305;
   if(combat.storyCampaignV303)combat.storyCampaignV303.active=false;
  }
  function active(combat){return combat.storyCampaignV303?.active===true&&!combat.finished;}
@@ -124,7 +133,13 @@
  function installCampaignCombat(combat){
   if(combat._storyCampaignInstalledV303)return;
   combat._storyCampaignInstalledV303=true;
-  const original=Object.fromEntries(['reset','tick','botStep','special','landProjectile','canPickup','pickup'].map(key=>[key,combat[key]]));
+  const original=Object.fromEntries(['reset','tick','botStep','special','landProjectile','canPickup','pickup','damage'].map(key=>[key,combat[key]]));
+  // Item damage recalculates attackBonus. Scale the incoming base once instead,
+  // so melee, arrows, thrown weapons and GX sweeps share the displayed factor.
+  combat.damage=function(attacker,victim,base,...args){
+   const champion=active(this)&&this.storyCampaignV303.weekId&&attacker?.storyChampionV305;
+   return original.damage.call(this,attacker,victim,base*(champion?champion.multiplier:1),...args);
+  };
   combat.special=function(id=0,index=0){
    const before=this.projectiles.length,result=original.special.call(this,id,index);
    if(active(this)&&result&&this.projectiles.length>before){const p=this.projectiles.at(-1);if(p.gxOwnerV302===undefined){p.storyOwnerV303=id;p.storySlotV303=index===1?'offhand':'weapon';}}
