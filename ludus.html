@@ -200,7 +200,8 @@ body[data-roman-screen="ludus"] .tools #explore{display:none!important}
 <script src="owner-three-r160.js?v=revision26"></script><script src="arena-runtime-v96.js?v=revision188"></script><script src="assets/runtime/supabase-59d39487c358.js"></script>
 <script src="owner-gait-v30.js?v=revision39"></script><script src="owner-avatar.js?v=revision95"></script><script src="special-staff-people-v284.js?v=revision301"></script><link rel="stylesheet" href="special-staff-v288.css?v=revision288"><script src="special-staff-v288.js?v=revision289"></script><link rel="stylesheet" href="infirmary-v289.css?v=revision289"><script src="infirmary-v289.js?v=revision289"></script><link rel="stylesheet" href="infirmary-supplies-v289.css?v=revision289"><script src="infirmary-supplies-v289.js?v=revision289"></script><link rel="stylesheet" href="personal-vault-v286.css?v=revision286"><script src="personal-vault-v286.js?v=revision288"></script>
 <script src="combat-control-settings-v44.js?v=revision180"></script><script src="ludus-settings-v29.js?v=revision275"></script>
-<script src="ludus-city-v29.js?v=revision39"></script>
+<script src="ludus-skyline-v311.js?v=revision311"></script>
+<meta name="ludus-scene-version" content="311">
 <script>const LUDUS_TEXTURES={};
 const LUDUS_PLASTER_CREDIT="Bu demo için üretilmiş sıva deseni";
 // Per-owner, per-battle outbox. Never remove a result before a server acknowledgement.
@@ -889,9 +890,14 @@ function part(mat,x,y,z,w,h,d,rx=0,ry=0,rz=0,geo=boxgeo){const key=mat+':'+geo.u
 function beam(a,b,width=.12){const mid=new T.Vector3().addVectors(a,b).multiplyScalar(.5),dir=new T.Vector3().subVectors(b,a),q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.clone().normalize());dummy.position.copy(mid);dummy.quaternion.copy(q);dummy.scale.set(width,dir.length(),width);dummy.updateMatrix();const key='wood:'+boxgeo.uuid;if(!groups.has(key))groups.set(key,{mat:materials.wood,geo:boxgeo,matrices:[]});groups.get(key).matrices.push(dummy.matrix.clone());}
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 part('sand',0,-.15,0,90,.3,90);
-part('wall',-14,2.8,0,.65,5.6,25);part('wall',14,2.8,0,.65,5.6,25);part('wall',-11.2,2.8,-12,5.6,5.6,.65);part('wall',5.2,2.8,-12,17.6,5.6,.65);part('wall',-6,5.12,-12,4.8,.96,.65);part('wall',0,3.7,12,28,7.4,.65);
-for(const x of [-14,14]){part('stone',x,.35,0,.78,.7,25);part('stone',x,5.65,0,.85,.2,25);}
-part('stone',-11.2,.35,-11.8,5.6,.7,.55);part('stone',5.2,.35,-11.8,17.6,.7,.55);part('stone',0,5.65,-12,28,.2,.85);
+// V311: the three courtyard boundary walls rise by exactly one metre.
+// Keep the entrance arch, gallery floor and rear gallery roof at their existing heights.
+const courtyardWallHeight=6.6,courtyardCopingY=courtyardWallHeight+.05;
+for(const x of [-14,14])part('wall',x,courtyardWallHeight/2,0,.65,courtyardWallHeight,25);
+part('wall',-11.2,courtyardWallHeight/2,-12,5.6,courtyardWallHeight,.65);part('wall',5.2,courtyardWallHeight/2,-12,17.6,courtyardWallHeight,.65);
+part('wall',-6,(4.64+courtyardWallHeight)/2,-12,4.8,courtyardWallHeight-4.64,.65);part('wall',0,3.7,12,28,7.4,.65);
+for(const x of [-14,14]){part('stone',x,.35,0,.78,.7,25);part('stone',x,courtyardCopingY,0,.85,.2,25);}
+part('stone',-11.2,.35,-11.8,5.6,.7,.55);part('stone',5.2,.35,-11.8,17.6,.7,.55);part('stone',0,courtyardCopingY,-12,28,.2,.85);
 // Door facades are intentionally closed in this first architecture pass.
 function door(x,z,angle=0,width=1){const c=Math.cos(angle),s=Math.sin(angle);const pos=(a,b,depth)=>[x+a*c+depth*s,b,z-a*s+depth*c];function p(mat,a,y,depth,w,h,d){const v=pos(a*width,y,depth);part(mat,...v,w*width,h,d,0,angle);}
  p('dark',0,1.25,0,1.62,2.5,.12);p('wood',0,1.1,.09,1.3,2.2,.1);
@@ -1041,7 +1047,7 @@ for(const x of [-9.1,-2.9]){
 // Training equipment and market cart are added by the activity module.
 // Exterior architecture is loaded from licensed ready models by LudusCity.
 for(const {mat,geo,matrices} of groups.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((matrix,i)=>mesh.setMatrixAt(i,matrix));mesh.castShadow=![materials.sand].includes(mat);mesh.receiveShadow=true;mesh.computeBoundingSphere();scene.add(mesh);}
-const city=LudusCity.create(scene,renderer,sun);ready.push(city.ready,RomanVisualAssets.ready());
+const city=LudusSkyline.create(scene,renderer,sun);ready.push(city.ready,RomanVisualAssets.ready());
 renderer.shadowMap.needsUpdate=true;
 const player={x:0,z:7,y:0,yaw:0,pitch:-.10},joy={x:0,y:0},keys=new Set();let exploring=false,paused=false,look=null,stickPointer=null,last=performance.now();
 // Cosmetic avatar is owned by the authenticated player; no combat stats come from it.
@@ -1053,7 +1059,7 @@ function setOwnerAppearance(value){const oldPosition=ownerAvatar.root.position.c
 // Simple collision proxies omit detailed tiles/balusters from camera raycasts.
 const cameraObstacles=[];
 function cameraBox(x,y,z,w,h,d){const m=new T.Mesh(boxgeo);m.position.set(x,y,z);m.scale.set(w,h,d);m.updateMatrixWorld(true);cameraObstacles.push(m);}
-for(const [x,y,z,w,h,d]of [[-14,2.8,0,.65,5.6,25],[14,2.8,0,.65,5.6,25],[0,2.8,-12,28,5.6,.65],[0,3.7,12,28,7.4,.65],[0,3.28,9.9,27.4,.25,4.1],[0,7.32,10,29,.2,5.1]])cameraBox(x,y,z,w,h,d);
+for(const [x,y,z,w,h,d]of [[-14,courtyardWallHeight/2,0,.65,courtyardWallHeight,25],[14,courtyardWallHeight/2,0,.65,courtyardWallHeight,25],[0,courtyardWallHeight/2,-12,28,courtyardWallHeight,.65],[0,3.7,12,28,7.4,.65],[0,3.28,9.9,27.4,.25,4.1],[0,7.32,10,29,.2,5.1]])cameraBox(x,y,z,w,h,d);
 for(const x of galleryPosts){cameraBox(x,1.56,8,.70,3.12,.70);cameraBox(x,5.21,8,.70,3.48,.70);cameraBox(x,5.21,11.5,.70,3.48,.70);}
 const followRay=new T.Raycaster(),followTarget=new T.Vector3(),followDirection=new T.Vector3(),followCamera=new T.Vector3();
 function followOwner(dt,moving){
