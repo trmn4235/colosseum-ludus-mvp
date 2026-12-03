@@ -6,7 +6,7 @@
   --story-ink:#432d35;--story-wine:#681d2b;--story-muted:#75666a;--story-line:#bda779;
   position:fixed!important;inset:0!important;box-sizing:border-box!important;margin:0!important;
   width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;
-  padding:clamp(8px,2.5dvh,22px) max(clamp(12px,3vw,56px),env(safe-area-inset-right)) clamp(7px,2dvh,18px) max(clamp(12px,3vw,56px),env(safe-area-inset-left))!important;
+  padding:max(clamp(8px,2.5dvh,22px),env(safe-area-inset-top)) max(clamp(12px,3vw,56px),env(safe-area-inset-right)) max(clamp(7px,2dvh,18px),env(safe-area-inset-bottom)) max(clamp(12px,3vw,56px),env(safe-area-inset-left))!important;
   border:0!important;border-radius:0!important;background:var(--story-paper)!important;color:var(--story-ink)!important;
   box-shadow:none!important;font-family:Arial,Helvetica,sans-serif!important;color-scheme:light!important;overflow:hidden!important;
  }
@@ -75,7 +75,7 @@
  .story-plan-dialog-v305 h3{font:400 clamp(20px,4dvh,30px)/1.1 Georgia,serif!important;color:var(--story-wine)!important;margin:0!important}
  #storyPlanChampion{border-top:1px solid #bda77970!important;padding-top:clamp(8px,2dvh,18px)!important;color:var(--story-wine)!important}
  @media(max-height:350px) and (orientation:landscape){
-  .story-dialog-v303{padding:6px max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))!important}
+  .story-dialog-v303{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important}
   .story-dialog-v303[open]{gap:5px!important}
   .story-dialog-v303 header{padding-bottom:4px!important;gap:10px!important}
   .story-dialog-v303 h2{font-size:20px!important;margin-top:2px!important}
@@ -84,10 +84,10 @@
   .story-dialog-v303 footer{font-size:9px!important}
   .story-chapter-controls button,.story-chapter-controls select{height:26px!important}
   #storyChapterGrid{gap:5px!important}
-  .story-chapter{padding:4px 6px!important;gap:1px 4px!important}
-  .story-chapter>.story-chapter-number{font-size:14px!important}
-  .story-chapter>.story-chapter-name{font-size:11px!important;line-height:1.05!important}
-  .story-chapter>.story-chapter-meta{font-size:9px!important}
+  .story-chapter{padding:2px 6px!important;gap:0 4px!important}
+  .story-chapter>.story-chapter-number{font-size:12px!important}
+  .story-chapter>.story-chapter-name{font-size:10px!important;line-height:1!important}
+  .story-chapter>.story-chapter-meta{font-size:8px!important}
   .story-chapter>.story-chapter-state{font-size:10px!important}
   #storyRankSummary{padding:4px 0!important;gap:6px!important}
   #storyRankSummary>span{font-size:11px!important;gap:5px!important}
@@ -100,7 +100,7 @@
   .story-plan-dialog-v305 p{font-size:13px!important;line-height:1.35!important}
  }
  @media(orientation:portrait){
-  .story-dialog-v303{padding:14px!important}
+  .story-dialog-v303{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important}
   .story-dialog-v303 header{gap:10px!important}
   .story-dialog-v303 h2{font-size:24px!important}
   .story-dialog-v303 header span{font-size:9px!important}
