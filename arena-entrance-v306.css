@@ -233,6 +233,7 @@
 
   body[data-roman-screen="savas"] #modePage .arena-choice {
     display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) clamp(86px, 15dvh, 112px) clamp(32px, 6.2dvh, 44px) !important;
     width: 100% !important;
     height: 100% !important;
@@ -370,4 +371,10 @@
       letter-spacing: 0 !important;
     }
   }
+  body[data-roman-screen="savas"] #modePage .arena-choice-copy { min-width: 0 !important; }
+  body[data-roman-screen="savas"] #modePage .ranked-points { flex-wrap: wrap !important; justify-content: center !important; }
+  @media (max-width: 700px) and (orientation: landscape) {
+    body[data-roman-screen="savas"] #modePage .arena-card-grid[data-arena-panel="multi"]:not([hidden]) { width: 100% !important; }
+  }
+
 }
