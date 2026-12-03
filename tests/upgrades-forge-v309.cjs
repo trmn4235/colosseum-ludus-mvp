@@ -11,6 +11,62 @@ const items=['legs','weapon','shield','helmet','chest','gloves'].flatMap(kind=>A
  natural_percentages:Object.fromEntries(rules.statsFor(kind).map((s,i)=>[s.key,[30,30,0,10,20,0][i]])),
  emeralds:n===1?[9,11,13,4].map(id=>({id,value:100})):[],equipped_by:null,locked_battle_id:null
 })));
+// V310 keeps routine explanatory text out of the work area, while retry errors
+// remain visible and actionable above the bottom-anchored enhancement button.
+async function forgeLayout(page,label,{expectReset=false,error=false}={}){
+ const failures=await page.evaluate(({expectReset,error})=>{
+  const shown=e=>{
+   if(!e||!e.getClientRects().length||e.closest('[hidden]'))return false;
+   const r=e.getBoundingClientRect();if(r.width<=1||r.height<=1)return false;
+   for(let n=e;n&&n.nodeType===1;n=n.parentElement){const s=getComputedStyle(n);if(s.display==='none'||s.visibility==='hidden'||s.visibility==='collapse'||Number(s.opacity)===0)return false;const b=n.getBoundingClientRect();if(b.width<=1&&b.height<=1&&(s.overflow==='hidden'||s.clipPath!=='none'))return false;}
+   return true;
+  };
+  const operation=document.querySelector('.operation'),o=operation.getBoundingClientRect(),style=getComputedStyle(operation),cta=document.getElementById('enhance'),c=cta.getBoundingClientRect(),stage=document.querySelector('.forge-stage').getBoundingClientRect(),status=document.getElementById('status'),bad=[];
+  const bottom=o.bottom-parseFloat(style.borderBottomWidth||0)-parseFloat(style.paddingBottom||0);
+  if(Math.abs(c.bottom-bottom)>2)bad.push({ctaNotBottomAnchored:{actual:c.bottom,expected:bottom}});
+  const edgeTolerance=Math.max(8,o.width*.03),innerLeft=o.left+parseFloat(style.borderLeftWidth||0),innerRight=o.right-parseFloat(style.borderRightWidth||0);
+  if(stage.left-innerLeft>edgeTolerance+.5||innerRight-stage.right>edgeTolerance+.5||stage.left<innerLeft-1||stage.right>innerRight+1)bad.push({narrowWorkScene:{operation:[o.left,o.right],stage:[stage.left,stage.right]}});
+  if(shown(document.getElementById('operationNote')))bad.push({routineNoteVisible:true});
+  if(error){
+   if(status.dataset.kind!=='error'||!shown(status))bad.push({retryErrorHidden:true});
+   const r=status.getBoundingClientRect();if(r.bottom>c.top+1||r.top<o.top)bad.push({retryErrorNotAboveAction:true});
+  }else if(shown(status))bad.push({routineStatusVisible:true});
+  if(status.getAttribute('aria-live')!=='polite')bad.push({resultAnnouncementMissing:true});
+  const reset=document.getElementById('resetMaterial');
+  if(expectReset&&!shown(reset))bad.push({resetIconMissing:true});
+  if(shown(reset)){
+   const r=reset.getBoundingClientRect(),name=reset.getAttribute('aria-label')||'';
+   if(r.width<32||r.height<32)bad.push({resetTargetTooSmall:[r.width,r.height]});
+   if(r.left<o.left||r.right>o.right+.5||r.top<o.top||r.bottom>o.bottom||r.left<o.left+o.width*.5||r.top>o.top+Math.max(48,o.height*.2))bad.push({resetNotTopRight:[r.left,r.top,r.right,r.bottom]});
+   if(!/Elmas.*dön/i.test(name))bad.push({resetMissingAccessibleName:name});
+   if(!reset.querySelector('svg')||[...reset.childNodes].some(n=>n.nodeType===Node.TEXT_NODE&&n.textContent.trim()))bad.push({resetNotIconOnly:true});
+  }
+  const walker=document.createTreeWalker(operation,NodeFilter.SHOW_TEXT);let node;
+  while((node=walker.nextNode())){
+   if(!node.textContent.trim()||!shown(node.parentElement))continue;
+   const range=document.createRange();range.selectNodeContents(node);
+   for(const r of range.getClientRects())if(r.width>0&&r.height>0&&r.top>=c.bottom-.5)bad.push({textBelowAction:node.textContent.trim().slice(0,70)});
+  }
+  return bad;
+ },{expectReset,error});
+ assert.deepEqual(failures,[],label+' expanded work scene and minimal controls');
+}
+async function workingEffects(page,label){
+ const effects=await page.evaluate(()=>{
+  const stage=document.querySelector('.forge-stage'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const selectors=['.forge-tool-left','.forge-tool-right','.forge-smoke-left','.forge-smoke-right','.forge-dust','.forge-particles'];
+  const missing=[],motion=[];
+  for(const selector of selectors){
+   const e=stage.querySelector(selector);if(!e){missing.push(selector);continue;}
+   const names=[e,...e.querySelectorAll('*')].map(n=>getComputedStyle(n).animationName);
+   motion.push({selector,animated:names.some(name=>name.split(',').some(n=>n.trim()!=='none'))});
+  }
+  const anvil=stage.querySelector('.forge-workbench svg'),r=anvil?.getBoundingClientRect();
+  return {scene:stage.dataset.forgeScene,state:stage.dataset.forgeState,hasItem:stage.dataset.hasItem==='true',reduced,missing,motion,anvilVisible:!!r&&r.width>0&&r.height>0};
+ });
+ assert.equal(effects.scene,'smithing',label+' smithing scene mounted');assert.equal(effects.state,'working',label+' neutral working state while RPC held');assert.deepEqual(effects.missing,[]);assert.equal(effects.anvilVisible,true);
+ if(effects.hasItem)for(const effect of effects.motion)assert.equal(effect.animated,!effects.reduced,label+' '+effect.selector+' respects motion preference');
+}
 async function layout(page,label){
  const failures=await page.evaluate(()=>{
   const visible=e=>e.getClientRects().length&&!e.closest('[hidden]');
@@ -36,6 +92,7 @@ async function layout(page,label){
   return {inventoryColumns:distinct(positions.map(r=>r.left)),inventoryRows:distinct(positions.map(r=>r.top)),stoneColumns:distinct(stones.map(r=>r.left)),stoneRows:distinct(stones.map(r=>r.top)),forgeWiderThanStats:forge.width>stats.width,panelsOrdered:stats.right<=forge.left+1&&forge.right<=inventory.left+1,dockBelow:dock.top>=inventory.bottom-1};
  });
  assert.deepEqual(geometry,{inventoryColumns:4,inventoryRows:5,stoneColumns:10,stoneRows:1,forgeWiderThanStats:true,panelsOrdered:true,dockBelow:true},label+' four-zone geometry');
+ await forgeLayout(page,label);
 }
 async function main(){
  fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
@@ -46,7 +103,7 @@ async function main(){
   // Preserve the simulated server across one reload for a lost destruction response.
   const replaySeed=JSON.parse(localStorage.getItem('forge-fixture-replay')||'null');
   if(replaySeed){items.splice(0,items.length,...replaySeed.items);Object.assign(account,replaySeed.account);stones.splice(0,stones.length,...replaySeed.stones);}
-  window.fixtureItems=items;window.fixtureAccount=account;window.fixtureStones=stones;window.calls=[];window.upgradeMode='success';window.upgradeResults=replaySeed?.results||{};window.releaseUpgrade=null;window.itemReads=[];window.fixtureUser=user;window.authHandlers=[];
+  window.fixtureItems=items;window.fixtureAccount=account;window.fixtureStones=stones;window.calls=[];window.upgradeMode='success';window.upgradeResults=replaySeed?.results||{};window.releaseUpgrade=null;window.itemReads=[];window.fixtureUser=user;window.authHandlers=[];window.failNextRead=null;
   window.fixtureClient={auth:{getUser:async()=>({data:{user:window.fixtureUser}}),onAuthStateChange:fn=>{authHandlers.push(fn);return{data:{subscription:{unsubscribe(){}}}}}},rpc:async(name,args)=>{
    calls.push({name,args:structuredClone(args)});
    if(name==='ludus_smith_preview_v288'){
@@ -79,6 +136,7 @@ async function main(){
    return{data:structuredClone(upgradeResults[args.p_request])};
   },from:table=>{const query={select(){return this},eq(){return this},order(){return this},single(){return this},then(a,b){
    if(table==='ludus_items')itemReads.push({at:performance.now(),state:document.querySelector('.forge-stage')?.dataset.forgeState,item:document.getElementById('itemName')?.textContent});
+   if(window.failNextRead===table){window.failNextRead=null;return Promise.resolve({data:null,error:{message:'Fixture read unavailable'}}).then(a,b);}
    const data=table==='ludus_accounts'?account:table==='ludus_items'?items:table==='ludus_stones'?stones:[];
    return Promise.resolve({data:structuredClone(data)}).then(a,b);
   }};return query;}};
@@ -97,10 +155,10 @@ async function main(){
  const select=async(category,index=0)=>{await reset();await page.locator('#itemTabs').getByRole('button',{name:category,exact:true}).click();await page.locator('#inventory button.item').nth(index).click();};
  const wallet=()=>page.locator('#wallet').evaluate(el=>[...el.querySelectorAll('[aria-label]')].filter(e=>/^(Elmas|Safir|Zümrüt|Yakut):/.test(e.getAttribute('aria-label'))).map(e=>({label:e.getAttribute('aria-label').split(':')[0],count:Number(e.textContent.replace(/\D/g,''))})));
  const expectedWallet=()=>page.evaluate(()=>[{label:'Elmas',count:fixtureAccount.diamonds},...[["sapphire","Safir"],["emerald","Zümrüt"],["ruby","Yakut"]].map(([family,label])=>({label,count:fixtureStones.filter(s=>s.family===family).reduce((n,s)=>n+s.quantity,0)}))]);
- const transact=async(mode,expected,expectedText)=>{
+ const transact=async(mode,expected,expectedText,{reloadError=false}={})=>{
   const before=await page.evaluate(()=>({reads:itemReads.length,name:document.getElementById('itemName').textContent,diamonds:fixtureAccount.diamonds,calls:calls.filter(c=>c.name==='ludus_upgrade_item_v10').length}));
   await page.evaluate(mode=>{upgradeMode=mode;releaseUpgrade=null;},mode);await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
-  assert.equal(await page.locator('#enhance').isDisabled(),true,mode+' locks transaction');assert.equal(await page.locator('#inventory button.item:enabled').count(),0,mode+' cannot change equipment during transaction');await page.evaluate(()=>{document.getElementById('enhance').click();releaseUpgrade();});
+  assert.equal(await page.locator('#enhance').isDisabled(),true,mode+' locks transaction');assert.equal(await page.locator('#inventory button.item:enabled').count(),0,mode+' cannot change equipment during transaction');await workingEffects(page,mode);await page.evaluate(()=>{document.getElementById('enhance').click();releaseUpgrade();});
   if(expected){
    await page.waitForFunction(expected=>document.querySelector('.forge-stage').dataset.forgeState===expected,expected);
    assert.equal(await page.evaluate(()=>itemReads.length),before.reads,mode+' result appears before inventory reload');
@@ -109,6 +167,7 @@ async function main(){
   }
   if(mode==='networkAfterCommit'||mode==='networkAfterDestroy'||mode==='network')await page.waitForFunction(()=>document.getElementById('enhance').textContent==='İŞLEMİ TAMAMLA');else await settled();
   if(expectedText)assert.match(await page.locator('#status').textContent(),expectedText,mode+' authoritative feedback');
+  await forgeLayout(page,mode+' completed',{error:reloadError||mode.startsWith('network')});
   assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').length),before.calls+1,mode+' double tap emits one RPC');return before;
  };
  try{
@@ -123,6 +182,9 @@ async function main(){
     assert.equal(centered,true,width+' centered unclipped +'+[9,10,15][index]);
    }
    await page.screenshot({path:path.join(out,'forge-'+width+'.png')});
+   await page.locator('#openEmeraldStrip').click();await page.locator('#usableMaterials > button:enabled').first().click();
+   await forgeLayout(page,width+' selected stone',{expectReset:true});await page.locator('#resetMaterial').focus();assert.equal(await page.evaluate(()=>document.activeElement.id),'resetMaterial','reset icon is keyboard reachable');await reset();
+   assert.equal(await page.locator('#resetMaterial').isHidden(),true);assert.equal(await page.locator('#enhance').textContent(),'GELİŞTİR');
   }
   await page.setViewportSize({width:1536,height:706});
   for(const category of['Silah','Kalkan','Miğfer','Zırh','Omuzluk','Bacaklık']){
@@ -147,6 +209,14 @@ async function main(){
   await page.locator('#openSafir').click();while(await page.locator('#usableMaterials > button:enabled').count()===0)await page.locator('#nextMaterials').click();await page.locator('#usableMaterials > button:enabled').first().click();
   await transact('success','infused',/Yeni Safir.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'sapphire transaction refreshes header');
   await page.locator('#openEmeraldStrip').click();await page.locator('#usableMaterials > button:enabled').first().click();await transact('success','infused',/Yeni Zümrüt.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'emerald transaction refreshes header');await reset();
+  // The RPC can succeed while the subsequent inventory refresh fails. Keep its
+  // actionable error visible, disable further spending, and retry only the read.
+  await page.evaluate(()=>{failNextRead='ludus_items';});
+  const refreshFailure=await transact('success','success',/Envanter yüklenemedi/,{reloadError:true});
+  assert.equal(await page.locator('#status').getAttribute('data-kind'),'error');assert.equal(await page.locator('#enhance').isDisabled(),true,'failed refresh disables further upgrade');assert.equal(await page.locator('#retry').isVisible(),true,'failed refresh exposes retry');
+  const charged=await page.evaluate(()=>fixtureAccount.diamonds);assert.equal(charged,refreshFailure.diamonds-1,'successful RPC charged once before refresh failure');
+  await page.locator('#retry').click();await ready();await forgeLayout(page,'refresh retry restored');
+  assert.equal(await page.locator('#retry').isHidden(),true);assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').length),refreshFailure.calls+1,'refresh retry does not repeat RPC');assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),charged,'refresh retry does not debit again');assert.deepEqual(await wallet(),await expectedWallet(),'refresh retry restores current balances');
   // Reload after the server destroyed an item but the response was lost. The replay
   // must not put the next inventory item into the destruction effect or debit twice.
   await select('Bacaklık',1);const lostDestruction=await transact('networkAfterDestroy',null,/cevap/i);
@@ -173,7 +243,7 @@ async function main(){
    for(const fn of authHandlers)fn('SIGNED_IN',{user:fixtureUser});
   });
   await ready();assert.ok(await page.evaluate(()=>itemReads.length>1));assert.equal(await page.locator('#inventory button.item').count(),1,'signed-in account inventory loaded');assert.equal(await page.locator('#enhancement').textContent(),'+6');assert.deepEqual(await wallet(),await expectedWallet(),'signed-in account balances loaded');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,centeredLevels:[9,10,15],safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,pageErrors:0}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,centeredLevels:[9,10,15],safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,bottomAnchoredCTA:true,accessibleResetIcon:true,fullWidthWorkScene:true,workingHammersSmokeDustSparks:true,quietRoutineFeedback:true,visibleRetryErrors:true,postTransactionRefreshFailure:true,readOnlyRefreshRetry:true,pageErrors:0}));
  }catch(error){await page.screenshot({path:path.join(out,'forge-failure.png')});throw error;}finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
