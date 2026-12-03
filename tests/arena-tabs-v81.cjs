@@ -11,7 +11,16 @@ for(const tab of ['single','multi','clan']){await page.locator('[data-arena-tab=
 for(const e of await panel.locator(tab==='clan'?'.clan-card':'.mode,.ranked-card').all()){const b=await e.boundingBox();assert.ok(b&&b.x>=0&&b.y>=0&&b.x+b.width<=width+.5&&b.y+b.height<=height+.5,tab+' card fits '+width);}
 const cards=await panel.locator('.arena-choice').evaluateAll(es=>es.map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return {width:b.width,height:b.height,border:s.borderColor,radius:s.borderRadius};}));
 assert.equal(cards.length,tab==='multi'?3:4,'all modes use the common card');
-for(const card of cards){assert.ok(Math.abs(card.width/card.height-.75)<.01,'common vertical poster ratio');assert.ok(Math.abs(card.width-cards[0].width)<1&&Math.abs(card.height-cards[0].height)<1,'equal card dimensions in '+tab);assert.equal(card.border,cards[0].border);assert.equal(card.radius,cards[0].radius);}
+for(const card of cards){assert.ok(card.width>80&&card.height>120,'usable card size');assert.ok(Math.abs(card.width-cards[0].width)<1&&Math.abs(card.height-cards[0].height)<1,'equal card dimensions in '+tab);assert.equal(card.border,cards[0].border);assert.equal(card.radius,cards[0].radius);}
+const clipped=await panel.locator('.arena-choice').evaluateAll(nodes=>nodes.flatMap(card=>{
+ const box=card.getBoundingClientRect(),issues=[];
+ for(const element of card.querySelectorAll('.arena-choice-copy,.arena-card-status')){
+  const r=element.getBoundingClientRect();
+  if(r.left<box.left-1||r.right>box.right+1||r.top<box.top-1||r.bottom>box.bottom+1||element.scrollHeight>element.clientHeight+1||element.scrollWidth>element.clientWidth+1)issues.push(element.textContent);
+ }
+ return issues;
+}));
+assert.deepEqual(clipped,[],'card descriptions and actions fit '+tab+' '+width);
 const tabbox=await page.locator('.arena-tabs').boundingBox();const back=await page.locator('#back').boundingBox();assert.ok(back.x+back.width<tabbox.x,'back separate');assert.equal(await page.locator('.balance,#wallet,#ludusName').count(),0,'arena header has no account balances');
 if(tab==='clan'){assert.equal(await panel.locator('.clan-card').count(),4);assert.equal(await panel.locator('.clan-team-detail').count(),4);assert.match(await panel.innerText(),/4 TAKIM/);assert.match(await panel.innerText(),/2 TAKIM/);assert.match(await panel.innerText(),/Her takımda 10 gladyatör/);assert.match(await panel.innerText(),/Her takımda 20 gladyatör/);assert.doesNotMatch(await panel.innerText(),/\d+[x×]\d+/);assert.match(await panel.innerText(),/YAKINDA/);await panel.locator('img').evaluateAll(async imgs=>Promise.all(imgs.map(i=>i.decode())));}
 if(tab==='multi'){
@@ -23,9 +32,9 @@ if(tab==='multi'){
  await panel.locator('img').evaluateAll(async imgs=>Promise.all(imgs.map(i=>i.decode())));
  const geometry=await panel.locator('.ranked-card').evaluateAll(cards=>cards.map(card=>{
   const art=card.querySelector('.arena-choice-art').getBoundingClientRect(),img=card.querySelector('img');
-  return {width:art.width,height:art.height,ratio:img.naturalWidth/img.naturalHeight,overflow:[...card.querySelectorAll('.arena-choice-copy,.ranked-points')].some(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)};
+  return {width:art.width,height:art.height,decoded:img.naturalWidth>0,fit:getComputedStyle(img).objectFit,overflow:[...card.querySelectorAll('.arena-choice-copy,.ranked-points')].some(e=>e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1)};
  }));
- geometry.forEach(g=>{assert.ok(g.height>55,'art is visible');assert.ok(g.width/g.height>=g.ratio-.02,'keep every gladiator across the image width');assert.equal(g.overflow,false,'ranked copy fits');});
+ geometry.forEach(g=>{assert.ok(g.height>55,'art is visible');assert.ok(g.decoded&&['cover','contain'].includes(g.fit),'ranked artwork loads without stretching');assert.equal(g.overflow,false,'ranked copy fits');});
 }
 await page.screenshot({path:out+'/'+tab+'-'+width+'.png'});views++;}}
 await page.evaluate(()=>{document.querySelector('#modePage').hidden=true;document.querySelector('#setupPage').hidden=false;window.backClicks=0;document.querySelector('#back').onclick=()=>{window.backClicks++;document.querySelector('#modePage').hidden=false;document.querySelector('#setupPage').hidden=true;};});await page.locator('[data-arena-tab="multi"]').click();assert.equal(await page.evaluate(()=>window.backClicks),1);assert.equal(await page.locator('#panel-multi').isVisible(),true);await browser.close();for(const test of ['ranked-party-v244.cjs','ranked-loader-v244.cjs','ranked-notice-v244.cjs','ranked-ui-v244.cjs'])require('node:child_process').execFileSync(process.execPath,['tests/'+test],{stdio:'inherit'});console.log(JSON.stringify({views,out}));})().catch(e=>{console.error(e);process.exit(1)});

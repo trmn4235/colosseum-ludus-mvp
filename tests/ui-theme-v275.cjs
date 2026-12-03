@@ -42,7 +42,9 @@ test('every game HTML entry loads the shared theme before existing styles and sc
   assert.equal((html.match(/src="ui-theme-v275\.js\?v=revision275"/g)||[]).length,1,file);
   assert.equal((html.match(/href="ui-theme-v275\.css\?v=revision275"/g)||[]).length,1,file);
   const head=html.match(/<head[^>]*>([\s\S]*?)<\/head>/i)?.[1]||'';
-  assert.ok(head.indexOf('@layer ludus-theme-v275')<head.indexOf('ui-theme-v275.js'),file);
+  const layers=head.match(/@layer\s+([^;{}]+);/);
+  assert.ok(layers&&layers[1].split(',').map(name=>name.trim()).includes('ludus-theme-v275'),'shared theme is explicitly ordered: '+file);
+  assert.ok(layers.index<head.indexOf('ui-theme-v275.js'),file);
   assert.ok(head.indexOf('ui-theme-v275.js')>=0,file);
  }
 });
