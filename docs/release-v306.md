@@ -8,6 +8,8 @@ Sekiz şehir ve ×1,18–×1,50 çarpanlarını gösteren genel bakış paneli i
 
 Yeni görünüm katmanları kayıtlı temadan önce tanımlanır; yalnız ilgili giriş ve bilgi sayfalarını etkiler. JS ve yeni CSS kaynakları revision306 ile yüklenir. Yeni büyük görsel veya model eklenmez.
 
+Hesap değişiminde reddedilen eski savaş kaydının yükleme hatası ortak hata ekranına yönlendirilir. Story ve özel savaşçı hazırlık sözleri başlangıç bekleme grubuna eklenir; işlenmemiş hata üretilmez. Yetki reddi korunur.
+
 ## Doğrulama
 
 Haftalık katalog, istemci, sonuç ve gerçek savaş motoru entegrasyonu: 47 test başarılı. Yerleşim kontrolleri küçük yatay ekranlarda kart/satır sınırları, eşit boyutlar, metin taşması ve kaldırılan şehir panelini kapsar. Yayın, mevcut GitHub Actions denetim kapısından geçer.
