@@ -32,6 +32,7 @@
     stage.prepend(scene);
     stage.append(caption);
     stage.dataset.forgeReady = 'true';
+    stage.dataset.hasItem = 'false';
     stage.dataset.forgeState = 'idle';
     return true;
   }
@@ -158,7 +159,7 @@
           current = null;
           selectionKey = '';
           paintLevel(null);
-          itemArt.replaceChildren();
+          paintItem(null);
         }
         resolve({ cancelled: false, state });
       }, reduced() ? 40 : 1250);
