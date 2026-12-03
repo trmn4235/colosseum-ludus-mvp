@@ -7,9 +7,14 @@ var GroundFall=(function(){
  const ends={Arm:'ForeArm',ForeArm:'Hand',UpLeg:'Leg',Leg:'Foot',Foot:'ToeBase'};
  function sample(c,phase){const frame=clamp(phase)*(c.frames-1),a=Math.floor(frame);return{c,a,b:Math.min(c.frames-1,a+1),t:frame-a};}
  function vector(s,key){const frames=s.c[key];if(!frames)return [0,0,0];return frames[s.a].map((v,i)=>v+(frames[s.b][i]-v)*s.t);}
+ // Pounces keep the victim down for the whole gameplay lock. The short rise
+ // afterwards is presentation only and yields immediately to a new action.
+ const crawlRiseSeconds=.45;
+ const crawlRecovering=f=>f.hp>0&&f.action==='idle'&&f.crawlRecovery>0;
+ const elapsedFor=f=>crawlRecovering(f)?Math.max(.25,f.duration||2)+crawlRiseSeconds-f.crawlRecovery:Math.max(0,f.hp<=0?f.deadTime||0:f.timer||0);
  // Capture the last rendered pose BEFORE the renderer resets roots, bones or grips.
- function begin(f,m){const kind=f.hp<=0?'dead':f.action==='knocked'?'knocked':null;
-  if(!kind){m.fallTransition=null;return;}const elapsed=Math.max(0,kind==='dead'?f.deadTime||0:f.timer||0),old=m.fallTransition;
+ function begin(f,m){const kind=f.hp<=0?'dead':f.action==='knocked'||crawlRecovering(f)?'knocked':null;
+  if(!kind){m.fallTransition=null;return;}const elapsed=elapsedFor(f),old=m.fallTransition;
   if(old&&old.kind===kind&&elapsed>=old.lastElapsed){old.lastElapsed=elapsed;return;}
   const previous=m.lastFall,continuing=kind==='dead'&&previous&&previous.recovery<.15;
   m.fallTransition={kind,started:kind==='dead'?Math.min(elapsed,.1):elapsed,lastElapsed:elapsed,x:m.root.position.x,z:m.root.position.z,heading:m.root.rotation.y,
@@ -17,17 +22,17 @@ var GroundFall=(function(){
    anchors:[m.weaponAnchor,m.offhandAnchor].map(a=>a?{position:a.position.clone(),quaternion:a.quaternion.clone()}:null),
    phase:continuing?(previous.down.a+previous.down.t)/(previous.down.c.frames-1)*previous.down.c.duration:0,captured:!!m.hasRendered};
  }
- function pose(f,m){const dead=f.hp<=0,knocked=f.action==='knocked';if(!dead&&!knocked)return null;
-  const c=LUDUS_FALL_MOTION.clip,elapsed=Math.max(0,dead?f.deadTime||0:f.timer||0),duration=Math.max(.25,f.duration||1.5);
+ function pose(f,m){const dead=f.hp<=0,knocked=f.action==='knocked',crawlRecovery=crawlRecovering(f);if(!dead&&!knocked&&!crawlRecovery)return null;
+  const c=LUDUS_FALL_MOTION.clip,elapsed=elapsedFor(f),duration=Math.max(.25,f.duration||1.5),crawl=!!f.crawlKnockdown&&!dead;
   const state=m?.fallTransition,age=state?.captured?Math.max(0,elapsed-state.started):elapsed,entry=state?.captured?ease(age/(dead?.28:.18)):1;
-  const fallSeconds=dead?.74:Math.min(.62,duration*.40),riseSeconds=Math.min(.60,duration*.38),riseStart=duration-riseSeconds,rising=!dead&&elapsed>riseStart;
+  const fallSeconds=dead?.74:Math.min(.62,duration*.40),riseSeconds=crawlRecovery?crawlRiseSeconds:Math.min(.60,duration*.38),riseStart=crawlRecovery?duration:duration-riseSeconds,rising=!dead&&!crawl&&elapsed>riseStart;
   const clipSeconds=dead?Math.min(c.duration,(state?.phase||0)+age/fallSeconds*1.35):clamp(elapsed/fallSeconds)*1.35;
   const down=sample(c,clipSeconds/c.duration),up=rising&&typeof QUATERNIUS_COMBAT!=='undefined'?sample(QUATERNIUS_COMBAT.clips.stand,(elapsed-riseStart)/riseSeconds):null;
   const recovery=up?ease((elapsed-riseStart)/riseSeconds):0,hip=vector(down,'hips'),ratio=(m?.hipRest?.y||1.05)/(c.hipHeight||.95);
   // A death never reuses a previous shield push's origin or facing.
   const origin=dead?(state?.captured?state:null):f.knockOrigin,travel=ease((dead?age:elapsed)/.24),heading=dead?null:f.knockAngle;
   const lift=hip[1]*ratio*(1-recovery),shift=hip[2]*ratio*(1-recovery);
-  return{down,up,entry,state,recovery,fall:clamp(clipSeconds/1.35)*(1-recovery),rotation:0,roll:0,
+  return{down,up,entry,state,recovery,crawlRecovery,fall:clamp(clipSeconds/1.35)*(1-recovery),rotation:0,roll:0,
    lift:state?.captured?state.body.y+(lift-state.body.y)*entry:lift,shift:state?.captured?state.body.z+(shift-state.body.z)*entry:shift,poses:{},
    x:origin?origin.x+(f.x-origin.x)*travel:f.x,z:origin?origin.z+(f.z-origin.z)*travel:f.z,
    heading:dead&&state?.captured?state.heading:Number.isFinite(heading)?f.angle+Math.atan2(Math.sin(heading-f.angle),Math.cos(heading-f.angle))*ease(elapsed/.13):f.angle};
@@ -62,6 +67,11 @@ var GroundFall=(function(){
   let low=Infinity;const point=math().v[6];for(const [name,r]of Object.entries(radii)){const bone=m.bones[name];if(bone)low=Math.min(low,bone.getWorldPosition(point).y-r);}
   if(!Number.isFinite(low))return;m.body.position.y+=(.018-low)*(fall.state?.phase>=1.2?1:fall.entry);m.root.updateMatrixWorld(true);
  }
- function finish(m,fall){m.hasRendered=true;m.lastFall=fall;}
+ function finish(m,fall){
+  // Idle locomotion runs after the initial fall pose; retain the visual rise
+  // without requiring a gameplay stun or suppressing the player's next action.
+  if(fall?.crawlRecovery){apply(m,fall);equipment(m,fall);ground(m,fall);}
+  m.hasRendered=true;m.lastFall=fall;
+ }
  return{begin,pose,apply,equipment,ground,finish};
 })();

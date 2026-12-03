@@ -21,7 +21,7 @@ STRIKES={
  'elephant':{
     'trunkWhip':('Hortum darbesi',(1.05,1.46),43,(0,0,0),.50,2.72,51,.13,'chest'),
     'sweep':('Yatay hortum savuruşu',(.69,.96),43,(0,0,0),.48,2.86,39,.28,'chest'),
-    'charge':('Başla hücum',(.34,.63),26,(0,-.12,.47),.52,2.60,45,.82,'chest')},
+    'charge':('Ön ayak darbesi',(.30,.60),17,(0,0,0),.25,2.00,40,.20,'chest')},
 }
 
 def build(models):

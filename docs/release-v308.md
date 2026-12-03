@@ -1,0 +1,11 @@
+# V308 — Hayvan dövüşleri ve mesafeye göre savaş sesleri
+
+Aslan ve kaplanın boyutu 2,5; filin boyutu 3; ayının boyutu 2,5 katına çıkarıldı. Jaguar, sırtlan ve yaban domuzunun boyutu ve hareket hızı iki katına çıktı. Ayının hareket hızı iki katına, aslan ve kaplanın takip hızı yüzde 35 artırıldı; kedigiller daha hızlı yön değiştirir ve daha kısa saldırı araları kullanır. Model ölçeği, çarpışma, vuruş hacimleri, saldırı örnekleri ve yürüyüş adımları aynı ölçeğe bağlıdır.
+
+Aslan, kaplan ve jaguar 5 metreden atlayabilir. Atlayış sabit bir iniş noktasına yönelir, yana kaçışla boşa çıkarılabilir ve başarılı temasta iki saniyelik yerde kalma uygular. Bu sürede yalnızca yavaş sürünme mümkündür; saldırı, blok, özel hareket ve yuvarlanma yapılamaz. Ekipmanın toparlanma bonusu veya sonraki çekme darbesi süreyi kısaltmaz. Süre sonunda kontroller açılırken kısa kalkış animasyonu oynar.
+
+Kaplan zırhsız hedefe 25 vurur; zırh ve savunma eşyaları bu miktarı azaltabilir. Filin canı 1000, isabet eden saldırısı 40 net hasardır. Ayı 30 net hasar verir ve hedefini arena sınırlarına kadar 1 metre iter. Net hasar, rastgele kritik/ekipman çarpanlarıyla değişmez. Büyümüş filin gerçek bacaklarına kılıçla temas edilebilir; yakın saldırısında havadaki hortum yerine animasyondaki ön ayak örnekleri kullanılır. Botların yaklaşma ve hedefe dönme mesafesi hayvanın yüzeyini dikkate alır.
+
+Diğer savaşçıların sesleri oyuncuya uzaklığına göre 0–5 m yüzde 60, 5–10 m yüzde 40, 10–15 m yüzde 20, 15–20 m yüzde 10; 20 m dışında sessizdir. Oyuncunun kendi sesleri yüzde 100 kalır. Aynı anda tek yakın gladyatör sesi ve oyuncunun sesi duyulabilir; yakın darbeler uzak seslerden önceliklidir. Mevcut aslan/kaplan/jaguar kükreme kayıtları atlayış uyarısına bağlandı; yinelenen olaylar aynı kükremeyi üst üste çalmaz.
+
+Doğrulama: gerçek arena ve ekipman katmanlarında kesin hasar, itme mesafesi, iki saniyelik kontrol kilidi; oyuncu/bot hedefli atlayışlar, kaçış, bütün hayvanların teması; gerçek GLB iskeletleri ve yerde kalma/kalkış; ses mesafe sınırları, öncelik ve eşzamanlı kaynak sınırı. Önizleme tarayıcısında WebGL devre dışı olduğu için yerel 3D ekran kontrolü yapılamadı. Mevcut GitHub kontrol hattında tarayıcı oyun ve ses testleri korunur; yeni davranış testleri aynı zorunlu kontrole eklendi.
