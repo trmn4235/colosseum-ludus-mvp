@@ -43,7 +43,10 @@ async function main(){
  await page.addInitScript(items=>{
   const user={id:'00000000-0000-4000-8000-000000000001'},account={ludus_name:'Tırman',gold:1111119,diamonds:1000998,sapphires:777777,rubies:888888};
   const stones=['sapphire','emerald','ruby'].flatMap(family=>Array.from({length:family==='ruby'?4:family==='emerald'?15:18},(_,i)=>({family,stone_id:i+1,quantity:1000000+i+1})));
-  window.fixtureItems=items;window.fixtureAccount=account;window.fixtureStones=stones;window.calls=[];window.upgradeMode='success';window.upgradeResults={};window.releaseUpgrade=null;window.itemReads=[];window.fixtureUser=user;window.authHandlers=[];
+  // Preserve the simulated server across one reload for a lost destruction response.
+  const replaySeed=JSON.parse(localStorage.getItem('forge-fixture-replay')||'null');
+  if(replaySeed){items.splice(0,items.length,...replaySeed.items);Object.assign(account,replaySeed.account);stones.splice(0,stones.length,...replaySeed.stones);}
+  window.fixtureItems=items;window.fixtureAccount=account;window.fixtureStones=stones;window.calls=[];window.upgradeMode='success';window.upgradeResults=replaySeed?.results||{};window.releaseUpgrade=null;window.itemReads=[];window.fixtureUser=user;window.authHandlers=[];
   window.fixtureClient={auth:{getUser:async()=>({data:{user:window.fixtureUser}}),onAuthStateChange:fn=>{authHandlers.push(fn);return{data:{subscription:{unsubscribe(){}}}}}},rpc:async(name,args)=>{
    calls.push({name,args:structuredClone(args)});
    if(name==='ludus_smith_preview_v288'){
@@ -57,7 +60,7 @@ async function main(){
     const item=items.find(i=>i.id===args.p_item);let result;
     if(args.p_action==='enhance'){
      account.diamonds--;
-     if(upgradeMode==='destroyed'){items.splice(items.indexOf(item),1);result={action:'enhance',success:false,destroyed:true,plus:item.enhancement};}
+     if(upgradeMode==='destroyed'||upgradeMode==='networkAfterDestroy'){items.splice(items.indexOf(item),1);result={action:'enhance',success:false,destroyed:true,plus:item.enhancement};}
      else if(upgradeMode==='TENAX'||upgradeMode==='VESPER'){
       if(upgradeMode==='VESPER')item.enhancement=4;
       const gem=stones.find(s=>s.family==='ruby'&&s.stone_id===args.p_stone);if(gem)gem.quantity--;
@@ -72,7 +75,7 @@ async function main(){
     }
     upgradeResults[args.p_request]=result;
    }
-   if(upgradeMode==='networkAfterCommit')return{error:{code:'08006',message:'Test: cevap kayboldu, işlem sunucuda tamamlandı'}};
+   if(upgradeMode==='networkAfterCommit'||upgradeMode==='networkAfterDestroy')return{error:{code:'08006',message:'Test: cevap kayboldu, işlem sunucuda tamamlandı'}};
    return{data:structuredClone(upgradeResults[args.p_request])};
   },from:table=>{const query={select(){return this},eq(){return this},order(){return this},single(){return this},then(a,b){
    if(table==='ludus_items')itemReads.push({at:performance.now(),state:document.querySelector('.forge-stage')?.dataset.forgeState,item:document.getElementById('itemName')?.textContent});
@@ -89,6 +92,7 @@ async function main(){
   return route.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.webp')?'image/webp':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream',body:file.endsWith('.css')?adapt(fs.readFileSync(local,'utf8')):fs.readFileSync(local)});
  });
  const ready=()=>page.waitForFunction(()=>!document.getElementById('enhance').disabled&&document.querySelector('.operation').getAttribute('aria-busy')!=='true');
+ const settled=()=>page.waitForFunction(()=>document.querySelector('.operation').getAttribute('aria-busy')==='false'&&document.getElementById('enhance').textContent!=='İŞLENİYOR…');
  const reset=async()=>{if(await page.locator('#resetMaterial').isVisible())await page.locator('#resetMaterial').click();};
  const select=async(category,index=0)=>{await reset();await page.locator('#itemTabs').getByRole('button',{name:category,exact:true}).click();await page.locator('#inventory button.item').nth(index).click();};
  const wallet=()=>page.locator('#wallet').evaluate(el=>[...el.querySelectorAll('[aria-label]')].filter(e=>/^(Elmas|Safir|Zümrüt|Yakut):/.test(e.getAttribute('aria-label'))).map(e=>({label:e.getAttribute('aria-label').split(':')[0],count:Number(e.textContent.replace(/\D/g,''))})));
@@ -103,7 +107,7 @@ async function main(){
    assert.equal(await page.locator('#itemName').textContent(),before.name,mode+' animates attempted selection');
    assert.equal(await page.locator('#enhance').isDisabled(),true,mode+' reveal cannot submit again');
   }
-  if(mode==='networkAfterCommit'||mode==='network')await page.waitForFunction(()=>document.getElementById('enhance').textContent==='İŞLEMİ TAMAMLA');else await ready();
+  if(mode==='networkAfterCommit'||mode==='networkAfterDestroy'||mode==='network')await page.waitForFunction(()=>document.getElementById('enhance').textContent==='İŞLEMİ TAMAMLA');else await settled();
   if(expectedText)assert.match(await page.locator('#status').textContent(),expectedText,mode+' authoritative feedback');
   assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').length),before.calls+1,mode+' double tap emits one RPC');return before;
  };
@@ -143,6 +147,17 @@ async function main(){
   await page.locator('#openSafir').click();while(await page.locator('#usableMaterials > button:enabled').count()===0)await page.locator('#nextMaterials').click();await page.locator('#usableMaterials > button:enabled').first().click();
   await transact('success','infused',/Yeni Safir.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'sapphire transaction refreshes header');
   await page.locator('#openEmeraldStrip').click();await page.locator('#usableMaterials > button:enabled').first().click();await transact('success','infused',/Yeni Zümrüt.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'emerald transaction refreshes header');await reset();
+  // Reload after the server destroyed an item but the response was lost. The replay
+  // must not put the next inventory item into the destruction effect or debit twice.
+  await select('Bacaklık',1);const lostDestruction=await transact('networkAfterDestroy',null,/cevap/i);
+  const destroyedRequest=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args);
+  await page.evaluate(()=>localStorage.setItem('forge-fixture-replay',JSON.stringify({items:fixtureItems,account:fixtureAccount,stones:fixtureStones,results:upgradeResults})));
+  await page.reload();await ready();
+  assert.equal(await page.locator('#enhance').textContent(),'İŞLEMİ TAMAMLA');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false','missing pending item does not select its successor');assert.equal(await page.locator('#inventory .item.selected').count(),0);
+  await transact('success','destroyed',/yok oldu/);
+  assert.deepEqual(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args),destroyedRequest,'reload preserves the exact pending request');
+  assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),lostDestruction.diamonds-1,'destruction replay does not debit again');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'true','remaining item is selected after the result');
+  await page.evaluate(()=>localStorage.removeItem('forge-fixture-replay'));
   await page.emulateMedia({reducedMotion:'reduce'});await transact('failed',null,/başarısız/i);assert.equal(await page.locator('#levelBadge').evaluate(e=>getComputedStyle(e).animationName),'none');
   // A late response for a signed-out owner must not restore their items or balances.
   await page.evaluate(()=>{upgradeMode='success';releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
@@ -151,7 +166,14 @@ async function main(){
   assert.equal(await page.locator('#inventory button.item').count(),0,'signout clears account inventory');assert.equal(await page.locator('#enhance').isDisabled(),true,'signout disables upgrade');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false');
   await page.evaluate(async()=>{releaseUpgrade();await new Promise(resolve=>setTimeout(resolve,80));});
   assert.equal(await page.evaluate(()=>itemReads.length),readsBeforeSignout,'late result cannot reload old owner');assert.equal(await page.locator('#inventory button.item').count(),0);assert.equal(await page.locator('#wallet').textContent().then(s=>/1\.000|18\.000/.test(s)),false,'old balances stay cleared');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,centeredLevels:[9,10,15],safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,reducedMotion:true,signoutLateResponse:true,visibleEquipmentImages:true,pageErrors:0}));
+  // A subsequent sign-in from owner=null must reload the new account normally.
+  await page.evaluate(()=>{
+   fixtureUser={id:'00000000-0000-4000-8000-000000000002'};fixtureAccount.ludus_name='Yeni Ludus';fixtureAccount.diamonds=4242;
+   const next={...fixtureItems.find(i=>i.kind==='weapon'),id:'new-owner-item',enhancement:6};fixtureItems.splice(0,fixtureItems.length,next);fixtureStones.forEach(s=>{s.quantity=2;});
+   for(const fn of authHandlers)fn('SIGNED_IN',{user:fixtureUser});
+  });
+  await ready();assert.ok(await page.evaluate(()=>itemReads.length>1));assert.equal(await page.locator('#inventory button.item').count(),1,'signed-in account inventory loaded');assert.equal(await page.locator('#enhancement').textContent(),'+6');assert.deepEqual(await wallet(),await expectedWallet(),'signed-in account balances loaded');
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,centeredLevels:[9,10,15],safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,pageErrors:0}));
  }catch(error){await page.screenshot({path:path.join(out,'forge-failure.png')});throw error;}finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -192,3 +192,5 @@
  #workshopRoot.workshop-v309 .item-panel{gap:1px}
  #workshopRoot.workshop-v309 #itemMeta{font-size:8px;line-height:1;flex:none}
 }
+#workshopRoot.workshop-v309 #status:empty{display:none}
+@media(max-height:540px){#workshopRoot.workshop-v309 .item>span:last-child:not(.item-photo-v118){display:none}}
