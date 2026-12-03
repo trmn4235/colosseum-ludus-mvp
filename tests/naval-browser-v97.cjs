@@ -58,7 +58,8 @@ async function main(){
  }
  await page.goto(base+'/savas.html?choose=1',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>document.getElementById('fighterName').textContent==='Cassius');
- assert.equal(await page.locator('#panel-single [data-mode]').count(),4);
+ assert.equal(await page.locator('#panel-single .arena-choice[data-mode]').count(),4,'four standard arena modes');
+ assert.equal(await page.locator('#panel-single .story-entry[data-mode="story"]').count(),1,'weekly chapter has its own hero entry');
  await page.locator('[data-mode="naval4x5"]').click();assert.match((await page.locator('#modeTitle').innerText()).toLocaleUpperCase('tr-TR'),/DENİZ SAVAŞI/);
  await page.locator('#enter').click();await page.waitForURL('**/arena.html?**');
  assert.equal(new URL(page.url()).searchParams.get('arena'),'naval');

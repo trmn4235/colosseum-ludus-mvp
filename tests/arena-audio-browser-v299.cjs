@@ -39,6 +39,7 @@ let browser,server;
   return route.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(root,'savas.html'),'utf8').replace(' const $=id=>document.getElementById(id),client=LudusClient.create',fixture+'\n const $=id=>document.getElementById(id),client=LudusClient.create')});
  });
  await page.goto(`http://127.0.0.1:${server.address().port}/savas.html`,{waitUntil:'domcontentloaded',timeout:45000});
+ await page.locator('.arena-practice > summary').click();
  await page.getByRole('button',{name:'Hayvan Arenası',exact:true}).click();
  await page.locator('#enter:enabled').waitFor({timeout:25000});
  await page.locator('#animalPracticeSelect').selectOption('elephant');await page.locator('#enter').click();

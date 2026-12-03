@@ -75,18 +75,28 @@ async function start(mode,key){
  if(!preparationChecked){
   for(const [width,height]of [[852,393],[568,320]]){
    await page.setViewportSize({width,height});
-   const boxes=await page.locator('#modePage .heading h1, #modePage .heading [data-mode]').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {text:n.textContent,x:b.x,y:b.y,right:b.right,bottom:b.bottom};}));
-   assert.equal(boxes.length,5);
+   const boxes=await page.locator('#modePage .heading h1, #storyEntry').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {text:n.textContent,x:b.x,y:b.y,right:b.right,bottom:b.bottom};}));
+   assert.equal(boxes.length,2,'heading and weekly chapter hero remain visible');
    for(const b of boxes)assert.ok(b.x>=0&&b.y>=0&&b.right<=width&&b.bottom<=height,b.text+' fits preparation '+width);
    for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];assert.ok(a.right<=b.x||b.right<=a.x||a.bottom<=b.y||b.bottom<=a.y,'preparation headings and entries do not overlap '+width);}
+   await page.locator('.arena-practice > summary').click();
+   const practice=await page.locator('.arena-practice > summary, .arena-practice-list [data-mode]').evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return {text:n.textContent,x:b.x,y:b.y,right:b.right,bottom:b.bottom};}));
+   assert.equal(practice.length,4,'practice menu retains all three entries');
+   for(const b of practice)assert.ok(b.x>=-1&&b.y>=-1&&b.right<=width+1&&b.bottom<=height+1,b.text+' fits practice menu '+width);
+   for(let i=0;i<practice.length;i++)for(let j=i+1;j<practice.length;j++){const a=practice[i],b=practice[j];assert.ok(a.right<=b.x+1||b.right<=a.x+1||a.bottom<=b.y+1||b.bottom<=a.y+1,'practice controls do not overlap '+width);}
+   await page.locator('.arena-practice > summary').click();
    await screenshot('preparation-'+width);
   }
+  await page.locator('.arena-practice > summary').click();
   await page.locator('#tab-multi').click();
+  assert.equal(await page.locator('.arena-practice').isVisible(),false,'open practice drawer hides outside singleplayer');
   assert.equal(await page.locator('[data-mode="archers"]').isVisible(),false,'practice remains in singleplayer');
   assert.equal(await page.locator('[data-mode="animals"]').isVisible(),false);
   await page.locator('#tab-single').click();
+  if(await page.locator('.arena-practice').getAttribute('open')!==null)await page.locator('.arena-practice > summary').click();
   await page.setViewportSize({width:852,height:393});preparationChecked=true;
  }
+ await page.locator('.arena-practice > summary').click();
  await page.getByRole('button',{name:mode==='animals'?'Hayvan Arenası':'Okçu Görevi',exact:true}).click();
  await page.locator('#enter:enabled').waitFor({timeout:25000});
  const select=mode==='animals'?'#animalPracticeSelect':'#archerPracticeSelect';

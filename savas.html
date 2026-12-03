@@ -1746,7 +1746,8 @@ var LUDUS_CLASS_PORTRAITS={"murmillo":"assets/textures/murmillo-3e675f23b653.web
   if(weekly&&!weeklyLoading&&!ArenaEntryProgressV307.current(weekly,ownerId))loadWeeklyState();
  },30000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!mode)loadWeeklyState();});
- globalThis.addEventListener('pagehide',()=>clearInterval(menuWeekClock),{once:true});
+ globalThis.addEventListener('pagehide',event=>{if(!event.persisted)clearInterval(menuWeekClock);});
+ globalThis.addEventListener('pageshow',event=>{if(event.persisted&&!mode)loadWeeklyState();});
  if(new URLSearchParams(location.search).has('story')){mode='story';showMode();}
  load();
 })();

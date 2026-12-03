@@ -76,10 +76,11 @@ async function runCase(key,index){
  await page.setViewportSize({width:852,height:393});
  await page.goto(`http://127.0.0.1:${server.address().port}/savas.html?choose=1`,{waitUntil:'domcontentloaded',timeout:45000});
  if(index===0){
-  for(const [width,height]of [[852,393],[568,320]]){await page.setViewportSize({width,height});await checkBounds('#modePage .heading h1, #modePage .heading [data-mode]');await screenshot('preparation-'+width);}
-  await page.locator('#tab-multi').click();assert.equal(await page.locator('[data-mode="story-gx"]').isVisible(),false,'Story rehearsal is singleplayer only');
-  await page.locator('#tab-single').click();await page.setViewportSize({width:852,height:393});
+  for(const [width,height]of [[852,393],[568,320]]){await page.setViewportSize({width,height});await checkBounds('#modePage .heading h1, #storyEntry');await page.locator('.arena-practice > summary').click();assert.equal(await page.locator('.arena-practice-list [data-mode]').count(),3);await checkBounds('.arena-practice > summary, .arena-practice-list [data-mode]');await page.locator('.arena-practice > summary').click();await screenshot('preparation-'+width);}
+  await page.locator('.arena-practice > summary').click();await page.locator('#tab-multi').click();assert.equal(await page.locator('.arena-practice').isVisible(),false,'open practice drawer hides outside singleplayer');assert.equal(await page.locator('[data-mode="story-gx"]').isVisible(),false,'Story rehearsal is singleplayer only');
+  await page.locator('#tab-single').click();if(await page.locator('.arena-practice').getAttribute('open')!==null)await page.locator('.arena-practice > summary').click();await page.setViewportSize({width:852,height:393});
  }
+ await page.locator('.arena-practice > summary').click();
  await page.getByRole('button',{name:'Story savaşçıları',exact:true}).click();
  await page.locator('#enter:enabled').waitFor({timeout:25000});
  await page.locator('#storyGXPracticeSelect').selectOption(key);
