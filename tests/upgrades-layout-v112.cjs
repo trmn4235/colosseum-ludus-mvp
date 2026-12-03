@@ -22,7 +22,7 @@ async function layout(page,label){
  await page.addInitScript(report=>{
   window.calls=[];const user={id:report.owner_id};
   const items=report.items.map(i=>({...i,enhancement:0,emeralds:[],owner_id:user.id,equipped_by:null,locked_battle_id:null}));
-  const legs=items.find(i=>i.kind==='legs');for(let i=1;i<9;i++)items.push({...legs,id:'legs-'+i});
+  const legs=items.find(i=>i.kind==='legs');for(let i=1;i<21;i++)items.push({...legs,id:'legs-'+i});
   window.fixtureItems=items;
   window.fixtureClient={auth:{getUser:async()=>({data:{user}}),onAuthStateChange:()=>{}},rpc:async(name,args)=>{calls.push({name,args});if(name==='ludus_upgrade_item_v10')throw Error('Unexpected transaction in layout test');return {data:{friends:[]}};},from:table=>{
    const data=table==='ludus_accounts'?{ludus_name:'Tırman',gold:1372,diamonds:15}:table==='ludus_items'?items:table==='ludus_stones'?['sapphire','emerald','ruby'].flatMap(family=>Array.from({length:family==='ruby'?4:family==='emerald'?15:18},(_,i)=>({family,stone_id:i+1,quantity:5}))):[];
@@ -38,18 +38,18 @@ async function layout(page,label){
   return route.fulfill({status:404,body:''});
  });
  try{
-  await page.goto('https://ludus.test/gelistirmeler.html');await page.waitForFunction(()=>document.getElementById('wallet').textContent.includes('Tırman'));
+  await page.goto('https://ludus.test/gelistirmeler.html');await page.waitForFunction(()=>!document.getElementById('enhance').disabled);
   for(const[width,height]of[[1536,706],[1440,900],[874,402],[852,393],[667,375],[568,320]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(80);
    for(const category of['Silah','Kalkan','Miğfer','Zırh','Omuzluk','Bacaklık']){await page.locator('#itemTabs').getByRole('button',{name:category,exact:true}).click();await page.locator('.item').first().click();await layout(page,width+'x'+height+' '+category);}
-   assert.equal(await page.locator('#inventory .item').count(),8);await page.locator('#nextItems').click();assert.equal(await page.locator('#inventory .item').count(),1);await page.locator('#previousItems').click();
+   assert.equal(await page.locator('#inventory button.item').count(),20);await page.locator('#nextItems').click();assert.equal(await page.locator('#inventory button.item').count(),1);await page.locator('#previousItems').click();
    if(width===874)await page.screenshot({path:out+'/upgrades-phone-v112.png'});
    await page.locator('#openPouch').click();await page.waitForSelector('#pouchOverlay:not([hidden])');await layout(page,width+'x'+height+' pouch');
    for(const category of['Elmas','Safir','Zümrüt','Yakut']){await page.locator('#gemTabs').getByRole('button',{name:category,exact:true}).click();await page.locator('.gem-slot:not(.empty-slot)').first().click();await layout(page,width+'x'+height+' '+category);}
    await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>document.activeElement.id),'openPouch');
   }
   assert.deepEqual(await page.evaluate(()=>[...new Set(calls.filter(c=>c.name==='ludus_first_quests'&&c.args.p_action==='stones').map(c=>c.args.p_subject))].sort()),['diamond','emerald','ruby','sapphire']);
-  safe=true;await page.setViewportSize({width:874,height:402});await page.reload();await page.waitForFunction(()=>document.getElementById('wallet').textContent.includes('Tırman'));await layout(page,'iPhone safe areas');await page.screenshot({path:out+'/upgrades-safearea-v112.png'});
+  safe=true;await page.setViewportSize({width:874,height:402});await page.reload();await page.waitForFunction(()=>!document.getElementById('enhance').disabled);await layout(page,'iPhone safe areas');await page.screenshot({path:out+'/upgrades-safearea-v112.png'});
   await page.setViewportSize({width:402,height:874});await page.waitForSelector('#landscapeGate:not([hidden])');assert.equal(await page.locator('.game-shell').evaluate(e=>e.inert),true);
   await page.setViewportSize({width:874,height:402});await page.waitForSelector('#landscapeGate[hidden]',{state:'attached'});assert.equal(await page.locator('.game-shell').evaluate(e=>e.inert),false);await layout(page,'landscape restored');
   assert.equal(await page.evaluate(()=>calls.some(c=>c.name==='ludus_upgrade_item_v10')),false);assert.deepEqual(errors,[]);
