@@ -49,6 +49,7 @@
         "story-season-*",
         "story-campaign-*",
         "story-preparation-*",
+        "story-panels-*",
         "tests/story-season-*",
         "tests/story-campaign-*",
         "story-results-*",
@@ -69,6 +70,9 @@
       ],
       "paths": [
         "game-art-*",
+        "arena-entrance-*",
+        "tests/arena-tabs-*",
+        "tests/ui-theme-*",
         "assets/art-v136/**",
         "*.html",
         "game-panels-v123.css",

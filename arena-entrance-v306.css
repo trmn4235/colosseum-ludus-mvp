@@ -1,0 +1,380 @@
+/* V306: integrate the classic arena concept into the real mode picker.
+   This layer is declared before the saved theme so its important rules keep
+   the entrance readable. Preparation screens retain their own layouts. */
+@layer arena-entrance-v306 {
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) {
+    --entrance-wine: #601c2b;
+    --entrance-gold: #c6a568;
+    --entrance-ivory: #fff3d7;
+    --entrance-header: clamp(52px, 10.2dvh, 72px);
+    display: grid !important;
+    grid-template-rows: var(--entrance-header) minmax(0, 1fr) !important;
+    height: var(--game-height, 100dvh) !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    background: #25161b !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) > .top {
+    height: var(--entrance-header) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 4px max(5.5vw, env(safe-area-inset-right)) 4px max(5.5vw, env(safe-area-inset-left)) !important;
+    background: linear-gradient(100deg, #42101d, #6a2132 50%, #42101d) !important;
+    border-bottom: 1px solid var(--entrance-gold) !important;
+    box-shadow: 0 5px 18px #0005 !important;
+    z-index: 3 !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) #back {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 5px 12px !important;
+    color: #f5e1bb !important;
+    background: #38111c66 !important;
+    border: 1px solid #c6a56888 !important;
+    border-radius: 4px !important;
+    font: 600 clamp(14px, 2.5dvh, 18px)/1.2 Georgia, serif !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) .arena-tabs {
+    gap: clamp(6px, 1vw, 14px) !important;
+    padding: 5px 0 !important;
+    height: 100% !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) .arena-tabs button {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    width: clamp(104px, 10vw, 148px) !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    padding: 3px 8px !important;
+    border: 1px solid transparent !important;
+    border-radius: 4px !important;
+    background: transparent !important;
+    color: #dec69b !important;
+    opacity: 1 !important;
+    filter: none !important;
+    box-shadow: none !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) .arena-tabs button[aria-selected="true"] {
+    background: linear-gradient(#fffaf0, #e9dbbf) !important;
+    color: var(--entrance-wine) !important;
+    border-color: #e3c68d !important;
+    box-shadow: 0 2px 8px #20071255 !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) .arena-tabs svg {
+    width: clamp(20px, 3.8dvh, 27px) !important;
+    height: clamp(20px, 3.8dvh, 27px) !important;
+    stroke: currentColor !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) .arena-tabs span {
+    color: inherit !important;
+    font: 600 clamp(14px, 2.4dvh, 17px)/1.1 Georgia, serif !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) > .page {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: clamp(10px, 2.3dvh, 18px) max(6vw, env(safe-area-inset-right)) clamp(12px, 2.8dvh, 22px) max(6vw, env(safe-area-inset-left)) !important;
+    overflow: hidden !important;
+    background: transparent !important;
+  }
+
+  body[data-roman-screen="savas"]:has(#modePage:not([hidden])) #status:empty {
+    display: none !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage:not([hidden]) {
+    flex: 1 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    display: grid !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+    gap: clamp(12px, 2.4dvh, 18px) !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage::before {
+    position: fixed !important;
+    inset: var(--entrance-header) 0 0 !important;
+    background: linear-gradient(#1c111a66, #20101824 60%, #110b1855), url('assets/arena-entrance-v70.webp') center/cover no-repeat !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage > .heading {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: auto auto auto auto !important;
+    gap: 4px clamp(10px, 1.7vw, 24px) !important;
+    justify-items: stretch !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    text-shadow: 0 2px 6px #0009 !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage > .heading::before {
+    content: 'COLOSSEUM & MAGNUS' !important;
+    display: block !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    color: #ead5aa !important;
+    background: none !important;
+    filter: none !important;
+    font: 500 12px/1.15 Arial, sans-serif !important;
+    letter-spacing: .22em !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage > .heading::after {
+    inset: -8px 12% 28px !important;
+    background: radial-gradient(ellipse, #20101cd9, transparent 75%) !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .heading h1 {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    margin: 0 !important;
+    color: #fff0cd !important;
+    background: none !important;
+    font: 500 clamp(26px, 5.4dvh, 38px)/1.08 Georgia, serif !important;
+    letter-spacing: .045em !important;
+    text-shadow: 0 2px 8px #000 !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .heading p {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+    margin: 0 0 6px !important;
+    color: #f0e5d0 !important;
+    font: 400 14px/1.25 Arial, sans-serif !important;
+    letter-spacing: .035em !important;
+    text-transform: none !important;
+    opacity: 1 !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .heading > button[data-mode] {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    grid-row: 4 !important;
+    width: 100% !important;
+    height: clamp(36px, 6.2dvh, 44px) !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 4px 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid #cab17b !important;
+    border-radius: 4px !important;
+    background: linear-gradient(#fffaf3ed, #e9e4d8ed), url('assets/circus-v143/honed-marble.webp') center/cover !important;
+    color: #601c2b !important;
+    font: 600 clamp(14px, 2.65dvh, 18px)/1.15 Georgia, serif !important;
+    white-space: nowrap !important;
+    text-shadow: none !important;
+    box-shadow: 0 3px 9px #0004 !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .heading > button[data-mode="story"] {
+    grid-column: 1 !important;
+    color: #fff1cc !important;
+    background: linear-gradient(#7a293d, #511424) !important;
+    border-color: #e1c385 !important;
+  }
+  body[data-roman-screen="savas"] #modePage .heading > button[data-mode="archers"] { grid-column: 2 !important; }
+  body[data-roman-screen="savas"] #modePage .heading > button[data-mode="story-gx"] { grid-column: 3 !important; }
+  body[data-roman-screen="savas"] #modePage .heading > button[data-mode="animals"] { grid-column: 4 !important; }
+  body[data-roman-screen="savas"]:has(#tab-single[aria-selected="false"]) #modePage .heading > button[data-mode] { display: none !important; }
+
+  body[data-roman-screen="savas"] #modePage .arena-card-grid[data-arena-panel]:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+    gap: clamp(10px, 1.7vw, 24px) !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    align-items: stretch !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .arena-card-grid[data-arena-panel="multi"]:not([hidden]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    width: 81% !important;
+    margin: 0 auto !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage [data-arena-panel="multi"] .arena-choice {
+    grid-template-rows: minmax(0, 1fr) 132px clamp(32px, 6.2dvh, 44px) !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .arena-choice {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) clamp(86px, 15dvh, 112px) clamp(32px, 6.2dvh, 44px) !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    min-width: 0 !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid #cfb07b !important;
+    border-radius: 5px !important;
+    background: linear-gradient(135deg, #6e2336, #35101e) !important;
+    color: #fff0d2 !important;
+    box-shadow: 0 5px 18px #0006, inset 0 0 0 1px #fff1 !important;
+    transform: none !important;
+  }
+
+  body[data-roman-screen="savas"] #modePage .arena-choice-art {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    background-color: #3b1924 !important;
+  }
+  body[data-roman-screen="savas"] #modePage .art-naval { background-size: cover !important; }
+  body[data-roman-screen="savas"] #modePage .arena-choice-art img { object-fit: cover !important; }
+
+  body[data-roman-screen="savas"] #modePage .arena-choice-copy {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 3px !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    padding: 6px !important;
+    border-top: 1px solid #c6a568 !important;
+    background: transparent !important;
+  }
+  body[data-roman-screen="savas"] #modePage .arena-kicker {
+    margin: 0 !important;
+    color: #dfc99e !important;
+    font: 400 12px/1.1 Georgia, serif !important;
+    letter-spacing: .04em !important;
+  }
+  body[data-roman-screen="savas"] #modePage .arena-card-title {
+    margin: 0 0 2px !important;
+    color: #fff0cf !important;
+    font: 500 clamp(19px, 3.9dvh, 29px)/1.08 Georgia, serif !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+  }
+  body[data-roman-screen="savas"] #modePage :is(.arena-description, .arena-detail, .clan-team-detail, .clan-total, .ranked-points) {
+    margin: 0 !important;
+    color: #eee0c9 !important;
+    font: 400 14px/1.2 Arial, sans-serif !important;
+    letter-spacing: 0 !important;
+  }
+  body[data-roman-screen="savas"] #modePage .arena-choice-copy b {
+    color: #fff0cb !important;
+    font-size: 1em !important;
+  }
+  body[data-roman-screen="savas"] #modePage .arena-card-status {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 8px) !important;
+    min-height: 0 !important;
+    margin: 0 8px 8px !important;
+    padding: 3px 4px !important;
+    background: linear-gradient(#f1dfb6, #cfb07a) !important;
+    color: #481b28 !important;
+    border: 1px solid #efdbab !important;
+    border-radius: 3px !important;
+    font: 600 clamp(12px, 2.2dvh, 15px)/1 Georgia, serif !important;
+    letter-spacing: .045em !important;
+  }
+  body[data-roman-screen="savas"] #modePage article .arena-card-status {
+    background: #30111d55 !important;
+    color: #e1cca3 !important;
+    border-color: #c6a56866 !important;
+  }
+  body[data-roman-screen="savas"] #modePage :is(button, a):focus-visible {
+    outline: 3px solid #ffe7ad !important;
+    outline-offset: 2px !important;
+  }
+  @media (max-height: 450px) {
+    body[data-roman-screen="savas"] #modePage > .heading { row-gap: 3px !important; }
+    body[data-roman-screen="savas"] #modePage > .heading::before { display: none !important; }
+    body[data-roman-screen="savas"] #modePage .heading p { margin-bottom: 3px !important; font-size: 12px !important; }
+    body[data-roman-screen="savas"] #modePage .arena-choice {
+      grid-template-rows: minmax(0, 1fr) 96px 32px !important;
+    }
+    body[data-roman-screen="savas"] #modePage [data-arena-panel="multi"] .arena-choice {
+      grid-template-rows: minmax(0, 1fr) 106px 32px !important;
+    }
+    body[data-roman-screen="savas"] #modePage .arena-choice-copy { gap: 2px !important; padding: 5px !important; }
+    body[data-roman-screen="savas"] #modePage .arena-card-title { font-size: 19px !important; }
+    body[data-roman-screen="savas"] #modePage .arena-kicker { font-size: 11px !important; }
+    body[data-roman-screen="savas"] #modePage :is(.arena-description, .arena-detail, .clan-team-detail, .clan-total, .ranked-points) {
+      font-size: 12px !important;
+    }
+    body[data-roman-screen="savas"] #modePage [data-arena-panel="single"] .arena-description {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      min-height: 2.4em !important;
+      flex-shrink: 0 !important;
+    }
+  }
+  @media (max-height: 360px) {
+    body[data-roman-screen="savas"] #modePage > .heading::before { display: none !important; }
+    body[data-roman-screen="savas"] #modePage .heading p { display: none !important; }
+    body[data-roman-screen="savas"] #modePage > .heading { grid-template-rows: auto auto !important; }
+    body[data-roman-screen="savas"] #modePage .heading h1 { grid-row: 1 !important; }
+    body[data-roman-screen="savas"] #modePage .heading > button[data-mode] { grid-row: 2 !important; }
+  }
+  @media (max-width: 700px) and (orientation: landscape) {
+    body[data-roman-screen="savas"]:has(#modePage:not([hidden])) > .page {
+      padding-left: max(4vw, env(safe-area-inset-left)) !important;
+      padding-right: max(4vw, env(safe-area-inset-right)) !important;
+    }
+    body[data-roman-screen="savas"] #modePage .heading > button[data-mode] {
+      padding-left: 3px !important;
+      padding-right: 3px !important;
+      font-size: 12px !important;
+    }
+    body[data-roman-screen="savas"] #modePage .arena-card-title { font-size: 16px !important; }
+    body[data-roman-screen="savas"] #modePage .arena-kicker { font-size: 10px !important; }
+    body[data-roman-screen="savas"] #modePage :is(.arena-description, .arena-detail, .clan-team-detail, .clan-total, .ranked-points) {
+      font-size: 11px !important;
+    }
+    body[data-roman-screen="savas"] #modePage .arena-card-status {
+      font-size: 11px !important;
+      letter-spacing: 0 !important;
+    }
+  }
+  body[data-roman-screen="savas"] #modePage .arena-choice-copy { min-width: 0 !important; }
+  body[data-roman-screen="savas"] #modePage .ranked-points { flex-wrap: wrap !important; justify-content: center !important; }
+  @media (max-width: 700px) and (orientation: landscape) {
+    body[data-roman-screen="savas"] #modePage .arena-card-grid[data-arena-panel="multi"]:not([hidden]) { width: 100% !important; }
+  }
+
+}

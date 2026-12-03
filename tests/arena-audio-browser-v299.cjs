@@ -28,9 +28,12 @@ let browser,server;
   proto.createDynamicsCompressor=function(){const node=original.call(this),analyser=this.createAnalyser();analyser.fftSize=256;node.connect(analyser);const samples=new Float32Array(256);window.audioPeak=0;setInterval(()=>{analyser.getFloatTimeDomainData(samples);for(const n of samples)window.audioPeak=Math.max(window.audioPeak,Math.abs(n));},20);return node;};
  });
  await page.route('https://**',route=>route.abort());
- await page.route('**/arena.html?*',route=>route.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(root,'arena.html'),'utf8').replace(
-  'mainMenu();Promise.all([ticketReady,arenaReady,gladiatorReady,navalReady,animalReady])',
-  'window.audioTest={combat,arenaSound,events,setPaused,showResult,get started(){return started;}};mainMenu();Promise.all([ticketReady,arenaReady,gladiatorReady,navalReady,animalReady])')}));
+ await page.route('**/arena.html?*',route=>{
+  const source=fs.readFileSync(path.join(root,'arena.html'),'utf8'),marker='mainMenu();Promise.all(';
+  assert.equal(source.split(marker).length,2,'audio inspection attaches once to the real arena startup');
+  return route.fulfill({contentType:'text/html; charset=utf-8',body:source.replace(marker,
+   'window.audioTest={combat,arenaSound,events,setPaused,showResult,get started(){return started;}};'+marker)});
+ });
  await page.route('**/savas.html*',route=>{
   const fixture=`LudusClient.create=()=>({auth:{getUser:async()=>({data:{user:{id:'fixture',is_anonymous:false}}})},from(name){const data=name==='ludus_accounts'?{gold:1000}:name==='ludus_gladiators'?[{id:'test',name:'Test Murmillo',class:'murmillo',overall:50,level:1,status:'available'}]:[];const query={select:()=>query,eq:()=>query,single:()=>query,is:()=>query,limit:()=>query,order:()=>query,then(resolve){return Promise.resolve({data}).then(resolve)}};return query;},rpc:async(name)=>{if(name.startsWith('ludus_start_battle'))throw Error('Practice called production start');return {data:null};}});`;
   return route.fulfill({contentType:'text/html; charset=utf-8',body:fs.readFileSync(path.join(root,'savas.html'),'utf8').replace(' const $=id=>document.getElementById(id),client=LudusClient.create',fixture+'\n const $=id=>document.getElementById(id),client=LudusClient.create')});

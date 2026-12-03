@@ -6,19 +6,19 @@
  function create(options){
   const $=id=>document.getElementById(id),setup=$('setupPage'),grid=setup.querySelector('.setup'),preview=setup.querySelector('.preview');
   const route=new URLSearchParams(location.search),routeChapter=Number(route.get('story')),explicitChapter=route.has('story')&&Number.isInteger(routeChapter)&&routeChapter>=1&&routeChapter<=200;
-  let chapterId=explicitChapter?routeChapter:1,page=0,state=null,inspected=null,resumedOwner=null,resumedWeek=null,userSelectedChapter=false,teamPage=0,lastWeekly=null,clockOffset=0,refreshingWeek=false,infoTab='cities';
+  let chapterId=explicitChapter?routeChapter:1,page=0,state=null,inspected=null,resumedOwner=null,resumedWeek=null,userSelectedChapter=false,teamPage=0,lastWeekly=null,clockOffset=0,refreshingWeek=false,leaderboardRequest=0;
   const header=el('section','story-header-v303');header.id='storyChapterHeader';
-  header.innerHTML='<div class="story-chapter-nav"><button id="storyChapterPrevious" type="button" aria-label="Önceki bölüm">‹</button><div><span id="storyAct"></span><h1 id="storyChapterTitle"></h1></div><button id="storyChapterNext" type="button" aria-label="Sonraki bölüm">›</button></div><button id="storyChapterPicker" type="button"><span>ARENA YOLU</span><strong id="storyProgress"></strong></button><button id="storyWeeklyInfo" type="button" aria-label="Haftalık sıralama ve şehirler"><span>HAFTA</span><strong id="storyWeeklyRank">—</strong></button>';
+  header.innerHTML='<div class="story-chapter-nav"><button id="storyChapterPrevious" type="button" aria-label="Önceki bölüm">‹</button><div><span id="storyAct"></span><h1 id="storyChapterTitle"></h1></div><button id="storyChapterNext" type="button" aria-label="Sonraki bölüm">›</button></div><button id="storyChapterPicker" type="button"><span>ARENA YOLU</span><strong id="storyProgress"></strong></button><button id="storyWeeklyInfo" type="button" aria-label="Haftalık sıralama"><span>HAFTA</span><strong id="storyWeeklyRank">—</strong></button>';
   setup.prepend(header);
   const brief=el('section','story-brief-v303');brief.id='storyEncounter';brief.setAttribute('aria-label','Bölüm senaryosu ve savaş kadroları');
-  brief.innerHTML='<div class="story-brief-heading"><h2><button id="storyPlanOpen" type="button">SAVAŞ PLANI ›</button></h2><b id="storyTeamCount"></b></div><section class="story-city-v305"><button id="storyCityName" type="button" aria-label="Şehir tanınırlıklarını göster"></button><span id="storyCityRecognition"></span><div id="storyCityRecognitionBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></section><div class="story-champion-v305"><strong id="storyChampionName"></strong><span id="storyChampionPower"></span></div><p id="storyBriefing"></p><p id="storyObjective"></p><div id="storyTeams"></div><button id="storyTeamPage" type="button" hidden></button><p id="storyHint"></p><section id="storyUnitDetails" hidden><button id="storyUnitBack" type="button">‹ Savaş planı</button><h3 id="storyUnitName"></h3><p id="storyUnitAbility"></p><div id="storyUnitItems"></div></section>';
+  brief.innerHTML='<div class="story-brief-heading"><h2><button id="storyPlanOpen" type="button">SAVAŞ PLANI ›</button></h2><b id="storyTeamCount"></b></div><section class="story-city-v305"><span id="storyCityName"></span><span id="storyCityRecognition"></span><div id="storyCityRecognitionBar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></section><div class="story-champion-v305"><strong id="storyChampionName"></strong><span id="storyChampionPower"></span></div><p id="storyBriefing"></p><p id="storyObjective"></p><div id="storyTeams"></div><button id="storyTeamPage" type="button" hidden></button><p id="storyHint"></p><section id="storyUnitDetails" hidden><button id="storyUnitBack" type="button">‹ Savaş planı</button><h3 id="storyUnitName"></h3><p id="storyUnitAbility"></p><div id="storyUnitItems"></div></section>';
   grid.append(brief);
   const fighter=el('div','story-fighter-v303');fighter.innerHTML='<label for="storyGladiatorSelect">GLADYATÖRÜN</label><select id="storyGladiatorSelect" aria-label="Story gladyatörü"></select><span id="storyFighterStats"></span>';preview.append(fighter);
   const dialog=el('dialog','story-dialog-v303');dialog.id='storyChapterDialog';dialog.setAttribute('aria-label','Haftalık 200 karşılaşmalık Arena Yolu');
-  dialog.innerHTML='<header><div><span>COLOSSEUM & MAGNUS</span><h2>Haftalık Arena Yolu</h2></div><button id="storyChapterClose" type="button" aria-label="Bölümleri kapat">×</button></header><div class="story-chapter-controls"><button id="storyPagePrevious" type="button" aria-label="Önceki yirmi bölüm">‹</button><select id="storyChapterPageSelect" aria-label="Bölüm aralığı"></select><button id="storyPageNext" type="button" aria-label="Sonraki yirmi bölüm">›</button></div><div id="storyChapterGrid"></div><footer><span>✓ Tamamlandı</span><span>◆ Açık</span><span>◇ Kilitli · Önceki bölümü tamamla</span></footer>';
+  dialog.innerHTML='<header><div><span>COLOSSEUM & MAGNUS</span><h2>Haftalık Arena Yolu</h2></div><button id="storyChapterClose" type="button" aria-label="Bölümleri kapat">×</button></header><div class="story-chapter-controls"><span class="story-picker-caption">200 KARŞILAŞMA</span><button id="storyPagePrevious" type="button" aria-label="Önceki yirmi bölüm">‹</button><select id="storyChapterPageSelect" aria-label="Bölüm aralığı"></select><button id="storyPageNext" type="button" aria-label="Sonraki yirmi bölüm">›</button></div><div id="storyChapterGrid"></div><footer><span>✓ Tamamlandı</span><span>◆ Açık</span><span>◇ Kilitli · Önceki bölümü tamamla</span></footer>';
   document.body.append(dialog);
-  const info=el('dialog','story-dialog-v303 story-weekly-dialog-v305');info.id='storyWeeklyDialog';info.setAttribute('aria-label','Haftalık sıralama ve şehir tanınırlıkları');
-  info.innerHTML='<header><div><span id="storyWeekRemaining"></span><h2>Roma’ya Giden Yol</h2></div><button id="storyWeeklyClose" type="button" aria-label="Hafta bilgisini kapat">×</button></header><div class="story-weekly-tabs"><button id="storyCitiesTab" type="button">8 Şehir</button><button id="storyRankTab" type="button">Haftalık sıralama</button></div><div id="storyCitiesPanel"></div><div id="storyRankPanel" hidden><p id="storyRankStatus" role="status"></p><ol id="storyLeaderboard"></ol></div><footer id="storyWeeklyRule">Her pazartesi 00.00 · İlerleme yenilenir, tanınırlık korunur.</footer>';
+  const info=el('dialog','story-dialog-v303 story-weekly-dialog-v305');info.id='storyWeeklyDialog';info.setAttribute('aria-label','Haftalık Arena Yolu sıralaması');
+  info.innerHTML='<header><div><span>ROMA’YA GİDEN YOL</span><h2>Haftalık sıralama</h2></div><div class="story-week-clock"><span>YENİ HAFTAYA</span><strong id="storyWeekRemaining"></strong></div><button id="storyWeeklyClose" type="button" aria-label="Haftalık sıralamayı kapat">×</button></header><div id="storyRankSummary"><span>İlk <strong>10</strong></span><span>Sıran <strong id="storyOwnRank">—</strong></span><span>Tamamladığın <strong id="storyOwnProgress">0 / 200</strong></span></div><div id="storyRankPanel"><p id="storyRankStatus" role="status"></p><div id="storyRankColumns" aria-hidden="true"><span>Sıra</span><span>Ludus</span><span>Karşılaşma</span><span>Süre</span></div><ol id="storyLeaderboard" aria-label="Haftalık en iyi on Ludus"></ol></div><footer id="storyWeeklyRule">Pazartesi 00.00 · Haftalık ilerleme yenilenir, tanınırlık korunur.</footer>';
   document.body.append(info);
   const plan=el('dialog','story-dialog-v303 story-plan-dialog-v305');plan.id='storyPlanDialog';plan.setAttribute('aria-label','Karşılaşma hikâyesi ve taktikler');plan.innerHTML='<header><div><span>KARŞILAŞMA HİKÂYESİ</span><h2 id="storyPlanTitle"></h2></div><button id="storyPlanClose" type="button" aria-label="Savaş planını kapat">×</button></header><div><p id="storyPlanBriefing"></p><h3>Taktik</h3><p id="storyPlanHint"></p><p id="storyPlanChampion"></p></div><footer>Takım büyüklüğü karşılaşmaya göre değişir. Şampiyonun katsayısı saldırı hasarına uygulanır.</footer>';document.body.append(plan);
   $('storyPlanOpen').onclick=()=>{const c=chapter();if(!c)return;$('storyPlanTitle').textContent=c.id+'. '+c.title;$('storyPlanBriefing').textContent=c.briefing;$('storyPlanHint').textContent=c.hint;$('storyPlanChampion').textContent=c.champion.name+' · '+c.champion.cityName+' şampiyonu · Saldırı '+formatFactor(c.champion.multiplier);plan.showModal();};$('storyPlanClose').onclick=()=>plan.close();plan.addEventListener('click',e=>{if(e.target===plan)plan.close();});
@@ -30,15 +30,32 @@
   const recognition=id=>Math.max(0,Math.min(100,Number(state?.weekly?.cities?.find(city=>city.id===id)?.recognition)||0));
   function expired(){return !!state?.weekly?.week_end&&Date.now()+clockOffset>=Date.parse(state.weekly.week_end);}
   function remaining(){const end=Date.parse(state?.weekly?.week_end||week().endsAt),minutes=Math.max(0,Math.ceil((end-Date.now()-clockOffset)/60000));return minutes>=1440?Math.floor(minutes/1440)+' gün '+Math.floor(minutes%1440/60)+' saat':minutes>=60?Math.floor(minutes/60)+' saat '+minutes%60+' dk':minutes+' dk';}
-  function paintCities(){
-   $('storyCitiesPanel').replaceChildren();
-   for(const city of root.StoryWeeklyV305.cities){const value=recognition(city.id),card=el('section','story-city-card-v305'),heading=el('div');heading.append(el('strong','',city.name),el('b','',formatFactor(city.multiplier)));card.append(heading,el('span','','Tanınırlık '+value+' / 100'));const bar=el('div','story-recognition-v305');bar.setAttribute('role','progressbar');bar.setAttribute('aria-label',city.name+' tanınırlık');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(value));const fill=el('i');fill.style.width=value+'%';bar.append(fill);card.append(bar);$('storyCitiesPanel').append(card);}
-  }
-  async function showInfo(tab){
-   infoTab=tab;$('storyCitiesPanel').hidden=tab!=='cities';$('storyRankPanel').hidden=tab!=='rank';$('storyCitiesTab').setAttribute('aria-pressed',String(tab==='cities'));$('storyRankTab').setAttribute('aria-pressed',String(tab==='rank'));$('storyWeekRemaining').textContent='YENİ HAFTAYA '+remaining();paintCities();if(!info.open)info.showModal();
-   if(tab!=='rank')return;$('storyRankStatus').textContent='Sıralama yükleniyor…';$('storyLeaderboard').replaceChildren();
-   try{const result=await options.onLeaderboard?.();if(infoTab!=='rank')return;if(!result||result.week_id!==state?.weekly?.week_id)throw Error('Hafta bilgisi yenilenmeli.');const entries=(result.entries||[]).slice(0,10);$('storyRankStatus').textContent=result.self?.rank!=null?'İlk 10 · Sıran: '+result.self.rank+' · Tamamladığın: '+result.self.highest_completed+' / 200':entries.length?'İlk 10 · Henüz bu hafta sıralamaya girmedin.':'İlk karşılaşmayı tamamla, haftalık sıralamaya gir.';for(const row of entries){const item=el('li',row.owner_id===state.ownerId?'self':'');const seconds=Math.floor(Number(row.total_time_ms||0)/1000);item.append(el('b','',String(row.rank)),el('strong','',row.ludus_name||'Ludus'),el('span','',row.highest_completed+' / 200'),el('time','',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')));$('storyLeaderboard').append(item);}}
-   catch(error){$('storyRankStatus').textContent='Sıralama alınamadı. '+error.message;}
+  async function showInfo(){
+   const request=++leaderboardRequest,ownerId=state?.ownerId,weekId=state?.weekly?.week_id;
+   $('storyWeekRemaining').textContent=remaining();$('storyOwnRank').textContent='—';$('storyOwnProgress').textContent=(progress().highest_completed||progress().completed.length)+' / 200';
+   $('storyRankStatus').hidden=false;$('storyRankStatus').textContent='Sıralama yükleniyor…';$('storyLeaderboard').replaceChildren();
+   if(!info.open)info.showModal();
+   try{
+    const result=await options.onLeaderboard?.();
+    if(request!==leaderboardRequest||state?.ownerId!==ownerId||state?.weekly?.week_id!==weekId)return;
+    if(!result||result.week_id!==weekId)throw Error('Hafta bilgisi yenilenmeli.');
+    const entries=(result.entries||[]).slice(0,10);
+    $('storyOwnRank').textContent=result.self?.rank!=null?'#'+result.self.rank:'—';
+    $('storyOwnProgress').textContent=(result.self?.highest_completed??progress().highest_completed??progress().completed.length)+' / 200';
+    $('storyRankStatus').textContent=result.self?.rank!=null?'İlk 10 · Sıran: '+result.self.rank+' · Tamamladığın: '+result.self.highest_completed+' / 200':entries.length?'Henüz bu hafta sıralamaya girmedin.':'İlk karşılaşmayı tamamla, haftalık sıralamaya gir.';
+    $('storyRankStatus').hidden=result.self?.rank!=null;
+    for(const row of entries){
+     const item=el('li',row.owner_id===ownerId?'self':'');
+     const seconds=Math.max(0,Math.floor(Number(row.total_time_ms||0)/1000)),name=el('strong','',row.ludus_name||'Ludus');
+     name.title=row.ludus_name||'Ludus';
+     item.append(el('b','',String(row.rank)),name,el('span','',row.highest_completed+' / 200'),el('time','',Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')));
+     if(row.owner_id===ownerId)item.setAttribute('aria-label','Senin sıran: '+row.rank+' · '+(row.ludus_name||'Ludus')+' · '+row.highest_completed+' karşılaşma');
+     $('storyLeaderboard').append(item);
+    }
+   }catch(error){
+    if(request!==leaderboardRequest||state?.ownerId!==ownerId||state?.weekly?.week_id!==weekId)return;
+    $('storyRankStatus').hidden=false;$('storyRankStatus').textContent='Sıralama alınamadı. '+error.message;
+   }
   }
   function select(id){if(!root.StoryWeeklyV305.get(id,week()))return;chapterId=id;userSelectedChapter=true;inspected=null;teamPage=0;dialog.close();options.onChapter?.(id);if(state)update(state);}
   function paintPicker(){
@@ -46,7 +63,10 @@
    for(const c of root.StoryWeeklyV305.chaptersFor(week()).slice(page*20,page*20+20)){
     const done=p.completed.includes(c.id),open=c.id<=p.unlocked,b=el('button','story-chapter'+(c.id===chapterId?' selected':'')+(done?' completed':open?' open':' locked'));
     b.type='button';b.dataset.storyChapter=String(c.id);b.setAttribute('aria-pressed',String(c.id===chapterId));b.setAttribute('aria-label',c.id+'. bölüm · '+c.title+' · '+(done?'Tamamlandı':open?'Açık':'Kilitli'));
-    b.append(el('span','',String(c.id).padStart(3,'0')),el('strong','',c.title),el('small','',(done?'✓ ':open?'◆ ':'◇ ')+c.city.name+' · '+(1+c.allies.length)+'v'+c.enemies.length));b.onclick=()=>select(c.id);$('storyChapterGrid').append(b);
+    const title=c.title.replace(c.city.name+' · ','').replace(new RegExp('(?: ·)? '+c.id+'$'),'');
+    const name=el('strong','story-chapter-name',title),meta=el('small','story-chapter-meta');name.title=c.title;
+    meta.append(el('span','',c.city.name),el('span','',(1+c.allies.length)+'v'+c.enemies.length));
+    b.append(el('span','story-chapter-number',String(c.id).padStart(3,'0')),el('span','story-chapter-state',done?'✓':open?'◆':'◇'),name,meta);b.onclick=()=>select(c.id);$('storyChapterGrid').append(b);
    }
   }
   function unitLabel(u){return u.name||({archer:'Okçu',javelin:'Ciritçi'})[u.kind]||u.key;}
@@ -98,8 +118,8 @@
   $('storyPagePrevious').onclick=()=>{page=Math.max(0,page-1);paintPicker();};$('storyPageNext').onclick=()=>{page=Math.min(9,page+1);paintPicker();};$('storyChapterPageSelect').onchange=e=>{page=Number(e.target.value);paintPicker();};
   $('storyUnitBack').onclick=()=>{inspected=null;if(state)update(state);};$('storyGladiatorSelect').onchange=e=>options.onGladiator?.(e.target.value);
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-  $('storyWeeklyInfo').onclick=()=>state?.weeklyError||!state?.weekly?options.onRefresh?.():showInfo('rank');$('storyCityName').onclick=()=>showInfo('cities');$('storyCitiesTab').onclick=()=>showInfo('cities');$('storyRankTab').onclick=()=>showInfo('rank');$('storyWeeklyClose').onclick=()=>info.close();info.addEventListener('click',e=>{if(e.target===info)info.close();});
-  const clockTimer=setInterval(()=>{if(state?.mode!=='story')return;if(expired()&&!refreshingWeek){refreshingWeek=true;options.onWeekExpired?.();}if(state)update(state);},30000);root.addEventListener?.('pagehide',()=>clearInterval(clockTimer),{once:true});
+  $('storyWeeklyInfo').onclick=()=>state?.weeklyError||!state?.weekly?options.onRefresh?.():showInfo();$('storyWeeklyClose').onclick=()=>info.close();info.addEventListener('click',e=>{if(e.target===info)info.close();});info.addEventListener('close',()=>{leaderboardRequest++;});
+  const clockTimer=setInterval(()=>{if(state?.mode!=='story')return;if(expired()&&!refreshingWeek){refreshingWeek=true;options.onWeekExpired?.();}if(state)update(state);if(info.open)$('storyWeekRemaining').textContent=remaining();},30000);root.addEventListener?.('pagehide',()=>clearInterval(clockTimer),{once:true});
   header.hidden=brief.hidden=fighter.hidden=true;
   return {update,get chapterId(){return chapterId;},select};
  }

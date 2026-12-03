@@ -2381,7 +2381,7 @@ function frame(now){const cpuStart=performance.now();requestAnimationFrame(frame
  if(active()&&!document.hidden)perfMeter.sample(now,performance.now()-cpuStart,{calls:renderer.info?.render?.calls??null,triangles:renderer.info?.render?.triangles??null,alive:combat.fighters.filter(f=>f.hp>0).length,size:width+'×'+height,dpr:renderer.getPixelRatio?.()??null,quality:renderProfile.label});else perfMeter.suspend();
  if(!$('perfPanel').hidden&&now>=perfRefresh){renderPerformance();perfRefresh=now+1000;}
 }
-mainMenu();Promise.all([ticketReady,arenaReady,gladiatorReady,navalReady,animalReady]).then(()=>begin()).catch(e=>fatal(e.message));requestAnimationFrame(frame);
+mainMenu();Promise.all([ticketReady,arenaReady,gladiatorReady,navalReady,animalReady,campaignAssets,eliteTemplates]).then(()=>begin()).catch(e=>fatal(e.message));requestAnimationFrame(frame);
 })();
 
 </script>

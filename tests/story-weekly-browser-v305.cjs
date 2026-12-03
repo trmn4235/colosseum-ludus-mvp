@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'..'),screens=process.env.STORY_WEEKLY_SCREENS
 const OWNER='11111111-1111-4111-8111-111111111111',OTHER='99999999-9999-4999-8999-999999999999',GLADIATOR='22222222-2222-4222-8222-222222222222';
 const errors=[],failedAssets=[],forbiddenCalls=[],calls=[],attempts=new Map(),requests=new Map(),accounts=new Map();
 const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.mp3':'audio/mpeg','.png':'image/png','.webp':'image/webp','.json':'application/json','.glb':'model/gltf-binary'};
-let browser,page,server,origin,catalog,owner=OWNER,serverNow=Date.now(),failFinish=false,firstSnapshot;
+let browser,page,server,origin,catalog,owner=OWNER,serverNow=Date.now(),failFinish=false,firstSnapshot,leaderboardMode='full';
 const clone=value=>JSON.parse(JSON.stringify(value));
 function account(id){if(!accounts.has(id))accounts.set(id,{gold:1000,weeks:new Map(),recognition:Object.create(null)});return accounts.get(id);}
 function week(){return catalog.week(serverNow);}
@@ -21,7 +21,7 @@ async function rpc({name,args={},id,snapshot}){
  if(name==='ludus_story_leaderboard_v305'){
   const p=progress(id),self={rank:25,owner_id:id,ludus_name:'Ludus Test',highest_completed:p.highest,total_time_ms:[...p.times.values()].reduce((a,b)=>a+b,0)};
   const entries=Array.from({length:50},(_,index)=>index===24?self:{rank:index+1,owner_id:'fixture-rival-'+index,ludus_name:index===0?'Ludus Aquila':'Ludus Romanus '+(index+1),highest_completed:Math.max(1,p.highest),total_time_ms:80000+index*1000});
-  return {data:{week_id:week().id,entries,self}};
+  return {data:{week_id:week().id,entries:leaderboardMode==='single'?[{...self,rank:1}]:entries,self:leaderboardMode==='single'?{...self,rank:1}:self}};
  }
  if(name==='ludus_story_start_v305'){
   if(args.p_gladiator!==GLADIATOR||!Number.isInteger(args.p_stage)||args.p_stage<1||args.p_stage>200||args.p_stage>state(id).unlocked)return rpcFailure('Bölüm kilitli.');
@@ -108,6 +108,24 @@ async function preparation(id=1){
  assert.match(await page.locator('#storyCityName').innerText(),new RegExp(c.city.name));
  return c;
 }
+async function containedCells(selector,label){
+ const issues=await page.locator(selector).evaluateAll(rows=>rows.flatMap(row=>{
+  const box=row.getBoundingClientRect(),issues=[],cells=[];
+  for(const cell of row.children){
+   const r=cell.getBoundingClientRect();
+   if(r.left<box.left-1||r.top<box.top-1||r.right>box.right+1||r.bottom>box.bottom+1)issues.push({text:cell.textContent,issue:'cell exceeds row'});
+   const range=document.createRange();range.selectNodeContents(cell);
+   for(const text of range.getClientRects())if(text.top<box.top-1||text.bottom>box.bottom+1)issues.push({text:cell.textContent,issue:'text exceeds row height'});
+   cells.push({text:cell.textContent,box:r});
+  }
+  for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){
+   const a=cells[i].box,b=cells[j].box;
+   if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)issues.push({text:cells[i].text+' / '+cells[j].text,issue:'cells overlap'});
+  }
+  return issues;
+ }));
+ assert.deepEqual(issues,[],label+' text stays inside its own background');
+}
 async function responsivePreparation(){
  for(const [width,height]of [[852,393],[568,320],[393,852]]){
   await page.setViewportSize({width,height});
@@ -115,18 +133,25 @@ async function responsivePreparation(){
   await screenshot('weekly-preparation-'+width);
  }
  await page.setViewportSize({width:852,height:393});
- await page.locator('#storyCityName').click();
- assert.equal(await page.locator('#storyCitiesPanel [role="progressbar"]').count(),8,'all eight city recognition bars are accessible');
- for(const [index,city]of catalog.cities.entries())assert.match(await page.locator('#storyCitiesPanel > section').nth(index).innerText(),new RegExp(city.name));
- for(const [width,height]of [[852,393],[568,320],[393,852]]){await page.setViewportSize({width,height});await bounds(['#storyWeeklyClose','#storyCitiesPanel > section'],'city recognition dialog '+width);}
- await page.setViewportSize({width:852,height:393});
- await screenshot('weekly-eight-cities');
- await page.locator('#storyRankTab').click();await page.locator('#storyLeaderboard li').first().waitFor({timeout:15000});
- assert.match(await page.locator('#storyLeaderboard').innerText(),/Ludus Aquila/);assert.ok(await page.locator('#storyLeaderboard li').count()<=10,'single-screen ranking limits visible rows');assert.match(await page.locator('#storyRankStatus').innerText(),/25/,'own rank is available beyond the first ranking page');
- for(const [width,height]of [[852,393],[568,320],[393,852]]){await page.setViewportSize({width,height});await bounds(['#storyWeeklyClose','#storyLeaderboard li','#storyRankStatus'],'weekly ranking dialog '+width);}
+ assert.equal(await page.locator('#storyCitiesPanel,#storyCitiesTab,#storyRankTab').count(),0,'removed city multiplier overview has no remaining entry points');
+ await page.locator('#storyWeeklyInfo').click();await page.locator('#storyLeaderboard li').first().waitFor({timeout:15000});
+ assert.match(await page.locator('#storyLeaderboard').innerText(),/Ludus Aquila/);assert.ok(await page.locator('#storyLeaderboard li').count()<=10,'single-screen ranking limits visible rows');assert.equal(await page.locator('#storyOwnRank').innerText(),'#25','own rank is available beyond the first ranking page');
+ assert.deepEqual(await page.locator('#storyRankColumns > span').allTextContents(),['Sıra','Ludus','Karşılaşma','Süre']);
+ for(const [width,height]of [[852,393],[568,320],[393,852]]){await page.setViewportSize({width,height});await bounds(['#storyWeeklyClose','#storyLeaderboard li','#storyRankSummary','#storyRankColumns'],'weekly ranking dialog '+width);await containedCells('#storyLeaderboard li','full ranking '+width);}
  await page.setViewportSize({width:852,height:393});
  await page.locator('#storyWeeklyClose').click();
- await page.locator('#storyChapterPicker').click();await page.locator('#storyChapterPageSelect').selectOption('9');await page.locator('[data-story-chapter="190"]').click();
+ leaderboardMode='single';await page.locator('#storyWeeklyInfo').click();await page.locator('#storyLeaderboard li.self').waitFor();
+ assert.equal(await page.locator('#storyLeaderboard li').count(),1,'sparse ranking reproduces the reported one-row case');
+ for(const [width,height]of [[852,393],[568,320],[393,852]]){await page.setViewportSize({width,height});await bounds(['#storyWeeklyClose','#storyLeaderboard li','#storyRankSummary','#storyRankColumns'],'one-row ranking '+width);await containedCells('#storyLeaderboard li','one-row ranking '+width);}
+ await screenshot('weekly-ranking-single-row');await page.locator('#storyWeeklyClose').click();leaderboardMode='full';
+ await page.setViewportSize({width:852,height:393});await page.locator('#storyChapterPicker').click();await page.locator('#storyChapterPageSelect').selectOption('9');
+ assert.equal(await page.locator('#storyChapterGrid .story-chapter').count(),20,'twenty chapters remain available per page');
+ for(const [width,height]of [[852,393],[568,320],[393,852]]){
+  await page.setViewportSize({width,height});await bounds(['#storyChapterClose','#storyChapterPageSelect','#storyChapterGrid .story-chapter'],'chapter picker '+width);await containedCells('#storyChapterGrid .story-chapter','chapter picker '+width);
+  const cards=await page.locator('#storyChapterGrid .story-chapter').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height};}));
+  for(const card of cards)assert.ok(Math.abs(card.width-cards[0].width)<1&&Math.abs(card.height-cards[0].height)<1,'chapter cells have equal dimensions');
+ }
+ await page.setViewportSize({width:852,height:393});await screenshot('weekly-chapter-picker');await page.locator('[data-story-chapter="190"]').click();
  assert.equal(await page.locator('#enter').isDisabled(),true,'future stage is inspectable, not enterable');
  assert.match(await page.locator('#storyTeamCount').innerText(),/^[23]v[23]$/,'stage 190 has a small team');
  await page.goto(origin+'/savas.html?story=1',{waitUntil:'domcontentloaded',timeout:45000});await page.locator('#enter:enabled').waitFor({timeout:30000});
