@@ -71,7 +71,7 @@
   const s=root.ArenaAnimalsV298.species[key];if(!s)throw Error('Hayvan bulunamadı: '+key);
   Object.assign(f,{animal:key,name:s.name,hp:s.hp,maxHp:s.hp,defenseBonus:s.armor,target:null,weapon:null,offhand:null,leftGear:null,
    shield:false,helmet:false,chest:false,greaves:false,shoulders:false,equipment:{},itemStats:{},itemPowerSlots:{},
-   attackIndex:0,cooldown:1.25,attackBonus:1,speedBonus:1,spareSword:false});
+   attackIndex:0,cooldown:s.pounce?.2:1.25,attackBonus:1,speedBonus:1,spareSword:false});
  }
  function setup(combat,id,loadout,playerSnapshot,options={}){
   const c=chapter(id,options.week),count=c&&1+c.allies.length+c.enemies.length;
@@ -137,7 +137,8 @@
   // Item damage recalculates attackBonus. Scale the incoming base once instead,
   // so melee, arrows, thrown weapons and GX sweeps share the displayed factor.
   combat.damage=function(attacker,victim,base,...args){
-   const champion=active(this)&&this.storyCampaignV303.weekId&&attacker?.storyChampionV305;
+   const fixedAnimal=attacker?.animal&&['base','net'].includes(args[3]?.animalDamage);
+   const champion=!fixedAnimal&&active(this)&&this.storyCampaignV303.weekId&&attacker?.storyChampionV305;
    return original.damage.call(this,attacker,victim,base*(champion?champion.multiplier:1),...args);
   };
   combat.special=function(id=0,index=0){

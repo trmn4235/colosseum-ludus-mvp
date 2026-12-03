@@ -3,7 +3,7 @@
 
 const mode='animals';
 const selectionKey='colosseum:animal-practice:v298';
-const species=Object.freeze({
+const baseSpecies={
   lion:{name:'Aslan',hp:98,height:1.33,gait:[1.16,7.74],width:.34,halfLength:.81,speed:4.1,walk:1.9,turn:5.6,armor:1,near:1.48,rest:.54,attacks:['swipe','bite']},
   tiger:{name:'Kaplan',hp:106,height:1.25,gait:[.67,7.03],width:.35,halfLength:.76,speed:4.5,walk:1.9,turn:5.3,armor:1.04,near:1.47,rest:.60,attacks:['bite','swipe']},
   jaguar:{name:'Jaguar',hp:83,height:.96,gait:[.77,4.70],width:.27,halfLength:.62,speed:4.8,walk:1.7,turn:6.7,armor:.97,near:1.20,rest:.44,attacks:['swipe','bite']},
@@ -13,7 +13,23 @@ const species=Object.freeze({
   rhino:{name:'Gergedan',hp:170,height:1.65,gait:[1.65,2.23],width:.55,halfLength:1.25,speed:3.7,walk:1.65,turn:2.4,armor:1.18,near:2.1,rest:.90,attacks:['horn','charge'],assetPath:'assets/animals-v300/rhino.glb'},
   hyena:{name:'Sırtlan',hp:76,height:.95,gait:[.90,3.15],width:.23,halfLength:.52,speed:4.0,walk:1.45,turn:6.3,armor:.96,near:1.20,rest:.50,attacks:['bite'],assetPath:'assets/animals-v300/hyena.glb'},
   crocodile:{name:'Timsah',hp:125,height:.42,gait:[.74,1.75],width:.38,halfLength:.72,speed:2.0,walk:.80,turn:2.6,armor:1.20,near:1.70,rest:.85,attacks:['bite','stomp'],assetPath:'assets/animals-v300/crocodile.glb'}
-});
+};
+// Scaling is applied once to the model, combat envelope, and sampled attack paths.
+const tuning={
+  lion:{scale:2.5,speedScale:1.35,walkScale:1.35,turn:7.2,rest:.36,pounce:true},
+  tiger:{scale:2.5,speedScale:1.35,walkScale:1.35,turn:7.2,rest:.36,pounce:true,damage:25},
+  jaguar:{scale:2,speedScale:2,walkScale:2,pounce:true},
+  elephant:{scale:3,hp:1000,netDamage:40},
+  bear:{scale:2.5,speedScale:2,walkScale:2,netDamage:30,knockback:1},
+  hyena:{scale:2,speedScale:2,walkScale:2},
+  boar:{scale:2,speedScale:2,walkScale:2}
+};
+const species=Object.freeze(Object.fromEntries(Object.entries(baseSpecies).map(([key,base])=>{
+  const change=tuning[key]||{},scale=change.scale||1;
+  return [key,Object.freeze({...base,...change,scale,height:base.height*scale,width:base.width*scale,
+    halfLength:base.halfLength*scale,near:base.near*scale,speed:base.speed*(change.speedScale||1),
+    walk:base.walk*(change.walkScale||1),gait:base.gait.map(v=>v*scale)})];
+})));
 const own=(o,k)=>Object.hasOwn(o,k);
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const turn=(to,from)=>Math.atan2(Math.sin(to-from),Math.cos(to-from));
@@ -48,25 +64,67 @@ function setup(combat,key){
     animal:key, name:spec.name, x:0,z:-2.1,angle:0,team:1,
     hp:spec.hp,maxHp:spec.hp,defenseBonus:spec.armor,target:0,
     weapon:null,offhand:null,leftGear:null,shield:false,helmet:false,chest:false,
-    greaves:false,shoulders:false,attackIndex:0,cooldown:1.25
+    greaves:false,shoulders:false,attackIndex:0,cooldown:spec.pounce?.2:1.25,
+    animalPounce:null,animalAirborne:false,animalLift:0,nextPounce:0
   });
 }
 
+function selectedTarget(combat,f){
+  const current=combat.fighters.find(v=>v.id===f.target);
+  if(combat.enemy(f,current))return current;
+  const story=typeof combat.storyGXTargetV302==='function'?combat.storyGXTargetV302(f):null;
+  if(combat.enemy(f,story))return story;
+  return combat.fighters.filter(v=>combat.enemy(f,v)).sort((a,b)=>
+    Math.hypot(a.x-f.x,a.z-f.z)-Math.hypot(b.x-f.x,b.z-f.z))[0]||null;
+}
+
+const strikeCache=new Map();
+function strikeFor(key,name){
+  const cacheKey=key+':'+name;
+  if(strikeCache.has(cacheKey))return strikeCache.get(cacheKey);
+  if(name==='pounce')return {name:'Üzerine atlama',start:.64,end:.64,duration:.92,reach:5,damage:species[key].damage??strikeFor(key,'bite').damage};
+  const raw=root.ArenaAnimalStrikesV298[key][name],spec=species[key],scale=spec.scale;
+  const samples=raw.samples.map(p=>p.map(v=>v*scale));
+  // The elephant's original reach was shorter than its sampled trunk. Use the
+  // actual front of the animated trunk so the enlarged animal does not overshoot.
+  const reach=key==='elephant'&&name!=='charge'?Math.max(raw.reach*scale,...samples.map(p=>Math.hypot(p[0],p[2]))):raw.reach*scale;
+  const result={...raw,samples,radius:raw.radius*scale,reach,lunge:raw.lunge*scale,
+    damage:spec.netDamage??spec.damage??raw.damage,aimOffset:key==='elephant'&&name==='charge'?.24:0};
+  strikeCache.set(cacheKey,result);return result;
+}
+
+function startPounce(combat,f,v){
+  const distance=Math.hypot(v.x-f.x,v.z-f.z),stop=minimumDistance(f,v);
+  const travel=Math.max(0,distance-stop+.12);
+  f.angle=Math.atan2(v.x-f.x,v.z-f.z);
+  Object.assign(f,{action:'animalAttack',timer:0,duration:.92,hitTime:.64,animalStrike:'pounce',
+    strikeConnected:false,hitDone:false,animalAirborne:false,animalLift:0,nextPounce:combat.time+4.2,
+    animalPounce:{x:f.x,z:f.z,dx:Math.sin(f.angle),dz:Math.cos(f.angle),travel,target:v.id}});
+  combat.emit('animalTell',{id:f.id,name:'Üzerine atlama',pounce:true});
+  combat.emit('animalPounce',{id:f.id,target:v.id});
+}
+
 function botStep(combat,f,dt){
-  const player=typeof combat.storyGXTargetV302==='function'?combat.storyGXTargetV302(f):combat.fighters[0];
+  const player=selectedTarget(combat,f);
   f.target=player?.id??null;
   const spec=species[f.animal];
+  f.animalAirborne=false;f.animalLift=0;
   if(!combat.enemy(f,player))return;
   const dx=player.x-f.x,dz=player.z-f.z;
   const distance=Math.hypot(dx,dz);
   const direction=Math.atan2(dx,dz);
-  f.angle+=clamp(turn(direction,f.angle),-spec.turn*dt,spec.turn*dt);
-  const facing=Math.abs(turn(direction,f.angle));
-  const key=spec.attacks[f.attackIndex%spec.attacks.length];
-  const strike=root.ArenaAnimalStrikesV298[f.animal][key];
-  if(distance<=strike.reach&&facing<.36&&f.cooldown===0){
+  const key=f.animal==='elephant'&&distance<8.5?'charge':spec.attacks[f.attackIndex%spec.attacks.length];
+  const strike=strikeFor(f.animal,key);
+  const aim=direction-(strike.aimOffset||0);
+  f.angle+=clamp(turn(aim,f.angle),-spec.turn*dt,spec.turn*dt);
+  const facing=Math.abs(turn(aim,f.angle));
+  if(spec.pounce&&distance<=5&&distance>minimumDistance(f,player)+.3&&facing<.36&&
+      f.cooldown===0&&combat.time>=(f.nextPounce||0)){
+    startPounce(combat,f,player);return;
+  }
+  if(distance<=strike.reach&&facing<(strike.aimOffset?.06:.36)&&f.cooldown===0){
     Object.assign(f,{action:'animalAttack',timer:0,duration:strike.duration,hitTime:strike.start,
-      animalStrike:key,strikeConnected:false,hitDone:false});
+      animalStrike:key,strikeConnected:false,hitDone:false,animalPounce:null});
     f.attackIndex++;
     combat.emit('animalTell',{id:f.id,name:strike.name});
     return;
@@ -83,7 +141,8 @@ function botStep(combat,f,dt){
   }
   if(distance<=Math.min(spec.near,strike.reach-.10))return;
   const speed=distance>strike.reach+1?spec.speed:spec.walk;
-  advance(f,Math.min(speed*dt,distance-spec.halfLength-.38));
+  const travel=Math.max(0,Math.min(speed*dt,distance-minimumDistance(f,player)));
+  f.x+=Math.sin(direction)*travel;f.z+=Math.cos(direction)*travel;
   f.gaitSpeed=speed;
   f.move=speed===spec.speed?1:.49;
 }
@@ -91,7 +150,7 @@ function botStep(combat,f,dt){
 function toWorld(f,point){
   const [x,y,z]=point;
   const c=Math.cos(f.angle),s=Math.sin(f.angle);
-  return {x:f.x+c*x+s*z,y,z:f.z-s*x+c*z};
+  return {x:f.x+c*x+s*z,y:y+(f.animalLift||0),z:f.z-s*x+c*z};
 }
 
 function strikePoint(f,strike,time){
@@ -101,8 +160,9 @@ function strikePoint(f,strike,time){
 }
 
 function attackStep(combat,f,before,dt,motion){
-  const strike=root.ArenaAnimalStrikesV298[f.animal][f.animalStrike];
-  const player=typeof combat.storyGXTargetV302==='function'?combat.fighters[f.target]:combat.fighters[0];
+  if(f.animalStrike==='pounce')return pounceStep(combat,f,before,dt,motion);
+  const strike=strikeFor(f.animal,f.animalStrike);
+  const player=combat.fighters.find(v=>v.id===f.target);
   if(!combat.enemy(f,player))return;
   if(f.timer<=strike.end&&f.timer>=strike.start*.48){
     // A committed attack moves along its original facing. Range still comes from the animated limb.
@@ -140,7 +200,48 @@ function attackStep(combat,f,before,dt,motion){
     }
     return;
   }
-  combat.damage(f,player,strike.damage,region,heavy,point);
+  dealDamage(combat,f,player,strike.damage,region,heavy,point);
+}
+
+function dealDamage(combat,f,v,amount,region,heavy,point){
+  const spec=species[f.animal];
+  const options=spec.netDamage?{animalDamage:'net',knockback:spec.knockback}:spec.damage?{animalDamage:'base'}:undefined;
+  return combat.damage(f,v,amount,region,heavy,point,options);
+}
+
+function pounceStep(combat,f,before,dt,motion){
+  const leap=f.animalPounce;
+  if(!leap){f.animalAirborne=false;f.animalLift=0;return;}
+  // The landing point is committed at takeoff: lateral dodges can avoid the cat.
+  const takeoff=.16,landing=.64,phase=clamp((f.timer-takeoff)/(landing-takeoff),0,1);
+  f.animalAirborne=phase>0&&phase<1;
+  f.animalLift=f.animalAirborne?Math.sin(phase*Math.PI)*.9:0;
+  if(!f.hitDone){
+    f.x=leap.x+leap.dx*leap.travel*phase;
+    f.z=leap.z+leap.dz*leap.travel*phase;
+  }
+  if(f.hitDone||f.timer<landing||before>landing)return;
+  f.hitDone=true;f.animalAirborne=false;f.animalLift=0;
+  const victim=combat.fighters.find(v=>v.id===leap.target);
+  if(!combat.enemy(f,victim))return;
+  const forward=(victim.x-f.x)*leap.dx+(victim.z-f.z)*leap.dz;
+  const lateral=Math.abs((victim.x-f.x)*leap.dz-(victim.z-f.z)*leap.dx);
+  const spec=species[f.animal];
+  if(forward<0||forward>spec.halfLength+.8||lateral>spec.width+.38)return;
+  if(victim.action==='dodge'&&victim.timer<.37){
+    if(victim.id===0)combat.stats.dodges++;
+    combat.emit('evade',{id:victim.id,source:f.id});return;
+  }
+  const point=motion.target(victim,'chest');f.attackRegion='chest';
+  const hp=victim.hp;
+  if(!dealDamage(combat,f,victim,spec.damage??strikeFor(f.animal,'bite').damage,'chest',false,point)||victim.hp>=hp)return;
+  if(victim.hp>0){
+    const origin={x:victim.x,z:victim.z};
+    combat.knock(victim,2,{crawl:true});
+    victim.knockOrigin=origin;victim.knockAngle=f.angle+Math.PI;
+    victim.lastRegion='chest';victim.reaction=.3;
+    combat.emit('animalPounceHit',{id:victim.id,source:f.id,point});
+  }
 }
 
 function minimumDistance(a,b){
@@ -149,7 +250,11 @@ function minimumDistance(a,b){
   const other=animal===a?b:a;
   const spec=species[animal.animal];
   const angle=Math.atan2(other.x-animal.x,other.z-animal.z)-animal.angle;
-  return .38+1/Math.hypot(Math.sin(angle)/spec.width,Math.cos(angle)/spec.halfLength);
+  // The tall elephant's head/trunk are above a gladiator. Its lower legs,
+  // rather than its overhead silhouette, set walking clearance.
+  const width=spec.width*(animal.animal==='elephant'?.72:1);
+  const length=spec.halfLength*(animal.animal==='elephant'?.76:1);
+  return .38+1/Math.hypot(Math.sin(angle)/width,Math.cos(angle)/length);
 }
 
 function volumes(f){
@@ -157,13 +262,23 @@ function volumes(f){
   const y=spec.height,L=spec.halfLength,W=spec.width;
   const hit=f.action==='knocked';
   const lean=hit?.62:1;
-  return [
+  const parts=[
     {key:'chest',radius:Math.max(W,y*.21),point:toWorld(f,[0,y*.61*lean,L*.30])},
     {key:'chest',radius:Math.max(W,y*.22),point:toWorld(f,[0,y*.62*lean,-L*.52])},
     {key:'head',radius:Math.max(W*.62,y*.16),point:toWorld(f,[0,y*.66*lean,L*.86])},
     {key:'leftLeg',radius:W*.53+.09,point:toWorld(f,[-W*.62,y*.28*lean,L*.48])},
     {key:'rightLeg',radius:W*.53+.09,point:toWorld(f,[W*.62,y*.28*lean,L*.48])}
   ];
+  if(f.animal==='elephant'){
+    // Ankle locations sampled from the shipped idle skeleton, in source meters.
+    // Separate front/rear legs keep normal sword swings reachable without
+    // inventing a low chest hitbox in the empty space under the belly.
+    for(const [x,z] of [[.327,.79],[-.327,.77],[.29,-1.01],[-.29,-1]]){
+      for(const h of [.24,.48,.72])parts.push({key:x<0?'leftLeg':'rightLeg',radius:.31*spec.scale,
+        point:toWorld(f,[x*spec.scale,h*spec.scale*lean,z*spec.scale])});
+    }
+  }
+  return parts;
 }
 
 function target(f,region){
@@ -205,6 +320,7 @@ function load(T,key,loadBytes){
 function create(T,key,asset){
   const sceneRoot=new T.Group();
   sceneRoot.add(asset.scene);
+  sceneRoot.scale.setScalar(species[key].scale);
   asset.scene.traverse(node=>{
     if(!node.isMesh)return;
     node.castShadow=true;
@@ -220,12 +336,13 @@ function create(T,key,asset){
 }
 
 function animate(T,f,model,dt){
-  model.root.position.set(f.x,0,f.z);
+  const pouncing=f.hp>0&&f.action==='animalAttack'&&f.animalStrike==='pounce';
+  model.root.position.set(f.x,pouncing?(f.animalLift||0):0,f.z);
   model.root.rotation.y=f.angle;
   const hurt=f.action==='hurt'||f.action==='knocked'||f.action==='stunned';
   const hit=f.animal==='elephant'&&Math.abs(f.impactDirection||0)>.66
     ? (f.impactDirection<0?'hitLeft':'hitRight'):'hit';
-  const state=f.hp<=0?'death':f.action==='animalAttack'?f.animalStrike:hurt?hit:f.move>.75?'run':f.move>.05?'walk':'idle';
+  const state=f.hp<=0?'death':f.action==='animalAttack'?(pouncing?'bite':f.animalStrike):hurt?hit:f.move>.75?'run':f.move>.05?'walk':'idle';
   const loop=state==='idle'||state==='walk'||state==='run';
   const clip=model.clips.get(state);
   if(state!==model.state||hurt&&f.action!=='stunned'&&f.timer+.06<(model.lastTimer||0)){
@@ -250,7 +367,7 @@ function animate(T,f,model,dt){
     const distanceRate=f.gaitSpeed|| (state==='run'?spec.speed:spec.walk);
     model.current.setEffectiveTimeScale(state==='idle'?1:clamp(distanceRate/prototypeSpeed,.66,1.6));
   }else{
-    const time=state==='death'?f.deadTime:f.action==='animalAttack'?f.timer:
+    const time=state==='death'?f.deadTime:f.action==='animalAttack'?(pouncing?f.timer/Math.max(.01,f.duration)*clip.duration:f.timer):
       f.action==='stunned'?clip.duration:f.timer*clip.duration/Math.max(.3,f.duration);
     model.current.paused=false;
     model.current.time=clamp((time||0)-dt,0,clip.duration);
@@ -275,7 +392,7 @@ function dispose(model){
 }
 
 const api={mode,species,prepareSelection,practiceTicket,setup,botStep,attackStep,minimumDistance,
-  volumes,target,fighterContact,projectileContact,load,create,animate,dispose};
+  volumes,target,fighterContact,projectileContact,load,create,animate,dispose,strikeFor};
 if(typeof module==='object')module.exports=api;
 else root.ArenaAnimalsV298=api;
 })(globalThis);

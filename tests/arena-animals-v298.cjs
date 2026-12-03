@@ -55,6 +55,9 @@ test('nine GLBs load in the arena Three.js version with playable skin animations
   for(const key of Object.keys(c.ArenaAnimalsV298.species)){
     const asset=await c.ArenaAnimalsV298.load(c.THREE,key,c.ArenaAssetLoad);
     const view=c.ArenaAnimalsV298.create(c.THREE,key,asset);
+    assert.equal(view.root.scale.x,c.ArenaAnimalsV298.species[key].scale,key+' model and collision share scale');
+    assert.equal(view.root.scale.y,view.root.scale.x);
+    assert.equal(view.root.scale.z,view.root.scale.x);
     const {a}=duel(c,key);
     const meshes=[];
     view.root.traverse(m=>{if(m.isSkinnedMesh)meshes.push(m);});
