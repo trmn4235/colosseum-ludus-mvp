@@ -34,8 +34,8 @@ jobs:
         run: node tests/combat-values-ui-v110.cjs
       - name: Full workshop, safe areas and preserved navigation
         run: node tests/upgrades-layout-v112.cjs
-      - name: Bottom stone dock, split title and full-height inventory
-        run: node tests/upgrades-layout-v135.cjs
+      - name: Twenty equipment slots, ten stones and authoritative forge outcomes
+        run: node tests/upgrades-forge-v309.cjs
       - name: Authoritative smith odds, stale responses and profile link
         run: node tests/combat-inspector-ui-v74.cjs
       - name: Courtyard integration and beginner quest tracking

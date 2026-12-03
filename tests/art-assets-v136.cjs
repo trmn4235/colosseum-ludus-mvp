@@ -5,7 +5,7 @@ const pages=['index','ludus','savas','arena','multiplayer','gelistirmeler','paza
 for(const page of pages){
  const html=read(page+'.html').toString();
  assert.match(html,/<body[^>]*data-art-direction="136"/);
- const layers=page==='savas'?'arena-reference-v307, arena-entrance-v306, story-panels-v306, story-preparation-v303, preparation-v297, ludus-theme-v275':'ludus-theme-v275';
+ const layers=page==='savas'?'arena-reference-v307, arena-entrance-v306, story-panels-v306, story-preparation-v303, preparation-v297, ludus-theme-v275':page==='gelistirmeler'?'workshop-v309, ludus-theme-v275':'ludus-theme-v275';
  const header=/<head>\s*<style>@layer LAYERS;<\/style>\s*<script src="ui-theme-v275.js\?v=revision275"><\/script>\s*<link rel="stylesheet" href="ui-theme-v275.css\?v=revision275">\s*<link rel="stylesheet" href="game-art-v136.css\?v=revision140">/;
  assert.match(html,new RegExp(header.source.replace('LAYERS',layers)),'page-specific layout layers precede the saved theme, then art before legacy styles: '+page);
 }

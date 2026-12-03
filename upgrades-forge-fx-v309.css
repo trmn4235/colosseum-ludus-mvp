@@ -1,0 +1,98 @@
+/* A small CSS scene: no video, texture downloads or continuous canvas rendering. */
+#workshopRoot.workshop-v309 .forge-stage[data-forge-ready]{--forge-light:#73d5ff;--forge-gold:#e9c47e;overflow:hidden;border-radius:8px;background:radial-gradient(ellipse at 50% 42%,#194b7638,transparent 66%)}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-ready] .forge-crest{display:none!important}
+#workshopRoot.workshop-v309 .forge-scene-v309{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#workshopRoot.workshop-v309 .forge-scene-v309>*{position:absolute;pointer-events:none}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-ready] #levelBadge{position:absolute!important;inset:54% 15% auto!important;width:70%!important;height:27%!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:center!important;transform:none!important;animation:none!important;filter:drop-shadow(0 3px 4px #0008)!important;z-index:3}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-ready] #levelBadge .level-numerals{display:block!important;height:100%!important;width:auto!important;max-width:100%!important;max-height:100%!important;flex:none!important;overflow:visible}
+#workshopRoot.workshop-v309 .forge-aura{width:min(78cqw,90cqh);height:min(78cqw,90cqh);left:50%;top:47%;transform:translate(-50%,-50%);background:radial-gradient(circle,#23628e35 0,#1f609e30 35%,#286b9f12 51%,transparent 69%);border-radius:50%;opacity:.8}
+#workshopRoot.workshop-v309 .forge-orbit{width:min(66cqw,80cqh);height:min(66cqw,80cqh);top:47%;left:50%;border:1px solid #d9bc784b;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 20px #69cfff09,inset 0 0 18px #66cfff07}
+#workshopRoot.workshop-v309 .forge-orbit-outer{border-color:#d9bc786e;border-width:1px;background:repeating-conic-gradient(from 0deg,transparent 0deg 14deg,#e1bd7840 14deg 14.5deg,transparent 14.5deg 15deg);mask:radial-gradient(circle,transparent 0 66%,#000 66.5% 69.5%,transparent 70%)}
+#workshopRoot.workshop-v309 .forge-orbit-inner{width:min(59cqw,71cqh);height:min(59cqw,71cqh);border-color:#7ddfff3d;border-style:dashed;opacity:.65}
+#workshopRoot.workshop-v309 .forge-orbit-dial{width:min(73cqw,89cqh);height:min(73cqw,89cqh);border-color:#bda87626;box-shadow:0 0 0 4px #7abce804}
+#workshopRoot.workshop-v309 .forge-orbit-dial span{position:absolute;font:clamp(8px,3.5cqh,14px)/1 Georgia,serif;letter-spacing:.15em;color:#d4ba8585}
+#workshopRoot.workshop-v309 .forge-orbit-dial span:nth-child(1){left:50%;top:-.45em;transform:translateX(-50%);padding:0 9px;background:#0d2037}
+#workshopRoot.workshop-v309 .forge-orbit-dial span:nth-child(2){right:-.55em;top:50%;transform:translateY(-50%);padding:8px 0;background:#0d2037}
+#workshopRoot.workshop-v309 .forge-orbit-dial span:nth-child(3){left:50%;bottom:-.45em;transform:translateX(-50%);padding:0 9px;background:#0d2037}
+#workshopRoot.workshop-v309 .forge-orbit-dial span:nth-child(4){left:-.4em;top:50%;transform:translateY(-50%);padding:8px 0;background:#0d2037}
+#workshopRoot.workshop-v309 .forge-crosslight{left:18%;right:18%;height:1px;top:51%;background:linear-gradient(90deg,transparent,#a6e6fc70,transparent);opacity:.6}
+#workshopRoot.workshop-v309 .forge-item-v309,#workshopRoot.workshop-v309 .forge-shards-v309{left:25%;top:12%;width:50%;height:44%;display:grid;place-items:center;filter:drop-shadow(0 8px 6px #0008);z-index:2}
+#workshopRoot.workshop-v309 .forge-item-v309 svg,#workshopRoot.workshop-v309 .forge-shard svg{width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;border:0!important;background:transparent!important;mix-blend-mode:normal!important;object-fit:contain}
+#workshopRoot.workshop-v309 .forge-item-v309 svg text,#workshopRoot.workshop-v309 .forge-shard svg text{display:none!important}
+#workshopRoot.workshop-v309 .forge-shards-v309{display:block}
+#workshopRoot.workshop-v309 .forge-shard{position:absolute;inset:0;opacity:0;transform:translate(0,0)}
+#workshopRoot.workshop-v309 .forge-pedestal{left:24%;right:24%;top:84%;height:5%;border:1px solid #7fcfe62b;border-radius:50%;background:radial-gradient(ellipse,#5eafca33,transparent 70%);box-shadow:0 3px 15px #68caff12}
+#workshopRoot.workshop-v309 .forge-caption-v309{position:absolute;left:3%;right:3%;bottom:1%;text-align:center;color:#94a9bc;font:600 clamp(8px,2.9cqh,12px)/1.25 var(--ws-font,Arial,sans-serif);letter-spacing:.16em;z-index:4;pointer-events:none}
+#workshopRoot.workshop-v309 .forge-flash{left:50%;top:49%;width:70%;height:82%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fff7d6cc,#7ad5ff55 22%,transparent 60%);opacity:0;z-index:4;border-radius:50%}
+#workshopRoot.workshop-v309 .forge-wave{width:min(55cqw,67cqh);height:min(55cqw,67cqh);border:1px solid var(--forge-light);border-radius:50%;left:50%;top:47%;transform:translate(-50%,-50%) scale(.65);opacity:0;z-index:1}
+#workshopRoot.workshop-v309 .forge-particles{left:50%;top:49%;width:1px;height:1px;z-index:4}
+#workshopRoot.workshop-v309 .forge-particles i{position:absolute;left:0;top:0;display:block;width:3px;height:3px;border-radius:1px;background:var(--forge-gold);box-shadow:0 0 7px var(--forge-light);opacity:0}
+#workshopRoot.workshop-v309 .forge-stage[data-has-item=false] .forge-item-v309{opacity:0}
+#workshopRoot.workshop-v309 .forge-stage[data-has-item=false] .forge-orbit{opacity:.32}
+
+/* Waiting is deliberately neutral: no winning flash until the RPC has returned. */
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-orbit-outer{animation:forge-orbit-v309 9s linear infinite}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-orbit-inner{animation:forge-orbit-back-v309 7s linear infinite}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-aura{animation:forge-breathe-v309 1.6s ease-in-out infinite}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-item-v309{animation:forge-float-v309 1.6s ease-in-out infinite}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-caption-v309{color:#acd8ec}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-particles i{animation:forge-inward-v309 1.5s ease-in infinite;animation-delay:var(--spark-delay)}
+
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success]{--forge-light:#ffe7a1;--forge-gold:#fff0b9}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-flash{animation:forge-flash-v309 .9s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-wave{animation:forge-wave-v309 1.15s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-particles i{animation:forge-outward-v309 1.05s ease-out both;animation-delay:var(--spark-delay)}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] #levelBadge .level-numerals{animation:forge-reveal-v309 .9s cubic-bezier(.16,.8,.25,1) both!important}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-caption-v309{color:#ffe2a4}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-orbit-inner{border-color:#eac78499}
+
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=failed] .forge-item-v309{animation:forge-recoil-v309 .6s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=failed] .forge-aura{animation:forge-fade-v309 1s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=failed] .forge-wave{animation:forge-failed-wave-v309 .75s ease-out both;border-color:#7695ad}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=failed] .forge-caption-v309{color:#bac8d3;letter-spacing:.11em}
+
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed]{--forge-light:#ed6c71;--forge-gold:#ff9771}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-flash{background:radial-gradient(ellipse,#fff2e7aa,#ef334b88 22%,transparent 60%);animation:forge-flash-v309 .65s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-item-v309{opacity:0}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-shard{animation:forge-shatter-v309 1.2s cubic-bezier(.15,.2,.5,1) both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] #levelBadge .level-numerals{animation:forge-number-dust-v309 1s ease-out both!important}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-particles i{animation:forge-outward-v309 .85s ease-out both;animation-delay:var(--spark-delay)}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-orbit-inner{border-color:#c5556655}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-caption-v309{color:#ffabb0}
+
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=protected]{--forge-light:#d8bcff}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=protected] .forge-wave{animation:forge-shield-v309 1.2s ease-out both;box-shadow:inset 0 0 28px #af8cdd44,0 0 18px #af8cdd55;border-width:2px}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=protected] .forge-item-v309{animation:forge-recoil-v309 .45s ease-out both}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=protected] .forge-caption-v309{color:#d9c2ff}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=infused] .forge-wave{animation:forge-shield-v309 1.15s ease-out both;border-color:#6ac9d9;box-shadow:inset 0 0 25px #6ad1de33}
+#workshopRoot.workshop-v309 .forge-stage[data-forge-state=infused] .forge-caption-v309{color:#a5e8dc;letter-spacing:.1em}
+
+@keyframes forge-orbit-v309{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes forge-orbit-back-v309{to{transform:translate(-50%,-50%) rotate(-360deg)}}
+@keyframes forge-breathe-v309{50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+@keyframes forge-float-v309{50%{transform:translateY(-3%)}}
+@keyframes forge-inward-v309{0%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.6)}30%{opacity:.55}100%{opacity:0;transform:translate(0,0) scale(.2)}}
+@keyframes forge-flash-v309{0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+@keyframes forge-wave-v309{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+@keyframes forge-outward-v309{0%{opacity:1;transform:translate(0,0) rotate(0deg) scale(1.4)}100%{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) rotate(var(--spark-rotation)) scale(.2)}}
+@keyframes forge-reveal-v309{0%{opacity:.2;transform:scale(.8);filter:drop-shadow(0 0 18px #fff0b9)}35%{opacity:1;transform:scale(1.07);filter:drop-shadow(0 0 12px #ffe8a6)}100%{opacity:1;transform:scale(1);filter:drop-shadow(0 3px 4px #0008)}}
+@keyframes forge-recoil-v309{0%,100%{transform:translateX(0)}20%{transform:translateX(-3%)}40%{transform:translateX(2%)}60%{transform:translateX(-1%)}}
+@keyframes forge-fade-v309{25%{opacity:.1}100%{opacity:.5}}
+@keyframes forge-failed-wave-v309{0%{opacity:.5;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50%) scale(.55)}}
+@keyframes forge-shatter-v309{0%{opacity:1;transform:translate(0,0) rotate(0)}20%{opacity:1}100%{opacity:0;transform:translate(var(--shard-x),var(--shard-y)) rotate(var(--shard-turn)) scale(.7);filter:blur(2px)}}
+@keyframes forge-number-dust-v309{0%{opacity:1}20%{opacity:.9;filter:drop-shadow(0 0 10px #f38383)}100%{opacity:0;transform:translateY(16%) scale(.92);filter:blur(5px)}}
+@keyframes forge-shield-v309{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}65%{opacity:.8}100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){#workshopRoot.workshop-v309 .forge-stage[data-forge-ready] *,#workshopRoot.workshop-v309 .forge-stage[data-forge-ready] #levelBadge{animation:none!important;transition:none!important}#workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] #levelBadge{opacity:0}#workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-aura{opacity:1}}
+
+/* This page keeps the ritual legible in all three saved interface themes. */
+@layer workshop-v309 {
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-ready]{background:radial-gradient(ellipse at 50% 42%,#194b7638,transparent 66%)!important}
+ #workshopRoot.workshop-v309 .forge-item-v309 svg,#workshopRoot.workshop-v309 .forge-shard svg{background:transparent!important}
+ #workshopRoot.workshop-v309 .forge-caption-v309{color:#94a9bc!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=working] .forge-caption-v309{color:#acd8ec!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=success] .forge-caption-v309{color:#ffe2a4!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=failed] .forge-caption-v309{color:#bac8d3!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=destroyed] .forge-caption-v309{color:#ffabb0!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=protected] .forge-caption-v309{color:#d9c2ff!important}
+ #workshopRoot.workshop-v309 .forge-stage[data-forge-state=infused] .forge-caption-v309{color:#a5e8dc!important}
+}

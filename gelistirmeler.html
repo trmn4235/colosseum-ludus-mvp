@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr"><head><style>@layer ludus-theme-v275;</style><script src="ui-theme-v275.js?v=revision275"></script><link rel="stylesheet" href="ui-theme-v275.css?v=revision275"><link rel="stylesheet" href="game-art-v136.css?v=revision140"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Colosseum&amp;Magnus · Geliştirmeler</title>
+<html lang="tr"><head><style>@layer workshop-v309, ludus-theme-v275;</style><script src="ui-theme-v275.js?v=revision275"></script><link rel="stylesheet" href="ui-theme-v275.css?v=revision275"><link rel="stylesheet" href="game-art-v136.css?v=revision140"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Colosseum&amp;Magnus · Geliştirmeler</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}body{background:#281b17;color:#39281c;font:clamp(10px,2.25dvh,16px) Georgia,serif}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer;border:1px solid #ae8846;background:linear-gradient(130deg,#fbf4e3,#e5d3af);color:#4f3320;border-radius:3px}button:disabled{opacity:.46;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid #297bbb;outline-offset:1px}a{color:inherit;text-decoration:none}[hidden]{display:none!important}
 .game-shell{height:100%;display:grid;grid-template-rows:clamp(30px,7dvh,54px) minmax(0,1fr) clamp(19px,4dvh,30px);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:radial-gradient(ellipse at 50% 0,#c1b09a,#6c5545 65%,#32201a)}
@@ -142,15 +142,15 @@ body[data-roman-screen="ludus"] #accountLink[hidden]{display:none!important}
 body[data-roman-screen="ludus"] #friendCount{font:11px Arial!important;color:#ebce89}
 body[data-roman-screen="ludus"] #explore.active{border-color:#edd59c!important;background:#672c35ca!important}
 </style><link rel="stylesheet" href="roman-ui-v56.css?v=revision68"><link rel="stylesheet" href="roman-theme-v68.css?v=revision269"><link rel="stylesheet" href="combat-inspector-v74.css?v=revision77"><script src="combat-inspector-v74.js?v=revision288"></script><script src="ludus-client-v84.js?v=revision84"></script><script src="smith-knowledge-v288.js?v=revision288"></script><script src="ludus-quest-events-v111.js?v=revision111"></script><link rel="stylesheet" href="upgrades-layout-v112.css?v=revision112"><script src="item-visuals-v199.js?v=revision301"></script><script src="ludus-production-v119.js?v=revision301"></script><script src="equipment-groups-v168.js?v=revision274"></script><link rel="stylesheet" href="equipment-groups-v168.css?v=revision168">
-<link rel="stylesheet" href="game-panels-v123.css?v=revision123"><link rel="stylesheet" href="upgrades-layout-v134.css?v=revision134"><link rel="stylesheet" href="upgrades-layout-v135.css?v=revision135"><script src="ludus-workshop-art-v135.js?v=revision135"></script></head>
-<body data-art-direction="136" data-roman-screen="gelistirmeler" class="workshop-v134 workshop-v135" id="workshopRoot"><div class="game-shell"><header class="top"><a data-game-back href="ludus.html?v=revision132">‹ Geri dön</a><strong>Colosseum<span class="brand-amp">&amp;</span>Magnus</strong><span id="wallet">Hesap yükleniyor…</span></header>
+<link rel="stylesheet" href="game-panels-v123.css?v=revision123"><link rel="stylesheet" href="upgrades-layout-v134.css?v=revision134"><link rel="stylesheet" href="upgrades-layout-v135.css?v=revision135"><script src="ludus-workshop-art-v135.js?v=revision135"></script><link rel="stylesheet" href="upgrades-layout-v309.css?v=revision309"><link rel="stylesheet" href="upgrades-forge-fx-v309.css?v=revision309"><script src="upgrades-forge-v309.js?v=revision309"></script><meta name="workshop-version" content="309"></head>
+<body data-art-direction="136" data-roman-screen="gelistirmeler" class="workshop-v134 workshop-v135 workshop-v309" id="workshopRoot"><div class="game-shell"><header class="top"><a data-game-back href="ludus.html?v=revision132">‹ Geri dön</a><strong>Colosseum<span class="brand-amp">&amp;</span>Magnus</strong><div id="wallet" aria-label="Taş bakiyeleri">Taşlar yükleniyor…</div></header>
 <div class="workspace">
 <main class="layout">
 <section class="panel item-panel" aria-labelledby="itemName"><div class="item-heading"><p class="workshop-eyebrow">SEÇİLİ EKİPMAN</p><h2 id="itemName"><span id="itemLabel">Ekipmanını seç</span><span id="itemLevel"></span></h2></div><div id="itemArt" class="art"></div><div id="itemMeta"></div><div class="stat-title"><h3>Ekipman özellikleri</h3><small>Safir bonusu</small></div><ul id="naturalStats" class="stats"></ul><h3 class="emerald-heading">Zümrüt yuvaları <button id="openEmerald" aria-label="Zümrüt taşlarını göster">0/4 ＋</button></h3><div id="sockets" class="sockets"></div></section>
-<section class="panel operation" aria-label="Ekipman geliştirme işlemi" data-action="enhance"><div class="forge-stage"><img class="forge-crest" src="assets/workshop-v134/level-crest.webp" alt="" fetchpriority="high"><div id="levelBadge" role="img" aria-label="Ekipman seçilmedi"></div><span id="enhancement" class="visually-hidden">—</span></div><div class="material-cost"><div id="forgeGem" hidden></div><p id="materialInfo">1 Elmas / deneme</p></div><button id="enhance" class="primary" disabled>GELİŞTİR</button><button id="resetMaterial" hidden>Elmas geliştirmesine dön</button><p id="operationNote"></p></section>
-<section class="panel inventory-panel" aria-labelledby="inventoryTitle"><div class="inventory-heading"><h2 id="inventoryTitle">Ekipman Envanteri</h2><span id="equipmentCount"></span></div><nav id="itemTabs" class="tabs" aria-label="Ekipman kategorileri"></nav><div id="inventory" class="inventory"></div><footer class="statusbar"><nav class="pager" aria-label="Envanter sayfaları"><button id="previousItems" aria-label="Önceki eşyalar">‹</button><span id="inventoryPage">1 / 1</span><button id="nextItems" aria-label="Sonraki eşyalar">›</button></nav><div class="inventory-actions"><button id="retry" hidden>Tekrar dene</button><button id="openCombatInfo">İhtimaller ve bonuslar</button><button id="openPouch">◆ Taş Kesesi</button></div><p id="status" role="status" aria-live="polite">Envanter yükleniyor…</p></footer></section>
+<section class="panel operation" aria-label="Ekipman geliştirme işlemi" data-action="enhance"><div class="forge-heading"><span>VULCANUS ATÖLYESİ</span><h2>Geliştirme</h2></div><div class="forge-stage"><img class="forge-crest" src="assets/workshop-v134/level-crest.webp" alt="" fetchpriority="high"><div id="levelBadge" role="img" aria-label="Ekipman seçilmedi"></div><span id="enhancement" class="visually-hidden">—</span></div><div class="material-cost"><div id="forgeGem" hidden></div><p id="materialInfo">1 Elmas / deneme</p></div><button id="enhance" class="primary" disabled>GELİŞTİR</button><button id="resetMaterial" hidden>Elmas geliştirmesine dön</button><p id="operationNote"></p><p id="status" role="status" aria-live="polite">Envanter yükleniyor…</p></section>
+<section class="panel inventory-panel" aria-labelledby="inventoryTitle"><div class="inventory-heading"><div><p class="workshop-eyebrow">KASAN</p><h2 id="inventoryTitle">Ekipman Envanteri</h2></div><span id="equipmentCount"></span><nav class="pager" aria-label="Envanter sayfaları"><button id="previousItems" aria-label="Önceki eşyalar">‹</button><span id="inventoryPage">1 / 1</span><button id="nextItems" aria-label="Sonraki eşyalar">›</button></nav></div><nav id="itemTabs" class="tabs" aria-label="Ekipman kategorileri"></nav><div id="inventory" class="inventory"></div></section>
 
-</main></div><section id="materialsPanel" class="panel combined-stones" data-family="sapphire"><div class="materials-head"><h3>Taşlar</h3><nav class="material-tabs" aria-label="Basılacak taş türü"><button id="openSafir" data-family="sapphire">Safir</button><button id="openEmeraldStrip" data-family="emerald">Zümrüt</button><button id="openRuby" data-family="ruby">Yakut</button></nav><nav class="material-paging" aria-label="Taş sayfaları"><button id="previousMaterials" aria-label="Önceki taşlar">‹</button><span id="materialPage">1/1</span><button id="nextMaterials" aria-label="Sonraki taşlar">›</button></nav></div><div id="usableMaterials" class="stone-list"></div></section></div>
+</main></div><section id="materialsPanel" class="panel combined-stones" data-family="sapphire"><div class="materials-head"><h3>Taşlarını seç</h3><nav class="material-tabs" aria-label="Basılacak taş türü"><button id="openDiamond" data-family="diamond">Elmas</button><button id="openSafir" data-family="sapphire">Safir</button><button id="openEmeraldStrip" data-family="emerald">Zümrüt</button><button id="openRuby" data-family="ruby">Yakut</button></nav><nav class="material-paging" aria-label="Taş sayfaları"><button id="previousMaterials" aria-label="Önceki taşlar">‹</button><span id="materialPage">1/1</span><button id="nextMaterials" aria-label="Sonraki taşlar">›</button></nav><div class="inventory-actions"><button id="retry" hidden>Tekrar dene</button><button id="openCombatInfo" aria-label="Geliştirme ihtimalleri ve bonusları">İhtimaller</button><button id="openPouch">Taş Kesesi</button></div></div><div id="usableMaterials" class="stone-list"></div></section></div>
 <div id="pouchOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="pouchTitle" hidden><section class="pouch"><div class="pouch-head"><h2 id="pouchTitle">Taş Kesesi</h2><button id="closePouch" aria-label="Taş kesesini kapat">✕</button></div><nav id="gemTabs" class="gem-tabs" aria-label="Taş kategorileri"></nav><div id="gemGrid" class="gem-grid"></div><aside class="pouch-aside"><div id="gemDetail" class="gem-detail" aria-live="polite">Bir taşa dokunarak görevini incele.</div><p id="gemNote" class="gem-note"></p><button id="useGem" disabled>Seçili işlemi hazırla</button></aside></section></div>
 <style id="gameViewportStyle">
 html,body{width:100%!important;height:var(--game-height,100dvh)!important;min-height:0!important;margin:0!important;overflow:hidden!important;overscroll-behavior:none!important}
@@ -310,8 +310,8 @@ const LUDUS_STONE_IMAGES={};
  const categories=[['weapon','Silah'],['shield','Kalkan'],['helmet','Miğfer'],['chest','Göğüs Zırhı'],['gloves','Omuzluk'],['legs','Bacaklık']];
  const families=[['diamond','Elmas'],['sapphire','Safir'],['emerald','Zümrüt'],['ruby','Yakut']];
  const names={sylvain_helmet:'Vizörlü gladyatör miğferi',gladius:'Gladius',sica:'Eğri kılıç',spear:'Mızrak',trident:'Trident',net:'Ağ',scissor:'Kol bıçağı',heavy_mace:'Ağır gürz',halberd:'Halberd',warhammer:'Savaş çekici',mace:'Zincirli gürz',whip:'Kırbaç',large:'Büyük kalkan',round:'Küçük kalkan',small:'Küçük kalkan',gold:'Bronz miğfer',silver:'Demir miğfer'};
- const materialPageSize=()=>4,inventoryPageSize=()=>8;
- let items=[],account=null,category='weapon',selected=null,family='diamond',stoneCounts=null,loadSequence=0,returnFocus=null,owner=null,action='enhance',material=null,pouchStone=null,busy=false,pending=null,inventoryPage=0,restored=false,materialFamily='sapphire',materialPage=0;
+ const materialPageSize=()=>10,inventoryPageSize=()=>20;
+ let items=[],account=null,category='weapon',selected=null,family='diamond',stoneCounts=null,loadSequence=0,returnFocus=null,owner=null,action='enhance',material=null,pouchStone=null,busy=false,pending=null,inventoryPage=0,restored=false,materialFamily='sapphire',materialPage=0,actionSequence=0;
  globalThis.LudusNavigation?.register(()=>({category,selected:selected?.id,inventoryPage}));
  const smithCalculation=LudusSmithV288.create(client);let smithOpened=false;
   LudusCombatInspector.mount(()=>({rules,selected,items,action,material,smith:smithCalculation.snapshot()}));
@@ -333,26 +333,30 @@ const LUDUS_STONE_IMAGES={};
   const fullEmerald=action==='emerald'&&selected?.emeralds?.length>=4&&!selected.emeralds.some(s=>Number(s.id)===material);
   $('enhance').disabled=busy||!owner||(!pending&&(!selected||selected.stat_version!==10||selected.locked_battle_id||!stoneCounts||error||!count||!rubyOk||invalidSapphire||fullEmerald));
   $('resetMaterial').disabled=busy||!!pending;$('resetMaterial').hidden=enhancing&&!material;
+  if(!busy)globalThis.LudusForgeV309?.select(selected);
   renderMaterials();
   smithCalculation.update({item:selected,action,stone:material,owner,busy});
  }
  function itemName(i){if(LudusArmourName(i))return LudusArmourName(i);if(i?.kind==='helmet'&&LUDUS_HELMET_NAMES[i.model])return LUDUS_HELMET_NAMES[i.model];return names[i.model]||categories.find(c=>c[0]===i.kind)?.[1]||'Ekipman';}
  function icon(stone){const src=LudusGems.image(stone);const img=document.createElement('img');img.src=src;img.alt=stone.name;img.loading='eager';return img;}
  function renderWallet(){
-  const name=document.createElement('span');name.className='wallet-name';name.textContent=account.ludus_name;
-  const gold=document.createElement('span'),diamonds=document.createElement('span');gold.className=diamonds.className='wallet-money';
-  gold.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor"/><path d="M10 8v8h5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
-  diamonds.innerHTML=LudusGems.svg('diamond');diamonds.querySelector('svg').setAttribute('aria-hidden','true');
-  gold.append(document.createTextNode((account.gold||0).toLocaleString('tr-TR')));diamonds.append(document.createTextNode(account.diamonds.toLocaleString('tr-TR')));
-  gold.setAttribute('aria-label','Altın: '+account.gold);diamonds.setAttribute('aria-label','Elmas: '+account.diamonds);$('wallet').replaceChildren(name,gold,diamonds);
+  $('wallet').replaceChildren();
+  for(const [key,label] of families){
+   const value=key==='diamond'?account?.diamonds:stoneCounts?Object.values(stoneCounts[key]||{}).reduce((sum,n)=>sum+Number(n||0),0):null;
+   const cell=document.createElement('span');cell.className='wallet-gem';cell.dataset.family=key;
+   cell.innerHTML=LudusGems.svg(key);cell.querySelector('svg').setAttribute('aria-hidden','true');
+   const text=document.createElement('span'),name=document.createElement('small'),count=document.createElement('b');
+   name.textContent=label;count.textContent=value==null?'—':Number(value).toLocaleString('tr-TR');text.append(name,count);cell.append(text);
+   cell.setAttribute('aria-label',label+': '+(value==null?'yükleniyor':value));cell.title=cell.getAttribute('aria-label');$('wallet').append(cell);
+  }
  }
  function renderInventory(){
-  $('itemTabs').replaceChildren();for(const [kind,label] of categories){const b=document.createElement('button');b.textContent=label==='Göğüs Zırhı'?'Zırh':label;b.className=category===kind?'active':'';b.setAttribute('aria-pressed',String(category===kind));b.onclick=()=>{category=kind;inventoryPage=0;renderInventory();};$('itemTabs').append(b);}
+  $('itemTabs').replaceChildren();for(const [kind,label] of categories){const b=document.createElement('button');b.textContent=label==='Göğüs Zırhı'?'Zırh':label;b.className=category===kind?'active':'';b.setAttribute('aria-pressed',String(category===kind));b.disabled=busy||!!pending;b.onclick=()=>{if(busy||pending)return;category=kind;inventoryPage=0;renderInventory();};$('itemTabs').append(b);}
   const visible=items.filter(i=>i.kind===category),size=inventoryPageSize(),pages=Math.max(1,Math.ceil(visible.length/size));inventoryPage=Math.min(inventoryPage,pages-1);
   $('equipmentCount').textContent=visible.length+' eşya';
   $('previousItems').disabled=inventoryPage===0;$('nextItems').disabled=inventoryPage===pages-1;$('inventoryPage').textContent=(inventoryPage+1)+' / '+pages;
-  $('inventory').replaceChildren();for(const i of visible.slice(inventoryPage*size,inventoryPage*size+size)){const b=document.createElement('button');b.className='item'+(selected?.id===i.id?' selected':'');b.innerHTML=LudusIcons.svg(i);const label=document.createElement('span');label.textContent=itemName(i);b.title=label.textContent+' +'+i.enhancement;b.append(label);b.setAttribute('aria-pressed',String(selected?.id===i.id));b.onclick=()=>{selected=i;renderInventory();renderItem();};$('inventory').append(b);}
-  if(!$('inventory').childElementCount){const p=document.createElement('p');p.className='empty';p.textContent='Bu kategoride ekipman yok.';$('inventory').append(p);}
+  $('inventory').replaceChildren();for(const i of visible.slice(inventoryPage*size,inventoryPage*size+size)){const b=document.createElement('button');b.className='item'+(selected?.id===i.id?' selected':'');b.innerHTML=LudusIcons.svg(i);const label=document.createElement('span');label.textContent=itemName(i);b.title=label.textContent+' +'+i.enhancement;b.append(label);b.setAttribute('aria-pressed',String(selected?.id===i.id));b.disabled=busy||!!pending;b.onclick=()=>{if(busy||pending)return;selected=i;if(materialFamily==='sapphire')materialPage=0;renderInventory();renderItem();};$('inventory').append(b);}
+  while($('inventory').childElementCount<size){const cell=document.createElement('div');cell.className='item-empty';cell.setAttribute('aria-hidden','true');$('inventory').append(cell);}
  }
  function renderItem(){
   const i=selected;$('itemLabel').textContent=i?itemName(i):'Ekipmanını seç';$('itemLevel').textContent=i?'+'+i.enhancement:'';$('itemName').setAttribute('aria-label',i?itemName(i)+' +'+i.enhancement:'Ekipmanını seç');$('itemArt').innerHTML=i?LudusIcons.svg(i):'';
@@ -365,22 +369,27 @@ const LUDUS_STONE_IMAGES={};
   $('sockets').replaceChildren();for(let n=0;n<4;n++){const cell=document.createElement('button');cell.className='socket';const entry=i?.stat_version===10?i.emeralds?.[n]:null,stone=entry&&rules.stone('emerald',entry.id),label=document.createElement('span'),value=document.createElement('strong');label.textContent=stone?stone.label:'Boş yuva';value.textContent=stone?'%'+entry.value:'+';if(!stone)cell.classList.add('empty-socket');cell.title=stone?stone.label+' · %'+entry.value:'Boş zümrüt yuvası';cell.setAttribute('aria-label',cell.title);cell.append(label,value);cell.onclick=()=>stone?chooseMaterial(stone):showMaterials('emerald');$('sockets').append(cell);}
   $('enhancement').textContent='+'+(i?.enhancement||0);renderOperation();
  }
+ function materialCatalog(f){
+  if(f==='diamond')return [rules.diamond];if(f==='emerald')return rules.emeralds;if(f==='ruby')return rules.rubies;
+  const compatible=new Set(rules.statsFor(selected?.kind||category).map(s=>s.key));return [...rules.sapphires].sort((a,b)=>Number(compatible.has(b.stat))-Number(compatible.has(a.stat))||a.id-b.id);
+ }
  function chooseMaterial(stone){
-  if(busy||pending)return;action=['ruby','diamond'].includes(stone.family)?'enhance':stone.family;material=stone.family==='diamond'?null:stone.id;if(stone.family!=='diamond'){materialFamily=stone.family;const stones=stone.family==='sapphire'?rules.statsFor(selected?.kind||category).map(s=>rules.stone('sapphire',s.id)):stone.family==='emerald'?rules.emeralds:rules.rubies;materialPage=Math.floor(Math.max(0,stones.findIndex(s=>s.id===stone.id))/materialPageSize());}renderOperation();
+  if(busy||pending)return;action=['ruby','diamond'].includes(stone.family)?'enhance':stone.family;material=stone.family==='diamond'?null:stone.id;if(stone.family!=='diamond'){materialFamily=stone.family;const stones=materialCatalog(stone.family);materialPage=Math.floor(Math.max(0,stones.findIndex(s=>s.id===stone.id))/materialPageSize());}renderOperation();
  }
  function showMaterials(f){materialFamily=f;materialPage=0;renderMaterials();}
  function renderMaterials(){
-  const f=materialFamily,stones=f==='sapphire'?rules.statsFor(selected?.kind||category).map(s=>rules.stone('sapphire',s.id)):f==='emerald'?rules.emeralds:rules.rubies;
+  const f=materialFamily,stones=materialCatalog(f);
   const size=materialPageSize(),pages=Math.max(1,Math.ceil(stones.length/size));materialPage=Math.min(materialPage,pages-1);
   $('materialsPanel').dataset.family=f;$('materialPage').textContent=(materialPage+1)+'/'+pages;$('previousMaterials').disabled=materialPage===0;$('nextMaterials').disabled=materialPage===pages-1;
   for(const b of document.querySelectorAll('.material-tabs button')){b.classList.toggle('active',b.dataset.family===f);b.setAttribute('aria-pressed',String(b.dataset.family===f));}
   $('usableMaterials').replaceChildren();for(const stone of stones.slice(materialPage*size,materialPage*size+size)){
-   const b=document.createElement('button');b.className='material-stone'+(material===stone.id&&((action==='enhance'&&f==='ruby')||action===f)?' chosen':'');b.append(icon(stone));
-   const title=document.createElement('small'),qty=document.createElement('span');title.textContent=f==='ruby'?stone.title+' · '+stone.label:stone.label;qty.className='quantity';qty.textContent=stoneCounts?'×'+(stoneCounts[f]?.[stone.id]||0).toLocaleString('tr-TR'):'—';b.append(title,qty);b.title=stone.name+' — '+stone.description;b.setAttribute('aria-label',stone.name+' · '+(stoneCounts?.[f]?.[stone.id]||0)+' adet');b.setAttribute('aria-pressed',String(b.classList.contains('chosen')));
-   let invalid=false;try{if(f==='ruby'&&selected)rules.enhancementChance(selected,stone.id);}catch{invalid=true;}
+   const b=document.createElement('button');b.className='material-stone'+((f==='diamond'?action==='enhance'&&!material:material===stone.id&&((action==='enhance'&&f==='ruby')||action===f))?' chosen':'');b.append(icon(stone));
+   const title=document.createElement('small'),qty=document.createElement('span');title.textContent=f==='ruby'?stone.title+' · '+stone.label:stone.label;qty.className='quantity';qty.textContent=(f==='diamond'?account:stoneCounts)?'×'+(f==='diamond'?account.diamonds:(stoneCounts[f]?.[stone.id]||0)).toLocaleString('tr-TR'):'—';b.append(title,qty);b.title=stone.name+' — '+stone.description;b.setAttribute('aria-label',stone.name+' · '+(f==='diamond'?(account?.diamonds||0):(stoneCounts?.[f]?.[stone.id]||0))+' adet');b.setAttribute('aria-pressed',String(b.classList.contains('chosen')));
+   let invalid=f==='sapphire'&&!rules.statsFor(selected?.kind||category).some(s=>s.key===stone.stat);try{if(f==='ruby'&&selected)rules.enhancementChance(selected,stone.id);}catch{invalid=true;}
    const full=f==='emerald'&&selected?.emeralds?.length>=4&&!selected.emeralds.some(e=>Number(e.id)===stone.id);
-   b.disabled=busy||!!pending||!selected||!(stoneCounts?.[f]?.[stone.id]>0)||invalid||full;b.onclick=()=>chooseMaterial(stone);$('usableMaterials').append(b);
+   b.disabled=busy||!!pending||!selected||!((f==='diamond'?account?.diamonds:stoneCounts?.[f]?.[stone.id])>0)||invalid||full;b.onclick=()=>chooseMaterial(stone);if(invalid)b.title+=' · Bu ekipman için uygun değil';$('usableMaterials').append(b);
   }
+  while($('usableMaterials').childElementCount<size){const cell=document.createElement('div');cell.className='material-empty';cell.setAttribute('aria-hidden','true');$('usableMaterials').append(cell);}
  }
  function renderPouch(){
   $('gemTabs').replaceChildren();for(const [key,label] of families){const b=document.createElement('button');b.textContent=label;b.className=key===family?'active':'';b.setAttribute('aria-pressed',String(key===family));b.onclick=()=>{family=key;renderPouch();};$('gemTabs').append(b);}
@@ -395,7 +404,7 @@ const LUDUS_STONE_IMAGES={};
  }
  function openPouch(key){returnFocus=document.activeElement;family=key||'diamond';renderPouch();$('pouchOverlay').hidden=false;$('closePouch').focus();}
  function closePouch(){$('pouchOverlay').hidden=true;returnFocus?.focus();}
- $('openPouch').onclick=()=>openPouch();$('openSafir').onclick=()=>showMaterials('sapphire');$('openEmerald').onclick=$('openEmeraldStrip').onclick=()=>showMaterials('emerald');$('openRuby').onclick=()=>showMaterials('ruby');$('previousMaterials').onclick=()=>{materialPage=Math.max(0,materialPage-1);renderMaterials();};$('nextMaterials').onclick=()=>{materialPage++;renderMaterials();};$('closePouch').onclick=closePouch;
+ $('openDiamond').onclick=()=>showMaterials('diamond');$('openPouch').onclick=()=>openPouch();$('openSafir').onclick=()=>showMaterials('sapphire');$('openEmerald').onclick=$('openEmeraldStrip').onclick=()=>showMaterials('emerald');$('openRuby').onclick=()=>showMaterials('ruby');$('previousMaterials').onclick=()=>{materialPage=Math.max(0,materialPage-1);renderMaterials();};$('nextMaterials').onclick=()=>{materialPage++;renderMaterials();};$('closePouch').onclick=closePouch;
  $('previousItems').onclick=()=>{inventoryPage=Math.max(0,inventoryPage-1);renderInventory();};$('nextItems').onclick=()=>{inventoryPage++;renderInventory();};
  document.addEventListener('keydown',e=>{if($('pouchOverlay').hidden)return;if(e.key==='Escape'){e.preventDefault();closePouch();}if(e.key==='Tab'){const controls=[...$('pouchOverlay').querySelectorAll('button')],first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
  async function load(){
@@ -406,25 +415,36 @@ const LUDUS_STONE_IMAGES={};
    globalThis.LudusNavigation?.setOwner(owner);
    const [a,i]=await Promise.all([client.from('ludus_accounts').select('ludus_name,gold,diamonds,sapphires,rubies').eq('user_id',owner).single(),client.from('ludus_items').select('*').eq('owner_id',owner).order('created_at')]);
    if(n!==loadSequence)return;if(a.error||i.error)throw a.error||i.error;account=a.data;items=i.data;if(!restored){const saved=globalThis.LudusNavigation?.restore();restored=true;if(saved){selected=items.find(i=>i.id===saved.selected)||null;if(Number.isInteger(saved.inventoryPage)&&saved.inventoryPage>=0)inventoryPage=saved.inventoryPage;}}
-   selected=items.find(i=>i.id===(pending?.p_item||selected?.id))||items[0]||null;if(selected)category=selected.kind;renderWallet();renderInventory();renderItem();$('status').textContent=pending?'Bekleyen işlemini tamamla. Aynı işlem ikinci kez taş harcamaz.':'Ekipmanı ve taşı seç. Safir yüzdesi başlangıç statına eklenir.';
+   selected=items.find(i=>i.id===(pending?.p_item||selected?.id))||(pending?null:items[0])||null;if(pending){action=pending.p_action;material=pending.p_stone;}if(selected)category=selected.kind;renderWallet();renderInventory();renderItem();$('status').textContent=pending?'Bekleyen işlemini tamamla. Aynı işlem ikinci kez taş harcamaz.':'';
    const stones=await client.from('ludus_stones').select('family,stone_id,quantity').eq('owner_id',owner);
    if(n!==loadSequence)return;if(stones.error){stoneCounts=null;$('status').textContent+=' Taş türü kayıtlarını açmak için taş kurulumu SQL’ini çalıştır.';}else{
     stoneCounts={sapphire:{},emerald:{},ruby:{}};
     for(const s of stones.data||[])if(rules.stone(s.family,s.stone_id)&&stoneCounts[s.family])stoneCounts[s.family][s.stone_id]=s.quantity;
    }
-   renderOperation();if(!$('pouchOverlay').hidden)renderPouch();
+   renderWallet();renderOperation();if(!$('pouchOverlay').hidden)renderPouch();
    if(!smithOpened&&new URL(location.href).searchParams.get('smith')==='1'){smithOpened=true;$('openCombatInfo').click();}
   }catch(e){if(n!==loadSequence)return;$('status').textContent='Envanter yüklenemedi. Tekrar deneyebilirsin.';$('retry').hidden=false;}
  }
  $('resetMaterial').onclick=()=>{action='enhance';material=null;renderOperation();};
  $('useGem').onclick=()=>{if(!pouchStone||busy||pending)return;chooseMaterial(pouchStone);closePouch();};
- $('enhance').onclick=async()=>{if(busy||$('enhance').disabled)return;busy=true;delete document.querySelector('.operation').dataset.result;renderOperation();
-  try{if(!pending){pending={p_item:selected.id,p_action:action,p_stone:material,p_request:crypto.randomUUID()};try{localStorage.setItem('ludus-upgrade-v10:'+owner,JSON.stringify(pending));}catch{pending=null;throw Error('Tarayıcı işlem kaydı oluşturamadı; taş harcanmadı.');}}
-   const response=await client.rpc('ludus_upgrade_item_v10',pending);if(response.error){if(response.error.code&&!['08000','08006','57014'].includes(response.error.code)){localStorage.removeItem('ludus-upgrade-v10:'+owner);pending=null;}throw response.error;}
-   const result=response.data;localStorage.removeItem('ludus-upgrade-v10:'+owner);pending=null;await load();
-   $('status').textContent=result.action==='enhance'?(result.destroyed?'Eşya patladı ve yok oldu. 1 Elmas tüketildi.':result.success?'Başarılı: +'+result.plus:result.protection==='VESPER'?'VESPER eşyayı korudu; +4’e döndü. 1 Elmas ve 1 VESPER tüketildi.':result.protection==='TENAX'?'TENAX eşyayı korudu; + seviyesi değişmedi. 1 Elmas ve 1 TENAX tüketildi.':'Deneme başarısız. + seviyesi korundu; 1 Elmas tüketildi.'):'Yeni '+(result.action==='sapphire'?'Safir':'Zümrüt')+' yüzdesi: %'+result.percentage+' · 1 taş tüketildi.';
-   document.querySelector('.operation').dataset.result=result.destroyed?'destroyed':result.action!=='enhance'||result.success?'success':'failed';
-  }catch(e){$('status').textContent=(pending?'İşlem cevabı alınamadı; aynı işlemi tekrar gönder. ':'')+(e.message||'Bağlantı hatası');}finally{busy=false;renderOperation();}
+ function invalidateAccount(){
+  actionSequence++;loadSequence++;globalThis.LudusForgeV309?.cancel();busy=false;owner=null;account=null;stoneCounts=null;selected=null;items=[];pending=null;
+  globalThis.LudusNavigation?.setOwner(null);smithCalculation.invalidate();renderWallet();renderInventory();renderItem();$('status').textContent='Hesap değişti. Envanter yenileniyor…';
+ }
+ client.auth.onAuthStateChange?.((event,session)=>{if(event==='SIGNED_OUT'||(event==='SIGNED_IN'&&session?.user?.id&&session.user.id!==owner)){invalidateAccount();if(event==='SIGNED_IN')setTimeout(load,0);}});
+ $('enhance').onclick=async()=>{if(busy||$('enhance').disabled)return;
+  const requestOwner=owner,sequence=++actionSequence;busy=true;delete document.querySelector('.operation').dataset.result;renderOperation();renderInventory();
+  globalThis.LudusForgeV309?.start({item:selected,action,material});
+  try{if(!pending){pending={p_item:selected.id,p_action:action,p_stone:material,p_request:crypto.randomUUID()};try{localStorage.setItem('ludus-upgrade-v10:'+requestOwner,JSON.stringify(pending));}catch{pending=null;throw Error('Tarayıcı işlem kaydı oluşturamadı; taş harcanmadı.');}}
+   const request=pending,response=await client.rpc('ludus_upgrade_item_v10',request);if(sequence!==actionSequence||owner!==requestOwner)return;
+   if(response.error){if(response.error.code&&!['08000','08006','57014'].includes(response.error.code)){localStorage.removeItem('ludus-upgrade-v10:'+requestOwner);pending=null;}throw response.error;}
+   const result=response.data;if(!result||result.action!==request.p_action||!['enhance','sapphire','emerald'].includes(result.action)||(result.action==='enhance'?(typeof result.success!=='boolean'||(!result.destroyed&&(!Number.isInteger(result.plus)||result.plus<0))):(!Number.isFinite(result.percentage)||result.percentage<0||result.percentage>100)))throw Error('İşlem sonucu doğrulanamadı; yeniden deneyebilirsin.');localStorage.removeItem('ludus-upgrade-v10:'+requestOwner);pending=null;
+   await globalThis.LudusForgeV309?.finish(result);if(sequence!==actionSequence||owner!==requestOwner)return;
+   await load();if(sequence!==actionSequence||owner!==requestOwner)return;
+   $('status').textContent=result.action==='enhance'?(result.destroyed?'Eşya yok oldu · 1 Elmas tüketildi.':result.success?'Geliştirme başarılı · +'+result.plus:result.protection==='VESPER'?'VESPER korudu · Ekipman +4 seviyesine döndü.':result.protection==='TENAX'?'TENAX korudu · Seviye değişmedi.':'Geliştirme başarısız · Seviye korundu.'):('Yeni '+(result.action==='sapphire'?'Safir':'Zümrüt')+' yüzdesi: %'+result.percentage+' · 1 taş tüketildi.');
+   document.querySelector('.operation').dataset.result=result.destroyed?'destroyed':result.protection?'protected':result.action!=='enhance'||result.success?'success':'failed';
+  }catch(e){if(sequence!==actionSequence)return;globalThis.LudusForgeV309?.cancel();$('status').textContent=(pending?'Cevap alınamadı; aynı işlemi tamamla. ':'')+(e.message||'Bağlantı hatası');}
+  finally{if(sequence===actionSequence){busy=false;renderOperation();renderInventory();}}
  };
  $('retry').onclick=load;renderInventory();renderItem();if(new URL(location.href).searchParams.get('pouch')==='1')openPouch();load();
 })();

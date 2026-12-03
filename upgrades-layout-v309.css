@@ -1,0 +1,196 @@
+/* V309 — four distinct workshop regions, one screen, real account inventory. */
+#workshopRoot.workshop-v309{--forge-blue:#65c7ff;--inventory-violet:#7956a2;--stats-red:#9d4554;--stones-orange:#b66c36;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#workshopRoot.workshop-v309 .game-shell{grid-template-rows:calc(clamp(42px,7.5dvh,62px) + env(safe-area-inset-top)) minmax(0,1fr) calc(clamp(92px,19dvh,144px) + env(safe-area-inset-bottom))}
+#workshopRoot.workshop-v309 .top{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:clamp(12px,2vw,32px)}
+#workshopRoot.workshop-v309 .top>strong{font-size:clamp(15px,2vw,26px);letter-spacing:.045em}
+#workshopRoot.workshop-v309 .top>a{font-size:clamp(11px,1.05vw,15px);padding-right:clamp(8px,1.5vw,22px)}
+#workshopRoot.workshop-v309 #wallet{justify-self:end;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-self:stretch;align-items:center;gap:clamp(8px,1.5vw,24px);overflow:hidden}
+#workshopRoot.workshop-v309 .wallet-gem{display:flex;align-items:center;gap:clamp(3px,.65vw,10px);min-width:0;font-variant-numeric:tabular-nums}
+#workshopRoot.workshop-v309 .wallet-gem>span{display:flex;flex-direction:column;gap:3px;min-width:0}
+#workshopRoot.workshop-v309 .wallet-gem small{font-size:clamp(9px,.8vw,12px);font-weight:500;letter-spacing:.025em}
+#workshopRoot.workshop-v309 .wallet-gem b{font-size:clamp(11px,1.1vw,17px);font-weight:650;white-space:nowrap}
+#workshopRoot.workshop-v309 .wallet-gem svg{width:clamp(21px,2.7vw,38px);height:clamp(21px,2.7vw,38px);flex:none}
+#workshopRoot.workshop-v309 .layout{grid-template-columns:minmax(0,22fr) minmax(0,44fr) minmax(0,34fr);grid-template-rows:minmax(0,1fr);gap:0}
+#workshopRoot.workshop-v309 .layout>.panel{grid-row:1;padding:clamp(8px,1.5dvh,18px);min-height:0}
+#workshopRoot.workshop-v309 .item-panel{gap:clamp(3px,.7dvh,7px);padding-left:max(10px,env(safe-area-inset-left))}
+#workshopRoot.workshop-v309 .workshop-eyebrow{display:block;font-size:clamp(9px,1.3dvh,11px);font-weight:700;letter-spacing:.17em;margin-bottom:4px}
+#workshopRoot.workshop-v309 #itemName{font-size:clamp(15px,2.6dvh,23px);gap:6px}
+#workshopRoot.workshop-v309 #itemLevel{font-size:.9em}
+#workshopRoot.workshop-v309 .art{flex:1;min-height:26px;max-height:29%;border-radius:6px}
+#workshopRoot.workshop-v309 .art>.item-photo-v118{height:100%;width:100%;--item-header:0px!important}
+#workshopRoot.workshop-v309 .art .item-enhancement-v269{display:none!important}
+#workshopRoot.workshop-v309 .art .equipment-icon{position:absolute;inset:0;width:100%!important;height:100%!important}
+#workshopRoot.workshop-v309 .stat-title{margin-top:1px;gap:3px}
+#workshopRoot.workshop-v309 .stats li{grid-template-columns:minmax(0,1fr) 34px 34px;gap:4px;min-height:clamp(17px,3.4dvh,27px);padding:3px 4px;font-size:clamp(10px,1.85dvh,14px)}
+#workshopRoot.workshop-v309 .stats strong{text-align:right;font-variant-numeric:tabular-nums}
+#workshopRoot.workshop-v309 .stat-title h3,#workshopRoot.workshop-v309 .emerald-heading{font-size:clamp(10px,1.8dvh,14px)}
+#workshopRoot.workshop-v309 .stat-title small{font-size:clamp(8px,1.4dvh,11px)}
+#workshopRoot.workshop-v309 .sockets{gap:4px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+#workshopRoot.workshop-v309 .socket{height:clamp(23px,4.5dvh,34px);padding:4px;font-size:clamp(8px,1.5dvh,11px)}
+#workshopRoot.workshop-v309 .operation{gap:clamp(3px,.8dvh,9px);padding-left:clamp(12px,2.8vw,44px);padding-right:clamp(12px,2.8vw,44px);overflow:hidden}
+#workshopRoot.workshop-v309 .forge-heading{width:100%;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;z-index:2}
+#workshopRoot.workshop-v309 .forge-heading>span{font-size:clamp(8px,1.4dvh,12px);letter-spacing:.27em}
+#workshopRoot.workshop-v309 .forge-heading h2{font:normal clamp(17px,3.4dvh,28px)/1.1 Georgia,serif;letter-spacing:.05em}
+#workshopRoot.workshop-v309 .forge-stage{width:100%;flex:1 1 0;min-height:35px}
+#workshopRoot.workshop-v309 .material-cost{font-size:clamp(10px,1.8dvh,14px);min-height:15px;max-height:37px;line-height:1.2}
+#workshopRoot.workshop-v309 #forgeGem{width:25px;height:25px}
+#workshopRoot.workshop-v309 .operation .primary{min-height:clamp(44px,8dvh,62px);max-width:420px;border-radius:5px!important;font-size:clamp(15px,2.5dvh,20px);letter-spacing:.15em;padding:8px 12px}
+#workshopRoot.workshop-v309 #operationNote{font-size:clamp(9px,1.6dvh,12px);line-height:1.2;min-height:12px;max-width:440px}
+#workshopRoot.workshop-v309 #status{width:100%;flex:none;min-height:2.35em;max-height:2.35em;overflow:hidden;white-space:normal;font-size:clamp(9px,1.5dvh,12px);line-height:1.15;text-align:center}
+#workshopRoot.workshop-v309 #resetMaterial{min-height:16px;font-size:clamp(9px,1.5dvh,12px)}
+#workshopRoot.workshop-v309 .inventory-panel{display:flex;flex-direction:column;gap:clamp(5px,1dvh,10px);padding-right:max(10px,env(safe-area-inset-right))}
+#workshopRoot.workshop-v309 .inventory-heading{display:flex;align-items:center;gap:8px;flex:none;min-height:30px}
+#workshopRoot.workshop-v309 .inventory-heading>div{min-width:0;flex:1}
+#workshopRoot.workshop-v309 .inventory-heading h2{text-align:left;font-size:clamp(13px,2.5dvh,22px);white-space:nowrap}
+#workshopRoot.workshop-v309 #equipmentCount{white-space:nowrap;font-size:clamp(9px,1.5dvh,12px)}
+#workshopRoot.workshop-v309 .pager{height:28px;gap:5px;flex:none}
+#workshopRoot.workshop-v309 .pager button{height:28px;min-width:26px;padding:0;font-size:20px;border-radius:4px}
+#workshopRoot.workshop-v309 .pager span{font-size:clamp(9px,1.5dvh,12px);white-space:nowrap}
+#workshopRoot.workshop-v309 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:3px;border-radius:5px;flex:none}
+#workshopRoot.workshop-v309 .tabs button{min-height:clamp(24px,4.5dvh,34px);padding:3px 1px;font-size:clamp(9px,1.7dvh,13px);border:0!important;border-radius:3px;transition:background .15s}
+#workshopRoot.workshop-v309 .inventory{display:grid;flex:1;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(3px,.75dvh,7px);min-height:0;overflow:hidden}
+#workshopRoot.workshop-v309 .item{position:relative;display:flex;flex-direction:column;min-height:0;padding:3px;gap:0;border-radius:5px!important;overflow:hidden;transition:background .15s,border-color .15s}
+#workshopRoot.workshop-v309 .item>.item-photo-v118{display:block;position:relative;flex:1;min-height:0;height:0;width:100%;max-width:none;padding:0;--item-header:12px!important;--item-footer:0px!important}
+#workshopRoot.workshop-v309 .item>span:last-child:not(.item-photo-v118){flex:none;padding:1px 1px 0;width:100%;font-size:clamp(8px,1.35dvh,11px);line-height:1.1;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#workshopRoot.workshop-v309 .item .item-enhancement-v269{top:0!important;right:1px!important;font-size:clamp(10px,1.7dvh,13px)!important;line-height:1!important;padding:0;font-weight:750!important}
+#workshopRoot.workshop-v309 .item .equipment-icon{border:0;filter:none;min-height:0}
+#workshopRoot.workshop-v309 .item-empty,#workshopRoot.workshop-v309 .material-empty{position:relative;min-width:0;min-height:0;border-radius:5px;overflow:hidden}
+#workshopRoot.workshop-v309 .item-empty:after,#workshopRoot.workshop-v309 .material-empty:after{content:'◇';position:absolute;inset:0;display:grid;place-items:center;font-size:17px;opacity:.25}
+#workshopRoot.workshop-v309 .combined-stones{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(27px,4.8dvh,35px) minmax(0,1fr);gap:5px;padding:5px max(10px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#workshopRoot.workshop-v309 .materials-head{display:flex;flex-direction:row;justify-content:flex-start;align-items:center;gap:clamp(8px,1.5vw,20px);min-height:0}
+#workshopRoot.workshop-v309 .materials-head h3{display:block;font:normal clamp(13px,2.2dvh,19px) Georgia,serif;white-space:nowrap}
+#workshopRoot.workshop-v309 .material-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:2px;border-radius:5px;width:clamp(220px,30vw,440px);flex:none}
+#workshopRoot.workshop-v309 .material-tabs button{min-height:clamp(24px,4.2dvh,30px);padding:3px 6px;border:0!important;font-size:clamp(10px,1.7dvh,13px);border-radius:3px}
+#workshopRoot.workshop-v309 .material-paging{display:flex;align-items:center;gap:7px;font-size:12px;flex:none}
+#workshopRoot.workshop-v309 .material-paging button{height:26px;min-width:26px;padding:0;font-size:20px;border-radius:4px}
+#workshopRoot.workshop-v309 .inventory-actions{display:flex;gap:6px;align-items:center;margin-left:auto;flex:none}
+#workshopRoot.workshop-v309 .inventory-actions button{padding:4px 8px;min-height:27px;font-size:clamp(10px,1.6dvh,12px);border-radius:4px;white-space:nowrap}
+#workshopRoot.workshop-v309 .combined-stones .stone-list{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:clamp(4px,.65vw,10px);width:100%;min-height:0}
+#workshopRoot.workshop-v309 .combined-stones .material-stone{display:grid;grid-template-rows:1.2em minmax(0,1fr) 1.1em;align-items:center;justify-items:center;padding:3px 2px;gap:1px;min-width:0;min-height:0;border-radius:5px}
+#workshopRoot.workshop-v309 .combined-stones .material-stone small{position:static;display:block;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:clamp(8px,1.5dvh,11px);font-weight:550;line-height:1.1;grid-row:1}
+#workshopRoot.workshop-v309 .combined-stones .material-stone img{grid-row:2;display:block;position:static;width:100%;height:100%;max-width:58px;min-height:0;object-fit:contain}
+#workshopRoot.workshop-v309 .combined-stones .material-stone .quantity{grid-row:3;position:static;max-width:100%;font-size:clamp(8px,1.45dvh,11px);font-weight:600;line-height:1.05;padding:0;white-space:nowrap}
+#workshopRoot.workshop-v309 .combined-stones .material-stone:disabled{opacity:.4}
+@layer workshop-v309{
+ #workshopRoot.workshop-v309 .game-shell{background:#edeef1!important}
+ #workshopRoot.workshop-v309 .top{background:linear-gradient(110deg,#35101e,#571d2b 53%,#211a2b)!important;border-bottom:1px solid #a78a57!important}
+ #workshopRoot.workshop-v309 .wallet-gem small{color:#d5c7be!important}
+ #workshopRoot.workshop-v309 .wallet-gem b{color:#fff1d2!important}
+ #workshopRoot.workshop-v309 .panel{background:linear-gradient(120deg,#ffffffed,#f5f5f4e8),url('assets/circus-v143/honed-marble.webp') center/cover!important;color:#302b36!important}
+ #workshopRoot.workshop-v309 .item-panel{border-top:3px solid #a45566!important;border-right:1px solid #dacdd0!important}
+ #workshopRoot.workshop-v309 .workshop-eyebrow{color:#9d4554!important}
+ #workshopRoot.workshop-v309 #itemName{color:#65303e!important}
+ #workshopRoot.workshop-v309 .art{background:radial-gradient(ellipse,#fff9,#e9e3e6aa)!important;border:1px solid #e3dadd!important}
+ #workshopRoot.workshop-v309 .stats li{border-color:#e6dfe1!important;color:#443b44!important}
+ #workshopRoot.workshop-v309 .stats li:nth-child(odd){background:#eee8eb88!important}
+ #workshopRoot.workshop-v309 .stats .sapphire-rate{color:#266894!important}
+ #workshopRoot.workshop-v309 .operation{background:radial-gradient(ellipse at 50% 40%,#123a58 0%,#0b2237 46%,#071423 100%)!important;border-top:3px solid #69bfe8!important;color:#e6eaf4!important;box-shadow:inset 1px 0 #78cfff30,inset -1px 0 #78cfff30!important}
+ #workshopRoot.workshop-v309 .forge-heading>span{color:#93bbd0!important}
+ #workshopRoot.workshop-v309 .forge-heading h2{color:#f2dfb2!important}
+ #workshopRoot.workshop-v309 .operation .primary{color:#1c2838!important;background:linear-gradient(100deg,#c7a066,#f7e0a9 49%,#c7a066)!important;border:1px solid #f0d6a2!important;box-shadow:inset 0 0 0 2px #8e703c55,0 4px 16px #0005!important}
+ #workshopRoot.workshop-v309 #materialInfo{color:#d3deeb!important}
+ #workshopRoot.workshop-v309 #operationNote{color:#a8bcd2!important}
+ #workshopRoot.workshop-v309 #status{color:#f3dba3!important}
+ #workshopRoot.workshop-v309 .inventory-panel{border-top:3px solid #9975bd!important;border-left:1px solid #dcd3e5!important}
+ #workshopRoot.workshop-v309 .inventory-panel .workshop-eyebrow{color:#846399!important}
+ #workshopRoot.workshop-v309 .inventory-heading h2{color:#573b6b!important}
+ #workshopRoot.workshop-v309 .tabs{background:#ece6f1!important;border:1px solid #dcd1e4!important}
+ #workshopRoot.workshop-v309 .tabs button{background:transparent!important;color:#715c82!important;box-shadow:none!important}
+ #workshopRoot.workshop-v309 .tabs button.active{background:#72518e!important;color:#fff!important;box-shadow:0 2px 5px #40274e26!important}
+ #workshopRoot.workshop-v309 .item{background:linear-gradient(135deg,#fff,#f1edf3)!important;border:1px solid #d6cddd!important;box-shadow:inset 0 1px #fff!important;color:#51445f!important}
+ #workshopRoot.workshop-v309 .item.selected{background:linear-gradient(135deg,#fff6e3,#e9dfee)!important;border:1px solid #9a75b3!important;outline:0;box-shadow:inset 0 0 0 1px #a58abb,0 0 8px #71508918!important}
+ #workshopRoot.workshop-v309 .item:enabled:hover{border-color:#8d6ba9!important}
+ #workshopRoot.workshop-v309 .item-empty{background:#e8e4ec66!important;border:1px solid #ddd5e3!important;color:#7d6894!important}
+ #workshopRoot.workshop-v309 .pager button{background:#efe9f3!important;border:1px solid #cfc0d9!important;color:#704b8c!important}
+ #workshopRoot.workshop-v309 .pager span{color:#715d81!important}
+ #workshopRoot.workshop-v309 .combined-stones{background:linear-gradient(100deg,#fcf7f0,#faf9f7 65%,#f4e9dc)!important;border-top:3px solid #c78851!important;color:#6e482e!important}
+ #workshopRoot.workshop-v309 .material-tabs{background:#eee3d6!important;border:1px solid #e0cfba!important}
+ #workshopRoot.workshop-v309 .material-tabs button{background:transparent!important;color:#805c3f!important}
+ #workshopRoot.workshop-v309 .material-tabs button.active{background:#99633c!important;color:#fff5e6!important}
+ #workshopRoot.workshop-v309 .material-paging{color:#805c3f!important}
+ #workshopRoot.workshop-v309 .material-paging button,#workshopRoot.workshop-v309 .inventory-actions button{background:#fffaf3!important;color:#805c3f!important;border:1px solid #d6bea1!important;box-shadow:none!important}
+ #workshopRoot.workshop-v309 .material-stone{background:#ffffffc7!important;border:1px solid #ddcdbb!important;color:#665142!important;box-shadow:none!important}
+ #workshopRoot.workshop-v309 .material-stone.chosen{background:#fff1d9!important;border:1px solid #ad7b45!important;outline:0;box-shadow:inset 0 0 0 1px #c59155!important}
+ #workshopRoot.workshop-v309 .material-stone img,#workshopRoot.workshop-v309 .material-stone small,#workshopRoot.workshop-v309 .material-stone .quantity{background:transparent!important;color:inherit!important}
+ #workshopRoot.workshop-v309 .material-empty{background:#ede5db66!important;border:1px solid #dfd3c4!important;color:#ac815c!important}
+}
+@media(max-height:540px){
+ #workshopRoot.workshop-v309 .layout{grid-template-columns:minmax(0,24fr) minmax(0,40fr) minmax(0,36fr)}
+ #workshopRoot.workshop-v309 .layout>.panel{padding-top:6px;padding-bottom:6px}
+ #workshopRoot.workshop-v309 .item-panel{gap:2px}
+ #workshopRoot.workshop-v309 .item-heading .workshop-eyebrow{display:none}
+ #workshopRoot.workshop-v309 #itemName{font-size:15px}
+ #workshopRoot.workshop-v309 .stats li{min-height:16px;padding:2px 3px;font-size:10px;grid-template-columns:minmax(0,1fr) 26px 27px}
+ #workshopRoot.workshop-v309 .socket{height:23px;font-size:8px}
+ #workshopRoot.workshop-v309 .inventory-heading{gap:4px;min-height:25px}
+ #workshopRoot.workshop-v309 .inventory-heading .workshop-eyebrow{display:none}
+ #workshopRoot.workshop-v309 .inventory-heading h2{font-size:13px}
+ #workshopRoot.workshop-v309 .pager{gap:3px;height:25px}
+ #workshopRoot.workshop-v309 .pager button{min-width:22px;height:25px}
+ #workshopRoot.workshop-v309 .inventory-panel{gap:4px}
+ #workshopRoot.workshop-v309 .inventory{gap:3px}
+ #workshopRoot.workshop-v309 .item{padding:2px}
+ #workshopRoot.workshop-v309 .item>.item-photo-v118{--item-header:9px!important}
+ #workshopRoot.workshop-v309 .item>span:last-child:not(.item-photo-v118){font-size:8px}
+ #workshopRoot.workshop-v309 .operation{gap:3px}
+ #workshopRoot.workshop-v309 .forge-heading{gap:2px}
+ #workshopRoot.workshop-v309 .forge-heading>span{font-size:8px}
+ #workshopRoot.workshop-v309 .forge-heading h2{font-size:17px}
+ #workshopRoot.workshop-v309 .combined-stones{gap:3px;padding-top:3px;padding-bottom:calc(4px + env(safe-area-inset-bottom))}
+ #workshopRoot.workshop-v309 .materials-head{gap:8px}
+ #workshopRoot.workshop-v309 .materials-head h3{font-size:13px}
+ #workshopRoot.workshop-v309 .combined-stones .material-stone{padding:2px 1px}
+}
+@media(max-width:740px){
+ #workshopRoot.workshop-v309 .top{gap:8px}
+ #workshopRoot.workshop-v309 .top>strong{font-size:12px;letter-spacing:0}
+ #workshopRoot.workshop-v309 .top>a{font-size:10px;padding-right:7px}
+ #workshopRoot.workshop-v309 #wallet{gap:5px}
+ #workshopRoot.workshop-v309 .wallet-gem{gap:2px}
+ #workshopRoot.workshop-v309 .wallet-gem svg{width:17px;height:17px}
+ #workshopRoot.workshop-v309 .wallet-gem small{font-size:8px}
+ #workshopRoot.workshop-v309 .wallet-gem b{font-size:9px}
+ #workshopRoot.workshop-v309 .layout>.panel{padding-left:6px;padding-right:6px}
+ #workshopRoot.workshop-v309 .item-panel{padding-left:max(6px,env(safe-area-inset-left))}
+ #workshopRoot.workshop-v309 .inventory-panel{padding-right:max(6px,env(safe-area-inset-right))}
+ #workshopRoot.workshop-v309 #equipmentCount{display:none}
+ #workshopRoot.workshop-v309 .inventory-heading h2{font-size:11px}
+ #workshopRoot.workshop-v309 .tabs button{font-size:8px}
+ #workshopRoot.workshop-v309 .stats li{font-size:8px;grid-template-columns:minmax(0,1fr) 22px 23px;gap:1px}
+ #workshopRoot.workshop-v309 .stat-title h3,#workshopRoot.workshop-v309 .emerald-heading{font-size:9px}
+ #workshopRoot.workshop-v309 .stat-title small{font-size:7px}
+ #workshopRoot.workshop-v309 .materials-head h3{display:none}
+ #workshopRoot.workshop-v309 .material-tabs{width:220px}
+ #workshopRoot.workshop-v309 .inventory-actions{gap:3px}
+ #workshopRoot.workshop-v309 .inventory-actions button{font-size:9px;padding:3px 5px}
+ #workshopRoot.workshop-v309 .material-paging{gap:3px;font-size:10px}
+ #workshopRoot.workshop-v309 .combined-stones .material-stone .quantity{font-size:7px}
+}
+@media(max-height:350px){
+ #workshopRoot.workshop-v309 .game-shell{grid-template-rows:36px minmax(0,1fr) calc(83px + env(safe-area-inset-bottom))}
+ #workshopRoot.workshop-v309 .art{max-height:22%;min-height:20px}
+ #workshopRoot.workshop-v309 .stats li{min-height:13px;padding:1px 2px}
+ #workshopRoot.workshop-v309 .socket{height:19px;font-size:7px;padding:2px}
+ #workshopRoot.workshop-v309 .forge-heading>span{display:none}
+ #workshopRoot.workshop-v309 .forge-stage{min-height:20px}
+ #workshopRoot.workshop-v309 #status{font-size:8px;min-height:2.3em}
+ #workshopRoot.workshop-v309 #operationNote{font-size:8px;min-height:9px}
+ #workshopRoot.workshop-v309 .material-cost{font-size:9px}
+ #workshopRoot.workshop-v309 .item>span:last-child:not(.item-photo-v118){display:none}
+ #workshopRoot.workshop-v309 .tabs button{min-height:22px}
+}
+@media(prefers-reduced-motion:reduce){#workshopRoot.workshop-v309 *{scroll-behavior:auto!important;transition:none!important}}
+/* Shared legacy icon rules set height:0 on inventory SVGs. Fill their photo wrapper. */
+#workshopRoot.workshop-v309 .item .item-photo-v118>.equipment-icon{left:2px!important;top:var(--item-header)!important;width:calc(100% - 4px)!important;height:calc(100% - var(--item-header) - var(--item-footer))!important;max-height:none!important;flex:none!important}
+#workshopRoot.workshop-v309 .forge-item-v309 .item-enhancement-v269,#workshopRoot.workshop-v309 .forge-shard .item-enhancement-v269{display:none!important}
+#workshopRoot.workshop-v309 .forge-item-v309 .item-photo-v118,#workshopRoot.workshop-v309 .forge-shard .item-photo-v118{--item-header:0px!important;--item-footer:0px!important}
+@media(max-height:350px){
+ #workshopRoot.workshop-v309 .sockets{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:2px}
+ #workshopRoot.workshop-v309 .socket{height:23px}
+ #workshopRoot.workshop-v309 .stat-title h3{font-size:8px;white-space:nowrap}
+ #workshopRoot.workshop-v309 .stat-title small{font-size:6px}
+ #workshopRoot.workshop-v309 .item-panel{gap:1px}
+ #workshopRoot.workshop-v309 #itemMeta{font-size:8px;line-height:1;flex:none}
+}
+#workshopRoot.workshop-v309 #status:empty{display:none}
+@media(max-height:540px){#workshopRoot.workshop-v309 .item>span:last-child:not(.item-photo-v118){display:none}}

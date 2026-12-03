@@ -1,0 +1,179 @@
+// Actual workshop DOM and assets. Account data and RPC transactions are isolated fixtures.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright'));
+const root=path.resolve(__dirname,'..'),out=process.env.LUDUS_TEST_OUTPUT||'/tmp/workshop-v309';
+const raw=fs.readFileSync(path.join(root,'gelistirmeler.html'),'utf8'),context=vm.createContext({});
+vm.runInContext(raw.slice(raw.indexOf('var LudusItemSystem ='),raw.indexOf('if(typeof module!==')),context);
+const rules=context.LudusItemSystem;
+const items=['legs','weapon','shield','helmet','chest','gloves'].flatMap(kind=>Array.from({length:41},(_,n)=>({
+ id:kind+'-'+n,kind,model:kind==='weapon'?'gladius':kind==='shield'?'round':kind==='helmet'?'roman':kind,
+ enhancement:n===0?9:n===1?10:n===2?15:0,stat_version:10,natural_rule_version:2,natural_stats:rules.baseStats(kind),
+ natural_percentages:Object.fromEntries(rules.statsFor(kind).map((s,i)=>[s.key,[30,30,0,10,20,0][i]])),
+ emeralds:n===1?[9,11,13,4].map(id=>({id,value:100})):[],equipped_by:null,locked_battle_id:null
+})));
+async function layout(page,label){
+ const failures=await page.evaluate(()=>{
+  const visible=e=>e.getClientRects().length&&!e.closest('[hidden]');
+  const bad=[...document.querySelectorAll('.game-shell,.top,.workspace,.layout,.item-panel,.operation,.inventory-panel,#inventory,#materialsPanel,.materials-head,#usableMaterials,.material-cost,.stats,.sockets')].filter(visible).flatMap(e=>{
+   const r=e.getBoundingClientRect();return e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2||r.left<-.5||r.top<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5?[{element:e.id||e.className,client:[e.clientWidth,e.clientHeight],scroll:[e.scrollWidth,e.scrollHeight],rect:[r.left,r.top,r.right,r.bottom]}]:[];
+  });
+  for(const id of['enhance','openPouch','openCombatInfo','previousItems','nextItems','previousMaterials','nextMaterials']){
+   const e=document.getElementById(id),r=e.getBoundingClientRect();if(!visible(e)||r.width<=0||r.height<18||r.right>innerWidth+.5||r.bottom>innerHeight+.5)bad.push({unreachable:id});
+  }
+  const cards=[...document.querySelectorAll('#inventory button.item')];
+  for(const card of cards){
+   const icon=card.querySelector('.equipment-icon'),r=icon?.getBoundingClientRect();
+   if(!r||r.width<=0||r.height<=0)bad.push({invisibleEquipmentImage:card.title,rect:r?[r.width,r.height]:null});
+   if(icon){const art=icon.querySelector('image');if(art){const a=art.getBoundingClientRect();if(a.width<=0||a.height<=0)bad.push({invisibleImageContent:card.title});}}
+  }
+  const cta=document.getElementById('enhance').getBoundingClientRect();if(cta.height<44||cta.width<130)bad.push({smallAction:[cta.width,cta.height]});return bad;
+ });
+ assert.deepEqual(failures,[],label+' content and controls fit');
+ const geometry=await page.evaluate(()=>{
+  const positions=[...document.querySelectorAll('#inventory > *')].map(e=>e.getBoundingClientRect()),distinct=values=>new Set(values.map(v=>Math.round(v))).size;
+  const stones=[...document.querySelectorAll('#usableMaterials > *')].map(e=>e.getBoundingClientRect());
+  const r=s=>document.querySelector(s).getBoundingClientRect(),forge=r('.operation'),stats=r('.item-panel'),inventory=r('.inventory-panel'),dock=r('#materialsPanel');
+  return {inventoryColumns:distinct(positions.map(r=>r.left)),inventoryRows:distinct(positions.map(r=>r.top)),stoneColumns:distinct(stones.map(r=>r.left)),stoneRows:distinct(stones.map(r=>r.top)),forgeWiderThanStats:forge.width>stats.width,panelsOrdered:stats.right<=forge.left+1&&forge.right<=inventory.left+1,dockBelow:dock.top>=inventory.bottom-1};
+ });
+ assert.deepEqual(geometry,{inventoryColumns:4,inventoryRows:5,stoneColumns:10,stoneRows:1,forgeWiderThanStats:true,panelsOrdered:true,dockBelow:true},label+' four-zone geometry');
+}
+async function main(){
+ fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
+ const page=await browser.newPage({viewport:{width:1536,height:706},hasTouch:true}),errors=[];let safe=false;page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(items=>{
+  const user={id:'00000000-0000-4000-8000-000000000001'},account={ludus_name:'Tırman',gold:1111119,diamonds:1000998,sapphires:777777,rubies:888888};
+  const stones=['sapphire','emerald','ruby'].flatMap(family=>Array.from({length:family==='ruby'?4:family==='emerald'?15:18},(_,i)=>({family,stone_id:i+1,quantity:1000000+i+1})));
+  // Preserve the simulated server across one reload for a lost destruction response.
+  const replaySeed=JSON.parse(localStorage.getItem('forge-fixture-replay')||'null');
+  if(replaySeed){items.splice(0,items.length,...replaySeed.items);Object.assign(account,replaySeed.account);stones.splice(0,stones.length,...replaySeed.stones);}
+  window.fixtureItems=items;window.fixtureAccount=account;window.fixtureStones=stones;window.calls=[];window.upgradeMode='success';window.upgradeResults=replaySeed?.results||{};window.releaseUpgrade=null;window.itemReads=[];window.fixtureUser=user;window.authHandlers=[];
+  window.fixtureClient={auth:{getUser:async()=>({data:{user:window.fixtureUser}}),onAuthStateChange:fn=>{authHandlers.push(fn);return{data:{subscription:{unsubscribe(){}}}}}},rpc:async(name,args)=>{
+   calls.push({name,args:structuredClone(args)});
+   if(name==='ludus_smith_preview_v288'){
+    const item=items.find(i=>i.id===args.p_item);let base;try{base=args.p_action==='enhance'?LudusItemSystem.enhancementChance(item,args.p_stone):.6/365.6;}catch(error){return{error:{message:error.message}};}
+    return{data:{action:args.p_action,item_id:item.id,base_chance:base,chance:base,general_bonus:0,conditional_bonus:0,bonus:0,effective_bonus:0,series:{next_attempt:1,completed:0,low_streak:0},applied:[],...(args.p_action==='enhance'?{}:{quality_distribution:LudusItemSystem.percentageChances.map(p=>({value:p.value,probability:p.chance/100}))})}};
+   }
+   if(name!=='ludus_upgrade_item_v10')return{data:{friends:[]}};
+   await new Promise(resolve=>{window.releaseUpgrade=resolve;});
+   if(upgradeMode==='network')return{error:{code:'08006',message:'Test bağlantı kesintisi'}};
+   if(!upgradeResults[args.p_request]){
+    const item=items.find(i=>i.id===args.p_item);let result;
+    if(args.p_action==='enhance'){
+     account.diamonds--;
+     if(upgradeMode==='destroyed'||upgradeMode==='networkAfterDestroy'){items.splice(items.indexOf(item),1);result={action:'enhance',success:false,destroyed:true,plus:item.enhancement};}
+     else if(upgradeMode==='TENAX'||upgradeMode==='VESPER'){
+      if(upgradeMode==='VESPER')item.enhancement=4;
+      const gem=stones.find(s=>s.family==='ruby'&&s.stone_id===args.p_stone);if(gem)gem.quantity--;
+      result={action:'enhance',success:false,destroyed:false,protection:upgradeMode,plus:item.enhancement};
+     }else if(upgradeMode==='failed')result={action:'enhance',success:false,destroyed:false,plus:item.enhancement};
+     else{item.enhancement++;result={action:'enhance',success:true,destroyed:false,plus:item.enhancement};}
+    }else{
+     stones.find(s=>s.family===args.p_action&&s.stone_id===args.p_stone).quantity--;
+     if(args.p_action==='sapphire')item.natural_percentages[LudusItemSystem.stone('sapphire',args.p_stone).stat]=50;
+     else{const existing=item.emeralds.find(s=>s.id===args.p_stone);if(existing)existing.value=50;else item.emeralds.push({id:args.p_stone,value:50});}
+     result={action:args.p_action,percentage:50};
+    }
+    upgradeResults[args.p_request]=result;
+   }
+   if(upgradeMode==='networkAfterCommit'||upgradeMode==='networkAfterDestroy')return{error:{code:'08006',message:'Test: cevap kayboldu, işlem sunucuda tamamlandı'}};
+   return{data:structuredClone(upgradeResults[args.p_request])};
+  },from:table=>{const query={select(){return this},eq(){return this},order(){return this},single(){return this},then(a,b){
+   if(table==='ludus_items')itemReads.push({at:performance.now(),state:document.querySelector('.forge-stage')?.dataset.forgeState,item:document.getElementById('itemName')?.textContent});
+   const data=table==='ludus_accounts'?account:table==='ludus_items'?items:table==='ludus_stones'?stones:[];
+   return Promise.resolve({data:structuredClone(data)}).then(a,b);
+  }};return query;}};
+ },items);
+ const adapt=text=>safe?text.replace(/env\(safe-area-inset-(left|right|top|bottom)\)/g,(_,side)=>({left:'59px',right:'59px',top:'0px',bottom:'21px'})[side]):text;
+ await page.route('**/*',async route=>{
+  const url=new URL(route.request().url());if(url.hostname!=='ludus.test')return route.abort();const file=decodeURIComponent(url.pathname.slice(1));
+  if(file==='gelistirmeler.html')return route.fulfill({contentType:'text/html',body:adapt(raw.replaceAll('LudusClient.create(ARENA_SUPABASE_CONFIG.url,ARENA_SUPABASE_CONFIG.publishableKey)','window.fixtureClient'))});
+  if(file.startsWith('assets/runtime/'))return route.fulfill({contentType:'text/javascript',body:''});
+  const local=path.resolve(root,file);if(!local.startsWith(root+path.sep)||!fs.existsSync(local)||!fs.statSync(local).isFile())return route.fulfill({status:404,body:''});
+  return route.fulfill({contentType:file.endsWith('.css')?'text/css':file.endsWith('.js')?'text/javascript':file.endsWith('.webp')?'image/webp':file.endsWith('.svg')?'image/svg+xml':'application/octet-stream',body:file.endsWith('.css')?adapt(fs.readFileSync(local,'utf8')):fs.readFileSync(local)});
+ });
+ const ready=()=>page.waitForFunction(()=>!document.getElementById('enhance').disabled&&document.querySelector('.operation').getAttribute('aria-busy')!=='true');
+ const settled=()=>page.waitForFunction(()=>document.querySelector('.operation').getAttribute('aria-busy')==='false'&&document.getElementById('enhance').textContent!=='İŞLENİYOR…');
+ const reset=async()=>{if(await page.locator('#resetMaterial').isVisible())await page.locator('#resetMaterial').click();};
+ const select=async(category,index=0)=>{await reset();await page.locator('#itemTabs').getByRole('button',{name:category,exact:true}).click();await page.locator('#inventory button.item').nth(index).click();};
+ const wallet=()=>page.locator('#wallet').evaluate(el=>[...el.querySelectorAll('[aria-label]')].filter(e=>/^(Elmas|Safir|Zümrüt|Yakut):/.test(e.getAttribute('aria-label'))).map(e=>({label:e.getAttribute('aria-label').split(':')[0],count:Number(e.textContent.replace(/\D/g,''))})));
+ const expectedWallet=()=>page.evaluate(()=>[{label:'Elmas',count:fixtureAccount.diamonds},...[["sapphire","Safir"],["emerald","Zümrüt"],["ruby","Yakut"]].map(([family,label])=>({label,count:fixtureStones.filter(s=>s.family===family).reduce((n,s)=>n+s.quantity,0)}))]);
+ const transact=async(mode,expected,expectedText)=>{
+  const before=await page.evaluate(()=>({reads:itemReads.length,name:document.getElementById('itemName').textContent,diamonds:fixtureAccount.diamonds,calls:calls.filter(c=>c.name==='ludus_upgrade_item_v10').length}));
+  await page.evaluate(mode=>{upgradeMode=mode;releaseUpgrade=null;},mode);await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
+  assert.equal(await page.locator('#enhance').isDisabled(),true,mode+' locks transaction');assert.equal(await page.locator('#inventory button.item:enabled').count(),0,mode+' cannot change equipment during transaction');await page.evaluate(()=>{document.getElementById('enhance').click();releaseUpgrade();});
+  if(expected){
+   await page.waitForFunction(expected=>document.querySelector('.forge-stage').dataset.forgeState===expected,expected);
+   assert.equal(await page.evaluate(()=>itemReads.length),before.reads,mode+' result appears before inventory reload');
+   assert.equal(await page.locator('#itemName').textContent(),before.name,mode+' animates attempted selection');
+   assert.equal(await page.locator('#enhance').isDisabled(),true,mode+' reveal cannot submit again');
+  }
+  if(mode==='networkAfterCommit'||mode==='networkAfterDestroy'||mode==='network')await page.waitForFunction(()=>document.getElementById('enhance').textContent==='İŞLEMİ TAMAMLA');else await settled();
+  if(expectedText)assert.match(await page.locator('#status').textContent(),expectedText,mode+' authoritative feedback');
+  assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').length),before.calls+1,mode+' double tap emits one RPC');return before;
+ };
+ try{
+  await page.goto('https://ludus.test/gelistirmeler.html');await ready();assert.deepEqual(await wallet(),await expectedWallet(),'wallet order and actual typed totals, no legacy duplication');
+  for(const[width,height]of[[1536,706],[1440,900],[874,402],[852,393],[667,375],[568,320]]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(60);await select('Bacaklık');await page.locator('#openSafir').click();
+   assert.equal(await page.locator('#inventory > *').count(),20);assert.equal(await page.locator('#inventory button.item').count(),20);await layout(page,width+'x'+height);
+   await page.locator('#nextItems').click();assert.equal(await page.locator('#inventory button.item').count(),20);await page.locator('#nextItems').click();assert.equal(await page.locator('#inventory button.item').count(),1);assert.equal(await page.locator('#nextItems').isDisabled(),true);assert.equal(await page.locator('#inventory > *').count(),20,'last page retains all cells');await page.locator('#previousItems').click();await page.locator('#previousItems').click();
+   for(const index of[0,1,2]){
+    await page.locator('#inventory button.item').nth(index).click();
+    const centered=await page.locator('#levelBadge').evaluate(e=>{const b=e.getBoundingClientRect(),s=e.closest('.forge-stage').getBoundingClientRect();return !!e.querySelector('svg')&&Math.abs((b.left+b.right-s.left-s.right)/2)<2&&b.left>=s.left&&b.right<=s.right;});
+    assert.equal(centered,true,width+' centered unclipped +'+[9,10,15][index]);
+   }
+   await page.screenshot({path:path.join(out,'forge-'+width+'.png')});
+  }
+  await page.setViewportSize({width:1536,height:706});
+  for(const category of['Silah','Kalkan','Miğfer','Zırh','Omuzluk','Bacaklık']){
+   await select(category);await page.locator('#openSafir').click();let enabled=0,seen=0;
+   do{assert.equal(await page.locator('#usableMaterials > *').count(),10);seen+=await page.locator('#usableMaterials > button').count();enabled+=await page.locator('#usableMaterials > button:enabled').count();if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);
+   assert.equal(seen,18,category+' all sapphire types');assert.equal(enabled,6,category+' only compatible sapphires enabled');
+  }
+  for(const[id,total]of[['openEmeraldStrip',15],['openRuby',4]]){
+   await page.locator('#'+id).click();let seen=0;do{assert.equal(await page.locator('#usableMaterials > *').count(),10);seen+=await page.locator('#usableMaterials > button').count();await layout(page,id+' page');if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);assert.equal(seen,total,id+' complete catalog');
+  }
+  await select('Bacaklık',1);await page.locator('.socket').first().click();assert.match(await page.locator('#materialInfo').textContent(),/Minimum Hasarı Maksimuma Yaklaştırma/);assert.equal(await page.locator('#enhance').textContent(),'YÜZDEYİ YENİLE');await layout(page,'filled sockets and long selected gem');
+  safe=true;await page.setViewportSize({width:874,height:402});await page.reload();await ready();await layout(page,'iPhone safe areas');await page.screenshot({path:path.join(out,'forge-safe.png')});
+  safe=false;await page.setViewportSize({width:1536,height:706});await page.reload();await ready();await select('Bacaklık');
+  const success=await transact('success','success',/başarılı.*\+10/i);assert.equal(await page.locator('#enhancement').textContent(),'+10');assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),success.diamonds-1);assert.deepEqual(await wallet(),await expectedWallet());
+  await transact('failed','failed',/başarısız/i);assert.equal(await page.locator('#enhancement').textContent(),'+10');
+  await page.locator('#openRuby').click();await page.locator('#usableMaterials > button').filter({hasText:'TENAX'}).click();await transact('TENAX','protected',/TENAX/);assert.equal(await page.locator('#enhancement').textContent(),'+10');
+  await page.locator('#usableMaterials > button').filter({hasText:'VESPER'}).click();await transact('VESPER','protected',/VESPER/);assert.equal(await page.locator('#enhancement').textContent(),'+4');await reset();
+  await select('Bacaklık',2);await transact('destroyed','destroyed',/yok oldu/);assert.equal(await page.evaluate(()=>fixtureItems.some(i=>i.id==='legs-2')),false);assert.notEqual(await page.locator('#enhancement').textContent(),'+15');
+  await select('Bacaklık');const lost=await transact('networkAfterCommit',null,/cevap|cevabı/i);assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),lost.diamonds-1);
+  const key=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request);await transact('success','success',/başarılı/i);
+  assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request),key,'lost-response retry preserves UUID');assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),lost.diamonds-1,'lost-response retry charged exactly once');assert.deepEqual(await wallet(),await expectedWallet());
+  await page.locator('#openSafir').click();while(await page.locator('#usableMaterials > button:enabled').count()===0)await page.locator('#nextMaterials').click();await page.locator('#usableMaterials > button:enabled').first().click();
+  await transact('success','infused',/Yeni Safir.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'sapphire transaction refreshes header');
+  await page.locator('#openEmeraldStrip').click();await page.locator('#usableMaterials > button:enabled').first().click();await transact('success','infused',/Yeni Zümrüt.*%50/);assert.deepEqual(await wallet(),await expectedWallet(),'emerald transaction refreshes header');await reset();
+  // Reload after the server destroyed an item but the response was lost. The replay
+  // must not put the next inventory item into the destruction effect or debit twice.
+  await select('Bacaklık',1);const lostDestruction=await transact('networkAfterDestroy',null,/cevap/i);
+  const destroyedRequest=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args);
+  await page.evaluate(()=>localStorage.setItem('forge-fixture-replay',JSON.stringify({items:fixtureItems,account:fixtureAccount,stones:fixtureStones,results:upgradeResults})));
+  await page.reload();await ready();
+  assert.equal(await page.locator('#enhance').textContent(),'İŞLEMİ TAMAMLA');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false','missing pending item does not select its successor');assert.equal(await page.locator('#inventory .item.selected').count(),0);
+  await transact('success','destroyed',/yok oldu/);
+  assert.deepEqual(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args),destroyedRequest,'reload preserves the exact pending request');
+  assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),lostDestruction.diamonds-1,'destruction replay does not debit again');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'true','remaining item is selected after the result');
+  await page.evaluate(()=>localStorage.removeItem('forge-fixture-replay'));
+  await page.emulateMedia({reducedMotion:'reduce'});await transact('failed',null,/başarısız/i);assert.equal(await page.locator('#levelBadge').evaluate(e=>getComputedStyle(e).animationName),'none');
+  // A late response for a signed-out owner must not restore their items or balances.
+  await page.evaluate(()=>{upgradeMode='success';releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
+  const readsBeforeSignout=await page.evaluate(()=>itemReads.length);
+  await page.evaluate(()=>{fixtureUser=null;for(const fn of authHandlers)fn('SIGNED_OUT',null);});
+  assert.equal(await page.locator('#inventory button.item').count(),0,'signout clears account inventory');assert.equal(await page.locator('#enhance').isDisabled(),true,'signout disables upgrade');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false');
+  await page.evaluate(async()=>{releaseUpgrade();await new Promise(resolve=>setTimeout(resolve,80));});
+  assert.equal(await page.evaluate(()=>itemReads.length),readsBeforeSignout,'late result cannot reload old owner');assert.equal(await page.locator('#inventory button.item').count(),0);assert.equal(await page.locator('#wallet').textContent().then(s=>/1\.000|18\.000/.test(s)),false,'old balances stay cleared');
+  // A subsequent sign-in from owner=null must reload the new account normally.
+  await page.evaluate(()=>{
+   fixtureUser={id:'00000000-0000-4000-8000-000000000002'};fixtureAccount.ludus_name='Yeni Ludus';fixtureAccount.diamonds=4242;
+   const next={...fixtureItems.find(i=>i.kind==='weapon'),id:'new-owner-item',enhancement:6};fixtureItems.splice(0,fixtureItems.length,next);fixtureStones.forEach(s=>{s.quantity=2;});
+   for(const fn of authHandlers)fn('SIGNED_IN',{user:fixtureUser});
+  });
+  await ready();assert.ok(await page.evaluate(()=>itemReads.length>1));assert.equal(await page.locator('#inventory button.item').count(),1,'signed-in account inventory loaded');assert.equal(await page.locator('#enhancement').textContent(),'+6');assert.deepEqual(await wallet(),await expectedWallet(),'signed-in account balances loaded');
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,centeredLevels:[9,10,15],safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,pageErrors:0}));
+ }catch(error){await page.screenshot({path:path.join(out,'forge-failure.png')});throw error;}finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

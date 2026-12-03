@@ -308,11 +308,13 @@
       "paths": [
         "ludus-combat-values-*",
         "upgrades-layout-*",
+        "upgrades-forge-*",
         "gelistirmeler.html",
         "ludus-workshop-art-*",
         "assets/workshop-*/*",
         "tests/combat-values-*",
-        "tests/upgrades-layout-*"
+        "tests/upgrades-layout-*",
+        "tests/upgrades-forge-*"
       ]
     },
     {
