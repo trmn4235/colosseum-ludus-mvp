@@ -228,7 +228,7 @@
   }
 
   body[data-roman-screen="savas"] #modePage [data-arena-panel="multi"] .arena-choice {
-    grid-template-rows: minmax(0, 1fr) 112px clamp(32px, 6.2dvh, 44px) !important;
+    grid-template-rows: minmax(0, 1fr) 132px clamp(32px, 6.2dvh, 44px) !important;
   }
 
   body[data-roman-screen="savas"] #modePage .arena-choice {
