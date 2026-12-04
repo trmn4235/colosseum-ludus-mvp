@@ -176,17 +176,22 @@ async function main(){
     const started=forgeTimeline.find(e=>e.state==='working'),revealed=forgeTimeline.find(e=>e.state===expected);
     const gleamStyle=gleam&&getComputedStyle(gleam),frames=gleam?.getAnimations().flatMap(a=>a.effect?.getKeyframes()||[])||[];
     const maskHeight=parseFloat(gleamStyle?.maskSize.split(' ')[1]||'100');
-    const maskY=frames.map(f=>f.maskPosition||f.webkitMaskPosition).filter(Boolean).map(p=>parseFloat(p.split(' ')[1]));
+    const maskY=frames.map(f=>{
+     const y=f.maskPositionY??f.webkitMaskPositionY;
+     if(y!=null)return parseFloat(y);
+     const position=f.maskPosition||f.webkitMaskPosition;
+     return position?parseFloat(position.trim().split(/\s+/)[1]):NaN;
+    }).filter(Number.isFinite);
     // Percentage mask positions move inversely when the mask is taller than its item.
     const gleamDownward=maskY.length>1&&(100-maskHeight)*(maskY.at(-1)-maskY[0])>0;
     return {elapsed:revealed&&started?revealed.at-started.at:null,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,
-     gleamAnimated:!!gleam&&getComputedStyle(gleam).animationName!=='none',gleamDownward,
+     gleamAnimated:!!gleam&&getComputedStyle(gleam).animationName!=='none',gleamDownward,gleamDirection:{maskSize:gleamStyle?.maskSize,maskHeight,maskY,frames},
      itemOpacity:Number(getComputedStyle(item).opacity),shards:stage.querySelectorAll('.forge-shard').length};
    },expected);
    if(!visual.reduced)assert.ok(visual.elapsed>=2850,mode+' working phase is at least 2900 ms (50 ms timer tolerance), observed '+visual.elapsed);
    if(expected==='success'){
     assert.equal(visual.gleamAnimated,!visual.reduced,mode+' success sweeps light over the equipment');
-    if(!visual.reduced)assert.equal(visual.gleamDownward,true,mode+' light travels from the top of the item toward its base');
+    if(!visual.reduced)assert.equal(visual.gleamDownward,true,mode+' light travels from the top of the item toward its base: '+JSON.stringify(visual.gleamDirection));
    }
    if(expected==='destroyed'){assert.equal(visual.itemOpacity,0,mode+' item is absent while smoke clears');assert.equal(visual.shards,0,mode+' no item fragments emerge from smoke');}
 
