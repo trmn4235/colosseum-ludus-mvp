@@ -63,6 +63,8 @@ jobs:
         run: |
           node tests/login-intro-first-tap-v314.cjs
           LUDUS_WEBKIT_TEST=1 node tests/login-intro-first-tap-v314.cjs
+      - name: Recover a stalled first Ludus entry without restarting the app
+        run: node tests/login-entry-navigation-v314.cjs
       - name: Arena cards and marketplace selection
         if: ${{ !cancelled() && steps.fixtures.outcome == 'success' }}
         run: |
