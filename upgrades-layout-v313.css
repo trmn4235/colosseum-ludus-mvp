@@ -30,7 +30,7 @@
 #workshopRoot.workshop-v313 .stat-title h3,#workshopRoot.workshop-v313 .emerald-heading{font:400 clamp(11px,2.05dvh,17px)/1.1 Georgia,serif}
 #workshopRoot.workshop-v313 .stat-title small{font:400 clamp(10px,1.8dvh,15px)/1.1 Georgia,serif}
 #workshopRoot.workshop-v313 .stats{flex:none}
-#workshopRoot.workshop-v313 .stats li{grid-template-columns:minmax(0,1fr) 2.5em 2.4em;gap:3px;min-height:clamp(14px,3dvh,26px);padding:2px 1px;font:400 clamp(9px,1.85dvh,15px)/1.15 var(--ws-font)}
+#workshopRoot.workshop-v313 .stats li{grid-template-columns:minmax(0,1fr) 3.6em 3em;gap:3px;min-height:clamp(14px,3dvh,26px);padding:2px 1px;font:400 clamp(9px,1.85dvh,15px)/1.15 var(--ws-font)}
 #workshopRoot.workshop-v313 .stats strong{font-weight:400}
 #workshopRoot.workshop-v313 .stats .sapphire-rate{font-size:1em}
 #workshopRoot.workshop-v313 .emerald-heading{padding:3px 1px;border-bottom:1px solid #c6b99b65;margin:1px 0 0}
@@ -140,7 +140,7 @@
  #workshopRoot.workshop-v313 .stat-title{padding-bottom:2px}
  #workshopRoot.workshop-v313 .stat-title h3,#workshopRoot.workshop-v313 .emerald-heading{font-size:10px}
  #workshopRoot.workshop-v313 .stat-title small{font-size:9px}
- #workshopRoot.workshop-v313 .stats li{font-size:clamp(8px,1.25vw,11px);min-height:14px;padding:1px;gap:2px;grid-template-columns:minmax(0,1fr) 2.2em 2.2em}
+ #workshopRoot.workshop-v313 .stats li{font-size:clamp(8px,1.25vw,11px);min-height:14px;padding:1px;gap:2px;grid-template-columns:minmax(0,1fr) 3.6em 3em}
  #workshopRoot.workshop-v313 .sockets{gap:3px}
  #workshopRoot.workshop-v313 .socket{height:22px;padding:2px 4px;font-size:9px}
  #workshopRoot.workshop-v313 .inventory-heading{min-height:22px;gap:3px;padding-bottom:3px}
