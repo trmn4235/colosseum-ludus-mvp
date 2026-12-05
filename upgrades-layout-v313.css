@@ -123,7 +123,7 @@
  #workshopRoot.workshop-v313 :is(.gem-grid,.pouch-aside){background:#07111d!important;border-color:#8092a570!important}
  #workshopRoot.workshop-v313 .gem-slot{background:radial-gradient(#263d57,#081321)!important;border-color:#8092a570!important}
  #workshopRoot.workshop-v313 .gem-slot.chosen{outline:2px solid #84c8ff!important;box-shadow:inset 0 0 12px #3081cc88!important}
- #workshopRoot.workshop-v313 :is(.gem-tabs button,#closePouch){background:#14273a!important;color:#eee4cf!important;border-color:#8092a5!important}
+ #workshopRoot.workshop-v313 .gem-tabs button,#workshopRoot.workshop-v313 #closePouch{background:#14273a!important;color:#eee4cf!important;border-color:#8092a5!important}
  #workshopRoot.workshop-v313 .gem-tabs .active{background:#204d7a!important;color:white!important}
  #workshopRoot.workshop-v313 :is(.gem-note,.gem-detail){color:#c3cedb!important}
  #workshopRoot.workshop-v313 #useGem{background:linear-gradient(#214871,#10273f)!important;color:#eee4cf!important;border-color:#b2b4ac!important}
