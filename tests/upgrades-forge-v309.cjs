@@ -69,6 +69,30 @@ async function workingEffects(page,label){
  assert.equal(effects.scene,'smithing',label+' smithing scene mounted');assert.equal(effects.state,'working',label+' neutral working state while RPC held');assert.deepEqual(effects.missing,[]);assert.equal(effects.anvilVisible,true);assert.equal(effects.hammers,1,label+' single large hammer');
  if(effects.hasItem)for(const effect of effects.motion)assert.equal(effect.animated,!effects.reduced,label+' '+effect.selector+' respects motion preference');
 }
+// The selected equipment and selected material must remain easy to locate in
+// their separate grids, including at phone sizes and after changing selection.
+async function selectionAppearance(page,label){
+ const result=await page.evaluate(()=>{
+  const inspect=(selectedSelector,peerSelector)=>{
+   const selected=[...document.querySelectorAll(selectedSelector)],peer=document.querySelector(peerSelector);
+   if(selected.length!==1||!peer)return {count:selected.length,missingPeer:!peer};
+   const element=selected[0],a=getComputedStyle(element),b=getComputedStyle(peer),r=element.getBoundingClientRect();
+   const edge=style=>[style.borderTopColor,style.borderRightColor,style.borderBottomColor,style.borderLeftColor].join('|');
+   return {count:selected.length,visible:r.width>0&&r.height>0&&a.visibility==='visible'&&Number(a.opacity)>0,
+    edge:edge(a),differentEdge:edge(a)!==edge(b)||a.outlineColor!==b.outlineColor,
+    additionalEmphasis:a.boxShadow!=='none'&&a.boxShadow!==b.boxShadow||parseFloat(a.outlineWidth)>0};
+  };
+  return {equipment:inspect('#inventory .item[aria-pressed="true"]','#inventory .item[aria-pressed="false"]'),
+   stone:inspect('#usableMaterials .material-stone[aria-pressed="true"]','#usableMaterials .material-stone[aria-pressed="false"]:enabled')};
+ });
+ for(const[kind,state]of Object.entries(result)){
+  assert.equal(state.count,1,label+' one selected '+kind);
+  assert.equal(state.visible,true,label+' selected '+kind+' is visible');
+  assert.equal(state.differentEdge,true,label+' selected '+kind+' has a distinct edge');
+  assert.equal(state.additionalEmphasis,true,label+' selected '+kind+' has additional visual emphasis');
+ }
+ assert.equal(result.equipment.edge,result.stone.edge,label+' equipment and material share the selection treatment');
+}
 async function layout(page,label){
  const failures=await page.evaluate(()=>{
   const visible=e=>e.getClientRects().length&&!e.closest('[hidden]');
@@ -91,9 +115,9 @@ async function layout(page,label){
   const positions=[...document.querySelectorAll('#inventory > *')].map(e=>e.getBoundingClientRect()),distinct=values=>new Set(values.map(v=>Math.round(v))).size;
   const stones=[...document.querySelectorAll('#usableMaterials > *')].map(e=>e.getBoundingClientRect());
   const r=s=>document.querySelector(s).getBoundingClientRect(),forge=r('.operation'),stats=r('.item-panel'),inventory=r('.inventory-panel'),dock=r('#materialsPanel');
-  return {inventoryColumns:distinct(positions.map(r=>r.left)),inventoryRows:distinct(positions.map(r=>r.top)),stoneColumns:distinct(stones.map(r=>r.left)),stoneRows:distinct(stones.map(r=>r.top)),forgeWiderThanStats:forge.width>stats.width,panelsOrdered:stats.right<=forge.left+1&&forge.right<=inventory.left+1,dockBelow:dock.top>=inventory.bottom-1};
+  return {inventoryColumns:distinct(positions.map(r=>r.left)),inventoryRows:distinct(positions.map(r=>r.top)),stoneColumns:distinct(stones.map(r=>r.left)),stoneRows:distinct(stones.map(r=>r.top)),forgeWiderThanStats:forge.width>stats.width,sidePanelsSymmetric:Math.abs(stats.width-inventory.width)<2,panelsOrdered:stats.right<=forge.left+1&&forge.right<=inventory.left+1,dockBelow:dock.top>=inventory.bottom-1};
  });
- assert.deepEqual(geometry,{inventoryColumns:4,inventoryRows:5,stoneColumns:10,stoneRows:1,forgeWiderThanStats:true,panelsOrdered:true,dockBelow:true},label+' four-zone geometry');
+ assert.deepEqual(geometry,{inventoryColumns:4,inventoryRows:5,stoneColumns:12,stoneRows:1,forgeWiderThanStats:true,sidePanelsSymmetric:true,panelsOrdered:true,dockBelow:true},label+' four-zone geometry');
  await forgeLayout(page,label);
 }
 async function main(){
@@ -224,17 +248,18 @@ async function main(){
    }
    await page.screenshot({path:path.join(out,'forge-'+width+'.png')});
    await page.locator('#openEmeraldStrip').click();await page.locator('#usableMaterials > button:enabled').first().click();
+   await selectionAppearance(page,width+' selected equipment and stone');
    await forgeLayout(page,width+' selected stone',{expectReset:true});await page.locator('#resetMaterial').focus();assert.equal(await page.evaluate(()=>document.activeElement.id),'resetMaterial','reset icon is keyboard reachable');await reset();
    assert.equal(await page.locator('#resetMaterial').isHidden(),true);assert.equal(await page.locator('#enhance').textContent(),'GELİŞTİR');
   }
   await page.setViewportSize({width:1536,height:706});
   for(const category of['Silah','Kalkan','Miğfer','Zırh','Omuzluk','Bacaklık']){
    await select(category);await page.locator('#openSafir').click();let enabled=0,seen=0;
-   do{assert.equal(await page.locator('#usableMaterials > *').count(),10);seen+=await page.locator('#usableMaterials > button').count();enabled+=await page.locator('#usableMaterials > button:enabled').count();if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);
+   do{assert.equal(await page.locator('#usableMaterials > *').count(),12);seen+=await page.locator('#usableMaterials > button').count();enabled+=await page.locator('#usableMaterials > button:enabled').count();if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);
    assert.equal(seen,18,category+' all sapphire types');assert.equal(enabled,6,category+' only compatible sapphires enabled');
   }
   for(const[id,total]of[['openEmeraldStrip',15],['openRuby',4]]){
-   await page.locator('#'+id).click();let seen=0;do{assert.equal(await page.locator('#usableMaterials > *').count(),10);seen+=await page.locator('#usableMaterials > button').count();await layout(page,id+' page');if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);assert.equal(seen,total,id+' complete catalog');
+   await page.locator('#'+id).click();let seen=0;do{assert.equal(await page.locator('#usableMaterials > *').count(),12);seen+=await page.locator('#usableMaterials > button').count();await layout(page,id+' page');if(await page.locator('#nextMaterials').isDisabled())break;await page.locator('#nextMaterials').click();}while(true);assert.equal(seen,total,id+' complete catalog');
   }
   await select('Bacaklık',1);await page.locator('.socket').first().click();assert.match(await page.locator('#materialInfo').textContent(),/Minimum Hasarı Maksimuma Yaklaştırma/);assert.equal(await page.locator('#enhance').textContent(),'YÜZDEYİ YENİLE');await layout(page,'filled sockets and long selected gem');
   safe=true;await page.setViewportSize({width:874,height:402});await page.reload();await ready();await layout(page,'iPhone safe areas');await page.screenshot({path:path.join(out,'forge-safe.png')});
@@ -284,7 +309,7 @@ async function main(){
    for(const fn of authHandlers)fn('SIGNED_IN',{user:fixtureUser});
   });
   await ready();assert.ok(await page.evaluate(()=>itemReads.length>1));assert.equal(await page.locator('#inventory button.item').count(),1,'signed-in account inventory loaded');assert.equal(await page.locator('#enhancement').textContent(),'+6');assert.deepEqual(await wallet(),await expectedWallet(),'signed-in account balances loaded');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:10,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,hiddenSceneLevels:[9,10,15],textFreeWorkScene:true,workMinimumMs:2900,successGleam:true,retainedEquipmentDim:true,emptyAnvilAfterDestruction:true,safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,bottomAnchoredCTA:true,accessibleResetIcon:true,fullWidthWorkScene:true,workingHammerSmokeDustSparks:true,quietRoutineFeedback:true,visibleRetryErrors:true,postTransactionRefreshFailure:true,readOnlyRefreshRetry:true,pageErrors:0}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:12,symmetricSidePanels:true,matchingSelectionEmphasis:true,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,hiddenSceneLevels:[9,10,15],textFreeWorkScene:true,workMinimumMs:2900,successGleam:true,retainedEquipmentDim:true,emptyAnvilAfterDestruction:true,safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,bottomAnchoredCTA:true,accessibleResetIcon:true,fullWidthWorkScene:true,workingHammerSmokeDustSparks:true,quietRoutineFeedback:true,visibleRetryErrors:true,postTransactionRefreshFailure:true,readOnlyRefreshRetry:true,pageErrors:0}));
  }catch(error){await page.screenshot({path:path.join(out,'forge-failure.png')});throw error;}finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});
