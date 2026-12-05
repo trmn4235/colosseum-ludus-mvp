@@ -14,6 +14,8 @@
   holdTimer=null;remaining=0;
   if(document.hidden||!landscape.matches)return;
   document.body.dataset.introState='revealing';
+  // Visible controls must accept the first tap, even while the panel fades in.
+  panel.inert=false;panel.removeAttribute('aria-hidden');
   if(reducedMotion.matches)finish();else completionTimer=setTimeout(finish,1000);
  }
  function syncHold(){

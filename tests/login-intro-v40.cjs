@@ -48,7 +48,7 @@ async function bounds(page){return page.evaluate(()=>{
     await page.waitForFunction(()=>document.body.dataset.introState==='revealing');
     await page.waitForTimeout(420);
     const fading=await page.locator('#entryPanel').evaluate(p=>({opacity:Number(getComputedStyle(p).opacity),inert:p.inert}));
-    assert.ok(fading.opacity>0&&fading.opacity<1,'panel fades gradually');assert.equal(fading.inert,true);
+    assert.ok(fading.opacity>0&&fading.opacity<1,'panel fades gradually');assert.equal(fading.inert,false,'visible controls accept the first tap during the reveal');
     await shot(page,'02-reveal');
    }
    await ready(page);

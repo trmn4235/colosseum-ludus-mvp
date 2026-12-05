@@ -57,7 +57,8 @@ test('normal load and decode preserve the two-second hold and one-second reveal'
  const decoding=deferred(),f=fixture({decode:()=>decoding.promise});f.artwork.dispatch('load');await f.flush();assert.equal(f.state,'loading');assert.equal(f.timers,1);assert.equal(f.artwork.listenerCount(),0);
  decoding.resolve();await f.paint();assert.equal(f.state,'artwork');assert.equal(f.fallback.hidden,true);assert.equal(f.artwork.hidden,false);
  await f.advance(1999);assert.equal(f.state,'artwork');assert.equal(f.panel.inert,true);
- await f.advance(1);assert.equal(f.state,'revealing');await f.advance(999);assert.equal(f.panel.inert,true);await f.advance(1);ready(f);
+ await f.advance(1);assert.equal(f.state,'revealing');assert.equal(f.panel.inert,false);assert.equal(f.panel.attributes.has('aria-hidden'),false);
+ await f.advance(999);assert.equal(f.panel.inert,false);await f.advance(1);ready(f);
 });
 
 for(const mode of ['cached good','cached missing','load error','decode rejection','decode throws','no decode API']){
@@ -103,8 +104,8 @@ test('reduced motion keeps the hold but releases the form without a reveal delay
  const f=fixture({reduced:true});await f.advance(8000);await f.paint();await f.advance(1999);assert.equal(f.state,'artwork');await f.advance(1);ready(f);
 });
 
-test('the opacity transition releases controls and clears its safety timer once',async()=>{
+test('the opacity transition completes the reveal without re-blocking controls',async()=>{
  const f=fixture({complete:true});await f.paint();await f.advance(2000);assert.equal(f.state,'revealing');assert.equal(f.timers,1);
- f.panel.dispatch('transitionend',{propertyName:'transform'});assert.equal(f.panel.inert,true);
+ f.panel.dispatch('transitionend',{propertyName:'transform'});assert.equal(f.panel.inert,false);
  f.panel.dispatch('transitionend',{propertyName:'opacity'});ready(f);f.panel.dispatch('transitionend',{propertyName:'opacity'});await f.advance(10000);ready(f);
 });
