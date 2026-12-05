@@ -13,13 +13,17 @@
   function setData(d){data=d;ctx.onData?.(d);if(view==='draft'&&!d.is_leader)view='jobs';offset=Date.parse(d.server_now)-Date.now();if(!Number.isFinite(offset))offset=0;lastPoll=Date.now();picked=picked.filter(id=>d.workers?.some(w=>w.id===id&&!w.busy));}
   function changed(){ctx.onChange?.();}
   function button(text,fn,cls='cv-button'){const b=el('button',cls,text);b.type='button';b.disabled=busy;b.addEventListener('click',fn);return b;}
-  function navigate(v){view=v;siteFilter=null;jobId=null;picker=false;picked=[];page=0;error='';changed();}
+  function navigate(v){view=v;siteFilter=null;jobId=null;picker=false;picked=[];page=0;if(!retry)error='';changed();}
   function openJob(id){jobId=id;view='detail';picker=false;picked=[];page=0;changed();}
   async function action(kind,payload,id){
-   if(busy)return;busy=true;error='';const request=id||root.crypto?.randomUUID?.();if(!request){busy=false;error='İşlem kimliği oluşturulamadı.';changed();return;}
-   retry={kind,payload,id:request};changed();
+   if(busy||retry&&id!==retry.id)return;busy=true;error='';const request=id||root.crypto?.randomUUID?.();if(!request){busy=false;error='İşlem kimliği oluşturulamadı.';changed();return;}
+   const uncertain=!!retry?.uncertain;retry={kind,payload,id:request,uncertain};changed();
    try{const r=await ctx.client.rpc('ludus_clan_work_v232',{p_action:kind,p_data:payload,p_request:request});if(r.error)throw r.error;const account=await ctx.ready;if(r.data?.user_id!==account.user_id)throw Error('Hesap doğrulanamadı.');setData(r.data);retry=null;picked=[];picker=false;if(kind==='cancel')navigate('jobs');else if(r.data.result_job_id){view='detail';jobId=r.data.result_job_id;}ctx.onRoster?.();}
-   catch(e){error=e?.message||'İşlem doğrulanamadı. Aynı isteği yeniden deneyebilirsin.';}
+   catch(e){
+    // A later auth/config error can occur before receipt lookup, after an earlier attempt committed.
+    if(!uncertain&&['P0001','22003','22P02','23514','42501'].includes(e?.code))retry=null;else if(retry)retry.uncertain=true;
+    error=e?.message||'İşlem doğrulanamadı. Aynı isteği yeniden deneyebilirsin.';
+   }
    finally{busy=false;changed();}
   }
   async function refresh(){if(polling||busy||document.hidden)return;polling=true;lastPoll=Date.now();try{const r=await ctx.client.rpc('ludus_clan_work_v232');if(r.error)throw r.error;if(r.data?.user_id===data?.user_id){setData(r.data);changed();}}catch(e){error='Kervan bilgisi yenilenemedi.';}finally{polling=false;}}
@@ -72,7 +76,7 @@
   function tick(){if(!data||!shell?.isConnected)return;for(const n of shell.querySelectorAll('[data-cv-timer]')){const j=data.jobs.find(j=>j.id===n.dataset.cvTimer);if(j)n.textContent=remaining(j);}for(const n of shell.querySelectorAll('[data-cv-collected]')){const j=data.jobs.find(j=>j.id===n.dataset.cvCollected),p=j?.participants.find(p=>p.worker_id===n.dataset.cvWorker);if(p)n.textContent='Toplanan: '+collected(j,p,now());}for(const n of shell.querySelectorAll('[data-cv-total]')){const j=data.jobs.find(j=>j.id===n.dataset.cvTotal);if(j)n.textContent=num(j.participants.reduce((s,p)=>s+collected(j,p,now()),0))+' / '+num(j.participants.reduce((s,p)=>s+p.gross_quantity,0));}
    const waiting=data.jobs?.some(j=>j.status==='forming'),due=data.jobs?.some(j=>j.status==='collecting'&&Date.parse(j.ends_at)<=now());if(Date.now()-lastPoll>=(waiting||due?1000:15000))refresh();
   }
-  return {setData,draw,tick,showSite(value){if(!Object.hasOwn(labels,value))return;siteFilter=value;sku=value;view='jobs';jobId=null;picker=false;picked=[];page=0;error='';changed();},showJobs(){navigate('jobs');},selectSKU(value){sku=value;view=data&&!data.is_leader?'jobs':'draft';picked=[];jobId=null;picker=false;page=0;},refresh};
+  return {setData,draw,tick,showSite(value){if(!Object.hasOwn(labels,value))return;siteFilter=value;sku=value;view='jobs';jobId=null;picker=false;picked=[];page=0;if(!retry)error='';changed();},showJobs(){navigate('jobs');},selectSKU(value){sku=value;view=data&&!data.is_leader?'jobs':'draft';picked=[];jobId=null;picker=false;page=0;},refresh};
  }
  root.LudusClanCaravansV268={create,collected};
 })(globalThis);

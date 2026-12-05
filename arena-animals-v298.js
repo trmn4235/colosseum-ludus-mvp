@@ -244,17 +244,21 @@ function pounceStep(combat,f,before,dt,motion){
   }
 }
 
-function minimumDistance(a,b){
-  const animal=a.animal?a:b.animal?b:null;
-  if(!animal)return .82;
-  const other=animal===a?b:a;
+function bodyRadius(animal,other){
   const spec=species[animal.animal];
   const angle=Math.atan2(other.x-animal.x,other.z-animal.z)-animal.angle;
   // The tall elephant's head/trunk are above a gladiator. Its lower legs,
   // rather than its overhead silhouette, set walking clearance.
   const width=spec.width*(animal.animal==='elephant'?.72:1);
   const length=spec.halfLength*(animal.animal==='elephant'?.76:1);
-  return .38+1/Math.hypot(Math.sin(angle)/width,Math.cos(angle)/length);
+  return 1/Math.hypot(Math.sin(angle)/width,Math.cos(angle)/length);
+}
+
+function minimumDistance(a,b){
+  if(a.animal&&b.animal)return bodyRadius(a,b)+bodyRadius(b,a);
+  if(a.animal)return .38+bodyRadius(a,b);
+  if(b.animal)return .38+bodyRadius(b,a);
+  return .82;
 }
 
 function volumes(f){
@@ -318,21 +322,38 @@ function load(T,key,loadBytes){
 }
 
 function create(T,key,asset){
+  const clips=new Map(asset.animations.map(clip=>[clip.name,clip]));
+  for(const required of ['idle','walk','run','hit','death',...species[key].attacks]){
+    if(!clips.has(required))throw Error(species[key].name+' animasyonu eksik: '+required);
+  }
+  // A cached species is a template. Each fighter needs its own bones and mixer;
+  // moving the template into a second group steals the first fighter's mesh.
+  // Geometry, materials and textures stay shared, as with the gladiator rigs.
+  const visual=asset.scene.clone(true),sources=[],copies=[];
+  asset.scene.traverse(node=>sources.push(node));visual.traverse(node=>copies.push(node));
+  const nodes=new Map(sources.map((node,i)=>[node,copies[i]])),skeletons=new Map();
+  asset.scene.traverse(source=>{
+    if(!source.isSkinnedMesh)return;
+    const node=nodes.get(source);
+    if(!skeletons.has(source.skeleton)){
+      const skeleton=source.skeleton.clone();
+      skeleton.bones=source.skeleton.bones.map(bone=>nodes.get(bone));
+      skeletons.set(source.skeleton,skeleton);
+    }
+    node.skeleton=skeletons.get(source.skeleton);
+    node.bindMatrix.copy(source.bindMatrix);node.bindMatrixInverse.copy(source.bindMatrixInverse);
+  });
   const sceneRoot=new T.Group();
-  sceneRoot.add(asset.scene);
+  sceneRoot.add(visual);
   sceneRoot.scale.setScalar(species[key].scale);
-  asset.scene.traverse(node=>{
+  visual.traverse(node=>{
     if(!node.isMesh)return;
     node.castShadow=true;
     node.receiveShadow=true;
     if(node.isSkinnedMesh)node.frustumCulled=false;
   });
-  const mixer=new T.AnimationMixer(asset.scene);
-  const clips=new Map(asset.animations.map(clip=>[clip.name,clip]));
-  for(const required of ['idle','walk','run','hit','death',...species[key].attacks]){
-    if(!clips.has(required))throw Error(species[key].name+' animasyonu eksik: '+required);
-  }
-  return {root:sceneRoot,animal:key,asset,mixer,clips,actions:{},current:null,state:null};
+  const mixer=new T.AnimationMixer(visual);
+  return {root:sceneRoot,visual,animal:key,asset,mixer,clips,actions:{},current:null,state:null};
 }
 
 function animate(T,f,model,dt){
@@ -377,18 +398,17 @@ function animate(T,f,model,dt){
 }
 
 function dispose(model){
+  if(model.disposed)return;
+  model.disposed=true;
   model.mixer.stopAllAction();
-  model.mixer.uncacheRoot(model.asset.scene);
+  model.mixer.uncacheRoot(model.visual);
   const disposed=new Set();
-  const release=obj=>{if(obj?.dispose&&!disposed.has(obj)){disposed.add(obj);obj.dispose();}};
-  model.asset.scene.traverse(node=>{
-    release(node.geometry);
-    release(node.skeleton);
-    for(const material of [].concat(node.material||[])){
-      for(const item of Object.values(material))if(item?.isTexture)release(item);
-      release(material);
+  model.visual.traverse(node=>{
+    if(node.skeleton&&!disposed.has(node.skeleton)){
+      disposed.add(node.skeleton);node.skeleton.dispose();
     }
   });
+  model.root.removeFromParent();
 }
 
 const api={mode,species,prepareSelection,practiceTicket,setup,botStep,attackStep,minimumDistance,

@@ -63,7 +63,7 @@ var LudusGems=(function(){
  function image(stone){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(stone.family,stone.id));}
  return {svg,image};
 })();
-</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#eee2cb"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision135"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
+</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#eee2cb"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision316"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
 var LudusApp=(function(){
  const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  let prompt;
@@ -315,6 +315,14 @@ const LUDUS_STONE_IMAGES={};
  globalThis.LudusNavigation?.register(()=>({category,selected:selected?.id,inventoryPage}));
  const smithCalculation=LudusSmithV288.create(client);let smithOpened=false;
   LudusCombatInspector.mount(()=>({rules,selected,items,action,material,smith:smithCalculation.snapshot()}));
+ // A deadline releases the UI only; the persisted request ID remains the same
+ // because the server can finish a transaction after its response is lost.
+ function upgradeDeadline(promise){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Sunucu yanıtı gecikti. Yeniden deneyebilirsin.')),15000);})]).finally(()=>clearTimeout(timer));}
+ // These V288 domain errors occur only AFTER the locked receipt lookup. Auth,
+ // permissions, schema and unknown errors can precede a receipt replay, so they
+ // cannot disprove that an earlier attempt with this ID already committed.
+ const upgradeRejections=new Set(['Eşya bulunamadı','Savaşta kullanılan eşya geliştirilemez','Item kurulumu gerekli','Geçersiz Yakut','CERTUS yalnızca +10–+15 bandında item başına bir kez','Koruma Yakutları +6 ve üzerinde kullanılabilir','Taş tanımlı değil','Bu Safir eşyanın grubuna uygun değil','Dört farklı Zümrüt yuvası dolu','Geçersiz geliştirme işlemi','Yakut yetersiz','Elmas yetersiz','Taş yetersiz']);
+ const rejectedUpgrade=error=>error?.code==='P0001'&&upgradeRejections.has(error.message);
  function setStatus(text,kind='info'){const status=$('status');status.textContent=text;status.dataset.kind=kind;status.classList.toggle('visually-hidden',!['error','notice'].includes(kind));}
  function renderOperation(){
   let error='';try{if(selected)rules.enhancementChance(selected,action==='enhance'?material:null);}catch(e){error=e.message;}
@@ -411,13 +419,13 @@ const LUDUS_STONE_IMAGES={};
  async function load(){
   smithCalculation.invalidate();
   const n=++loadSequence;$('retry').hidden=true;setStatus('Envanter yükleniyor…','loading');
-  try{const u=await client.auth.getUser();if(n!==loadSequence)return;if(u.error||!u.data.user||u.data.user.is_anonymous){setStatus('Envanterini görmek için Ludus hesabına giriş yap. Taş kataloğunu inceleyebilirsin.','notice');$('wallet').textContent='Giriş yapılmadı';return;}
+  try{const u=await upgradeDeadline(client.auth.getUser());if(n!==loadSequence)return;if(u.error)throw u.error;if(!u.data.user||u.data.user.is_anonymous){invalidateAccount();setStatus('Envanterini görmek için Ludus hesabına giriş yap. Taş kataloğunu inceleyebilirsin.','notice');$('wallet').textContent='Giriş yapılmadı';return;}
    owner=u.data.user.id;try{pending=JSON.parse(localStorage.getItem('ludus-upgrade-v10:'+owner)||'null');}catch{pending=null;}
    globalThis.LudusNavigation?.setOwner(owner);
-   const [a,i]=await Promise.all([client.from('ludus_accounts').select('ludus_name,gold,diamonds,sapphires,rubies').eq('user_id',owner).single(),client.from('ludus_items').select('*').eq('owner_id',owner).order('created_at')]);
+   const [a,i]=await upgradeDeadline(Promise.all([client.from('ludus_accounts').select('ludus_name,gold,diamonds,sapphires,rubies').eq('user_id',owner).single(),client.from('ludus_items').select('*').eq('owner_id',owner).order('created_at')]));
    if(n!==loadSequence)return;if(a.error||i.error)throw a.error||i.error;account=a.data;items=i.data;if(!restored){const saved=globalThis.LudusNavigation?.restore();restored=true;if(saved){selected=items.find(i=>i.id===saved.selected)||null;if(Number.isInteger(saved.inventoryPage)&&saved.inventoryPage>=0)inventoryPage=saved.inventoryPage;}}
    selected=items.find(i=>i.id===(pending?.p_item||selected?.id))||(pending||emptyAfterDestruction?null:items[0])||null;if(pending){action=pending.p_action;material=pending.p_stone;}if(selected)category=selected.kind;renderWallet();renderInventory();renderItem();setStatus(pending?'Bekleyen işlemini tamamla. Aynı işlem ikinci kez taş harcamaz.':'',pending?'notice':'info');
-   const stones=await client.from('ludus_stones').select('family,stone_id,quantity').eq('owner_id',owner);
+   const stones=await upgradeDeadline(client.from('ludus_stones').select('family,stone_id,quantity').eq('owner_id',owner));
    if(n!==loadSequence)return;if(stones.error){stoneCounts=null;setStatus('Taş bakiyeleri yüklenemedi. Tekrar deneyebilirsin.','error');$('retry').hidden=false;}else{
     stoneCounts={sapphire:{},emerald:{},ruby:{}};
     for(const s of stones.data||[])if(rules.stone(s.family,s.stone_id)&&stoneCounts[s.family])stoneCounts[s.family][s.stone_id]=s.quantity;
@@ -437,8 +445,8 @@ const LUDUS_STONE_IMAGES={};
   const requestOwner=owner,sequence=++actionSequence;busy=true;setStatus('İşleniyor…','loading');delete document.querySelector('.operation').dataset.result;renderOperation();renderInventory();
   globalThis.LudusForgeV309?.start({item:selected,action,material});
   try{if(!pending){pending={p_item:selected.id,p_action:action,p_stone:material,p_request:crypto.randomUUID()};try{localStorage.setItem('ludus-upgrade-v10:'+requestOwner,JSON.stringify(pending));}catch{pending=null;throw Error('Tarayıcı işlem kaydı oluşturamadı; taş harcanmadı.');}}
-   const request=pending,response=await client.rpc('ludus_upgrade_item_v10',request);if(sequence!==actionSequence||owner!==requestOwner)return;
-   if(response.error){if(response.error.code&&!['08000','08006','57014'].includes(response.error.code)){localStorage.removeItem('ludus-upgrade-v10:'+requestOwner);pending=null;}throw response.error;}
+   const request=pending,response=await upgradeDeadline(client.rpc('ludus_upgrade_item_v10',request));if(sequence!==actionSequence||owner!==requestOwner)return;
+   if(response.error){if(rejectedUpgrade(response.error)){localStorage.removeItem('ludus-upgrade-v10:'+requestOwner);pending=null;}throw response.error;}
    const result=response.data;if(!result||result.action!==request.p_action||!['enhance','sapphire','emerald'].includes(result.action)||(result.action==='enhance'?(typeof result.success!=='boolean'||(!result.destroyed&&(!Number.isInteger(result.plus)||result.plus<0))):(!Number.isFinite(result.percentage)||result.percentage<0||result.percentage>100)))throw Error('İşlem sonucu doğrulanamadı; yeniden deneyebilirsin.');localStorage.removeItem('ludus-upgrade-v10:'+requestOwner);pending=null;
    await globalThis.LudusForgeV309?.finish(result);if(sequence!==actionSequence||owner!==requestOwner)return;
    if(result.destroyed){selected=null;emptyAfterDestruction=true;}

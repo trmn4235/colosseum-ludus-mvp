@@ -96,22 +96,43 @@
   }if(state.combat.finished&&!settlementStarted)finish();renderActors(dt);
  }
  async function finish(){
-  if(saving||saved)return;settlementStarted=true;paused=true;clear();checkpoint();saving=true;
+  if(saving||saved)return;settlementStarted=true;paused=true;clear();const stored=checkpoint();saving=true;
   const won=!abandon&&state.combat.result==='win',art='assets/caravan-v124/'+(won?'success':'failure')+'.webp';
   if(!defense&&won&&window.CaravanVictory?.pending()){CaravanLoading.hide();overlay.hidden=true;}
   else show(defense?'Savunma sona erdi':'Baskın sona erdi','Savaş kaydı doğrulanıyor…',[],art);
   try{
-   const response=await client.functions.invoke(defense?'caravan-defense-v230':'caravan-combat-v126',{body:{raid,commands:state.commands,steps:state.steps,abandon}});
-   if(response.error){let detail;try{detail=await response.error.context?.json();}catch{}throw Error(detail?.error||response.error.message);}
+   const response=await client.functions.invoke(defense?'caravan-defense-v230':'caravan-combat-v126',{body:{raid,commands:state.commands,steps:state.steps,abandon},timeout:45000});
+   if(response.error){
+    // The SDK clears its request timeout on error headers; an error body can still stall.
+    let detail,detailTimer;try{detail=await Promise.race([response.error.context?.json(),new Promise(resolve=>{detailTimer=setTimeout(resolve,3000);})]);}catch{}finally{clearTimeout(detailTimer);}
+    throw Error(detail?.error||response.error.message);
+   }
    if(response.data?.error)throw Error(response.data.error);const result=response.data?.result;if(result?.id!==raid||result.status!=='resolved')throw Error('Sonuç doğrulanamadı.');
-   saved=true;localStorage.removeItem(storeKey);
+   saved=true;try{localStorage.removeItem(storeKey);}catch{} // The verified server result remains final if browser storage becomes unavailable.
    if(defense){const report=(result.owner_ludus?' Kervan: '+result.owner_ludus+'.':'')+(result.defender_ludus?' Savunan: '+result.defender_ludus+(result.team?.[0]?.name?' · '+result.team[0].name:'')+'.':'')+(result.glory_units?' Klan şanı: +0,10.':'');show(result.success?'Kervan kurtarıldı':'Savunma başarısız',(result.success?'Yükün tamamı korundu. İşçiler kervanla geri dönüyor.':'Yükün yarısı kayboldu. İşçiler kalan yükle geri dönüyor.')+report,[returnLink()],art);return;}
    if(result.success===true){
     if(window.CaravanVictory?.show(result))overlay.hidden=true;
     else show('Kervan baskını başarılı','Ganimetin '+(result.delivered_at?'depomuza taşındı.':'güvende; depoda yer açılınca taşınacak.')+' Yeni baskın 1 saat sonra.',[returnLink()],'assets/caravan-v124/success.webp');
    }
    else show('Kervan baskını başarısız','Yaralanan gladyatörlerin için Revir’i kontrol et. Yeni baskın 1 saat sonra.',[returnLink()],'assets/caravan-v124/failure.webp');
-  }catch(e){show('Sonuç kaydedilemedi','Savaş kaydı cihazında saklandı. '+(e.message||'Bağlantını kontrol et.'),[action('Sonucu yeniden kaydet',finish,'primary'),returnLink()],art);}finally{saving=false;}
+  }catch(e){show('Sonuç kaydedilemedi',(stored?'Savaş kaydı cihazında saklandı. ':'Bu sayfayı kapatmadan yeniden dene. ')+(e.message||'Bağlantını kontrol et.'),[action('Sonucu yeniden kaydet',finish,'primary'),returnLink()],art);}finally{saving=false;}
+ }
+ function startOrResumeBattle(){
+  // A completed replay can settle from memory even if the browser cannot write another checkpoint.
+  if(state.combat.finished||abandon)return finish();
+  if(!checkpoint())return;resume();
+  message(defense?'İşçilerini ve kervanı haydutlardan koru.':ticket.encounter.attempt%4===0?'Takviye kervanı: +1 muhafız!':'Kervanı ele geçir. Okçuya dikkat!');
+ }
+ async function restoreCheckpoint(){
+  try{
+   const previous=JSON.parse(localStorage.getItem(storeKey)||'null');
+   if(previous?.owner===owner&&previous.raid===raid&&previous.seed===ticket.encounter.seed){state=sim.replay(ticket,previous.commands,previous.steps);abandon=!!previous.abandon;}
+  }catch{
+   // Keep the damaged record until the player explicitly chooses to restart this same encounter.
+   await new Promise(resolve=>show('Savaş kaydı okunamadı','Bu cihazdaki savaş ilerlemesi açılamadı. Aynı kervan savaşını baştan açabilir veya Ludus’a dönebilirsin.',[action('Savaşı baştan aç',()=>{
+    try{localStorage.removeItem(storeKey);resolve();}catch{copy.textContent='Tarayıcı savaş kaydına erişemiyor. Depolamayı açıp yeniden dene.';}
+   },'primary'),returnLink()]));
+  }
  }
  async function init(){
   if(!/^[a-f0-9-]{36}$/i.test(raid))throw Error('Baskın kimliği geçersiz. Kervan avından giriş yap.');
@@ -125,10 +146,10 @@
   await Promise.all([ImportedGladiator.load(text=>CaravanLoading.set('actors',text==='Gladyatör hazır'?1:.1,text)),NavalPerformance.load(),CaravanPresentation.loadDriver(),new Promise((resolve,reject)=>{const begin=Date.now(),timer=setInterval(()=>{if(window.CaravanField?.ready){clearInterval(timer);resolve();}else if(Date.now()-begin>70000){clearInterval(timer);reject(Error('Orman sahnesi yüklenemedi.'));}},80);})]);
   const entered=await api('enter');ticket=entered.result;if(ticket.status==='resolved'){show(defense?'Savunma tamamlandı':'Baskın tamamlandı','Sonuç baskın bilgilerinde kayıtlı.',[returnLink()]);return;}
   field=window.CaravanField;sim=defense?CaravanDefenseV230:ticket.encounter.rules===168?CaravanSimulationV168:ticket.encounter.rules===163?CaravanSimulationV163:ticket.encounter.rules===127?CaravanSimulationV127:CaravanSimulation;state=sim.create(ticket);
-  const previous=JSON.parse(localStorage.getItem(storeKey)||'null');if(previous?.owner===owner&&previous.raid===raid&&previous.seed===ticket.encounter.seed){state=sim.replay(ticket,previous.commands,previous.steps);abandon=!!previous.abandon;}
+  await restoreCheckpoint();
   for(const f of state.combat.fighters){const m=ImportedGladiator.create(f.id,f.type,f.archer?CaravanPresentation.driver:undefined);m.root.traverse(o=>{if(o.isMesh){o.castShadow=true;}});models.push(m);field.scene.add(m.root);}
   dropBatch=new ArenaRuntime.DropBatch(THREE,field.scene);presentation=CaravanPresentation.create(field,models);firstDeathSeen=state.combat.fighters.some(f=>f.hp<=0);controls();field.attachBattle({frame,pause});window.CaravanBattle={get state(){return state;},get paused(){return paused;},get presentation(){return presentation;},pause,resume};
-  renderActors(.05);field.renderer.render(field.scene,field.camera);CaravanLoading.finish();if(!checkpoint())return;resume();if(state.combat.finished||abandon)finish();else message(defense?'İşçilerini ve kervanı haydutlardan koru.':ticket.encounter.attempt%4===0?'Takviye kervanı: +1 muhafız!':'Kervanı ele geçir. Okçuya dikkat!');
+  renderActors(.05);field.renderer.render(field.scene,field.camera);CaravanLoading.finish();startOrResumeBattle();
  }
  init().catch(e=>{console.error('Caravan battle:',e);show('Savaş açılamadı',e.message||'Bağlantını kontrol et.',[action('Yeniden dene',()=>location.reload(),'primary'),returnLink()]);});
 })();

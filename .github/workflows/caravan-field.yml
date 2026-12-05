@@ -22,6 +22,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --no-save --no-package-lock playwright@1.64.1 @electric-sql/pglite@0.5.10
+      - name: Raid, defense and clan request recovery
+        run: node tests/caravan-recovery-v316.test.cjs
       - name: Photographic victory, live loot and accessible return
         run: node tests/caravan-victory-v138.cjs
       - run: node tests/caravan-field-v125.cjs

@@ -53,7 +53,7 @@ const snapshot="JSON.stringify({label:document.getElementById('enter').textConte
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE_PATH?{executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
  const passed=[];
  try{
-  let f=await setup(browser,base);await f.tap();await f.page.waitForURL('**/ludus.html?v=revision314');
+  let f=await setup(browser,base);await f.tap();await f.page.waitForURL(url=>url.pathname==='/ludus.html'&&/^revision\d+$/.test(url.searchParams.get('v')||''));
   const leaving=await f.page.evaluate(()=>JSON.parse(sessionStorage.getItem('entryBeforeHide')));assert.equal(leaving.label,'Ludus açılıyor…');assert.equal(leaving.disabled,true);assert.equal(leaving.busy,'true');
   await f.page.goBack({waitUntil:'domcontentloaded'});await f.page.waitForFunction(()=>document.body.dataset.introState==='ready'&&!document.getElementById('enter').disabled);
   assert.equal(await f.page.locator('#enter').textContent(),'LUDUS’A GİR');assert.equal(await f.page.locator('#accountMessage').textContent(),'');

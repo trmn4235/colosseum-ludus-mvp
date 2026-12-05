@@ -53,6 +53,8 @@ jobs:
         run: npm install --no-save --no-package-lock @electric-sql/pglite@0.5.10 playwright@1.64.1
       - name: Explicit hand specials and authoritative actions
         run: node tests/hand-specials-v261.cjs
+      - name: Melee specials against enlarged animal bodies
+        run: node --test tests/arena-melee-specials-v316.cjs
       - name: Combat behavior and motion
         run: node --test tests/arena-realism-v114.test.cjs tests/combat-feel-v23.test.cjs tests/bot-defense-v72.test.cjs tests/polearm-v105.test.cjs tests/arena-timing-v94.test.cjs
       - name: Authored motion, old/new replays and server evasion
