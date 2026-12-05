@@ -33,12 +33,21 @@
 #result[data-arena-sisi="true"] :is(#storyResultImage,#storyResultLineupImage){position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%;border:0;filter:none}
 #result[data-arena-sisi="true"] #storyResultImage{object-position:42% 55%}
 #result[data-arena-sisi="true"] #storyResultLineupImage{object-position:58% 55%}
+#result[data-arena-sisi="true"] #storyResultPrevious{position:absolute;inset:0;z-index:1;pointer-events:none}
 #result[data-arena-sisi="true"] .story-lineup-roster{position:absolute;inset:16% 3% 8% 8%;z-index:1;display:flex;align-items:flex-end;justify-content:center;gap:0;pointer-events:none}
 #result[data-arena-sisi="true"] .story-lineup-unit{display:block;flex:0 0 auto;min-width:0;max-width:70%;width:calc(145% / var(--lineup-count,3));height:100%;margin-inline:calc(-22.5% / var(--lineup-count,3));object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 4px #0005)}
 #result[data-arena-sisi="true"] .story-lineup-roster:is([data-count="5"],[data-count="6"],[data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));align-items:end;gap:0;inset:12% 3% 8% 9%}
 #result[data-arena-sisi="true"] .story-lineup-roster:is([data-count="7"],[data-count="8"]){grid-template-columns:repeat(4,minmax(0,1fr))}
 #result[data-arena-sisi="true"] .story-lineup-roster:is([data-count="9"],[data-count="10"]){grid-template-columns:repeat(5,minmax(0,1fr))}
 #result[data-arena-sisi="true"] .story-lineup-roster:is([data-count="5"],[data-count="6"],[data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]) .story-lineup-unit{width:100%;max-width:none;height:100%;min-height:0;margin-inline:0}
+/* A completed enemy roster stays on the same sand line as the waiting roster.
+ * Defeat is an authored pose, never a rotated standing portrait or a label. */
+#result[data-arena-sisi="true"] #storyResultPrevious .story-lineup-roster{inset:16% 8% 8% 3%}
+#result[data-arena-sisi="true"] #storyResultPrevious .story-lineup-roster:is([data-count="5"],[data-count="6"],[data-count="7"],[data-count="8"],[data-count="9"],[data-count="10"]){inset:12% 9% 8% 3%}
+#result[data-arena-sisi="true"] #storyResultPrevious .story-lineup-roster:is([data-count="5"],[data-count="6"]) .story-lineup-unit:nth-child(-n+3),
+#result[data-arena-sisi="true"] #storyResultPrevious .story-lineup-roster:is([data-count="7"],[data-count="8"]) .story-lineup-unit:nth-child(-n+4),
+#result[data-arena-sisi="true"] #storyResultPrevious .story-lineup-roster:is([data-count="9"],[data-count="10"]) .story-lineup-unit:nth-child(-n+5){transform:translateY(32%)}
+#result[data-arena-sisi="true"] #storyResultPrevious[data-lineup-state="defeated"] .story-lineup-unit{filter:saturate(.82) brightness(.94) drop-shadow(0 5px 4px #0005)}
 #result[data-arena-sisi="true"] .result-rewards>h2{display:none}
 #result[data-arena-sisi="true"] .result-summary{grid-column:2;grid-row:2;display:flex;flex-direction:column;z-index:2;padding:clamp(3px,.7dvh,7px) clamp(7px,1.1vw,18px) clamp(9px,1.8dvh,16px)}
 #result[data-arena-sisi="true"] .result-summary h2::after{display:none}

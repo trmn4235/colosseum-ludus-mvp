@@ -58,3 +58,68 @@ test('archer and javelin have distinct role art; all selected sprites and class 
 test('completed or absent route has no fabricated next opponent',()=>{
  assert.equal(lineup.roster(null).length,0);assert.equal(lineup.roster(undefined).length,0);assert.equal(lineup.roster({enemies:[]}).length,0);
 });
+
+function sceneDocument(){
+ function element(tag){return {tag,children:[],dataset:{},attributes:{},listeners:{},style:{setProperty(){}},
+  append(...nodes){this.children.push(...nodes);},replaceChildren(...nodes){this.children=nodes;},
+  querySelector(selector){return this.children.find(node=>selector==='.'+node.className)||null;},
+  setAttribute(name,value){this.attributes[name]=value;},addEventListener(name,callback){this.listeners[name]=callback;}};}
+ const ids=Object.fromEntries(['storyResultPrevious','storyResultLineup','storyResultImage','storyResultLineupImage'].map(id=>[id,element(id.includes('Image')?'img':'div')]));
+ return {getElementById:id=>ids[id],createElement:element,ids};
+}
+function identities(units){return Array.from(units,unit=>[unit.kind,unit.key,unit.name,unit.art,unit.loadout,unit.champion]);}
+function rendered(doc,id){return doc.ids[id].querySelector('.story-lineup-roster').children;}
+
+test('After 13 and 14 wins, the exact waiting team moves right to left with defeated art and the next team replaces it',()=>{
+ const chapters=weekly.chaptersFor(START),doc=sceneDocument();
+ const state13={chapter:chapters[12],next:chapters[13],won:true},first=lineup.showResult(doc,state13);
+ assert.deepEqual(identities(first.previous),identities(lineup.roster(chapters[12])));
+ assert.deepEqual(identities(first.next),identities(lineup.roster(chapters[13])));
+ assert.equal(doc.ids.storyResultPrevious.dataset.lineupChapter,'13');assert.equal(doc.ids.storyResultLineup.dataset.lineupChapter,'14');
+ assert.equal(doc.ids.storyResultPrevious.dataset.lineupState,'defeated');assert.equal(doc.ids.storyResultLineup.dataset.lineupState,'standing');
+ for(const picture of rendered(doc,'storyResultPrevious'))assert.match(picture.src,/arena-sisi-v318\/defeated\//);
+ for(const picture of rendered(doc,'storyResultLineup'))assert.match(picture.src,/arena-sisi-v317\/units\//);
+ const rightImages=rendered(doc,'storyResultLineup'),leftImages=rendered(doc,'storyResultPrevious');
+ lineup.showResult(doc,{...state13,saved:true});
+ assert.equal(rendered(doc,'storyResultLineup'),rightImages,'receipt repaint preserves existing image nodes');
+ assert.equal(rendered(doc,'storyResultPrevious'),leftImages,'completed team does not reload on settlement');
+ const second=lineup.showResult(doc,{chapter:chapters[13],next:chapters[14],won:true});
+ assert.deepEqual(identities(second.previous),identities(first.next),'stage14 waiting identities become stage14 defeated identities');
+ assert.deepEqual(identities(second.next),identities(lineup.roster(chapters[14])));
+ assert.equal(doc.ids.storyResultPrevious.dataset.lineupChapter,'14');assert.equal(doc.ids.storyResultLineup.dataset.lineupChapter,'15');
+ assert.ok(second.previous.every(unit=>unit.pose==='defeated'));assert.ok(second.next.every(unit=>unit.pose==='standing'));
+});
+
+test('Defeated animal and special-warrior teams preserve every real opponent and role',()=>{
+ const chapters=weekly.chaptersFor(START),doc=sceneDocument();
+ for(const kind of ['animal','gx','elite','archer','javelin']){
+  const chapter=chapters.find(ch=>ch.enemies.some(unit=>unit.kind===kind));assert.ok(chapter,kind);
+  const shown=lineup.showResult(doc,{chapter,next:chapters[chapter.id]||null,won:true});
+  assert.deepEqual(identities(shown.previous),identities(lineup.roster(chapter)));
+  assert.equal(rendered(doc,'storyResultPrevious').length,chapter.enemies.length);
+  assert.ok(shown.previous.filter(unit=>unit.kind===kind).every(unit=>unit.pose==='defeated'&&unit.src.includes('/defeated/')));
+ }
+});
+
+test('Losses do not depict a defeated enemy; final, cancelled and unknown-new-week results do not invent a next team',()=>{
+ const chapters=weekly.chaptersFor(START),doc=sceneDocument(),chapter=chapters[13];
+ const loss=lineup.showResult(doc,{chapter,next:chapter,won:false});
+ assert.ok(loss.previous.every(unit=>unit.pose==='standing'));assert.deepEqual(identities(loss.previous),identities(loss.next));
+ const final=lineup.showResult(doc,{chapter:chapters[199],next:null,won:true,final:true});
+ assert.ok(final.previous.length>0);assert.ok(final.previous.every(unit=>unit.pose==='defeated'));assert.equal(final.next.length,0);
+ const cancelled=lineup.showResult(doc,{chapter,next:chapters[14],won:true,cancelled:true});
+ assert.ok(cancelled.previous.every(unit=>unit.pose==='standing'));assert.equal(cancelled.next.length,0);
+ const changed=lineup.showResult(doc,{chapter,next:null,won:true,changedWeek:true});assert.equal(changed.next.length,0);
+ const fresh=weekly.chaptersFor(START+WEEK)[0],known=lineup.showResult(doc,{chapter,next:fresh,won:true,changedWeek:true});
+ assert.deepEqual(identities(known.previous),identities(lineup.roster(chapter)));assert.deepEqual(identities(known.next),identities(lineup.roster(fresh)));
+});
+
+test('Both poses have shipped optimized WebP art for every human and animal type',()=>{
+ const assets=new Set();
+ for(const chapter of weekly.chaptersFor(START))for(const unit of lineup.roster(chapter,{defeated:true}))assets.add(unit.src);
+ assert.equal(assets.size,18);
+ for(const asset of assets){
+  const bytes=fs.readFileSync(path.join(root,asset));assert.ok(bytes.length>1000,asset);
+  assert.equal(bytes.toString('ascii',0,4),'RIFF',asset);assert.equal(bytes.toString('ascii',8,12),'WEBP',asset);
+ }
+});

@@ -1,0 +1,60 @@
+{
+  "version": 318,
+  "date": "2026-12-05",
+  "files": [
+    {
+      "path": "assets/arena-sisi-v318/defeated/murmillo.webp",
+      "bytes": 37640,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "murmillo"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/hoplomachus.webp",
+      "bytes": 37196,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "hoplomachus"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/retiarius.webp",
+      "bytes": 37342,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "retiarius"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/thraex.webp",
+      "bytes": 32906,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "thraex"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/secutor.webp",
+      "bytes": 32978,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "secutor"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/provocator.webp",
+      "bytes": 33040,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "provocator"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/scissor.webp",
+      "bytes": 38378,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "scissor"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/archer.webp",
+      "bytes": 35166,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "archer"
+    },
+    {
+      "path": "assets/arena-sisi-v318/defeated/javelin.webp",
+      "bytes": 35004,
+      "source": "Generated defeated-pose edit of approved V317 class/role art",
+      "role": "javelin"
+    }
+  ]
+}

@@ -214,7 +214,13 @@ async function finish(won,{expired=false}={}){
 }
 async function responsiveResult(){
  const img=await page.locator('#storyResultImage').evaluate(async image=>{await image.decode();return {width:image.naturalWidth,height:image.naturalHeight,src:image.currentSrc};});
- assert.ok(img.width>=600&&img.height>=400,'photorealistic defeated-champion image decoded');assert.match(img.src,/assets\/arena-sisi-v317\/champion\.webp/);
+ assert.ok(img.width>=600&&img.height>=400,'empty Colosseum backdrop decoded');assert.match(img.src,/assets\/arena-sisi-v317\/lineup\.webp/);
+ const chapter=await page.evaluate(()=>weeklyTest.ticket.storyChapter),previous=catalog.get(chapter,week().id),next=catalog.get(chapter+1,week().id);
+ assert.equal(await page.locator('#storyResultPrevious .story-lineup-unit').count(),previous.enemies.length,'left shows the actual defeated roster');
+ assert.equal(await page.locator('#storyResultLineup .story-lineup-unit').count(),next.enemies.length,'right shows the actual upcoming roster');
+ for(const unit of await page.locator('#storyResultPrevious .story-lineup-unit').evaluateAll(async images=>Promise.all(images.map(async image=>{await image.decode();return {src:image.currentSrc,pose:image.dataset.pose,width:image.naturalWidth};})))){
+  assert.match(unit.src,/assets\/arena-sisi-v318\/defeated\//);assert.equal(unit.pose,'defeated');assert.ok(unit.width>=300,'actual defeated pose decoded');
+ }
  for(const [width,height]of [[852,393],[568,320],[393,852]]){
   await page.setViewportSize({width,height});
   await bounds(['#resultStats > div','#again','#resultMenu','#storyResultChapter','#storyResultNextId','#storyResultNextTitle','#storyResultDamage','#storyResultReward','#storyResultRecognition'],'result '+width,{result:true});
@@ -224,6 +230,34 @@ async function responsiveResult(){
   await screenshot('weekly-result-'+width);
  }
  await page.setViewportSize({width:852,height:393});
+}
+async function roundRosterContinuity(){
+ const render=async id=>page.evaluate(async id=>{
+  weeklyTest.cancelAuto();
+  const ticket={...weeklyTest.ticket,id:'round-flow-'+id,stage:id,storyChapter:id};
+  const receipt={attempt_id:ticket.id,week_id:ticket.week_id,stage:id,accepted:true,won:true,completed:[id],unlocked:id+1,denarius:5};
+  const options={receipt,weeklyState:{...weeklyTest.client.state,unlocked:id+1}};
+  StoryResultsV304.show(document,{result:'win',stats:{damage:98}},ticket,options);
+  const images=[...document.querySelectorAll('.story-lineup-unit')];await Promise.all(images.map(image=>image.decode()));
+  StoryResultsV304.show(document,{result:'win',stats:{damage:98}},ticket,options);
+  const roster=selector=>[...document.querySelectorAll(selector+' .story-lineup-unit')].map(image=>({kind:image.dataset.kind,key:image.dataset.key,art:image.dataset.art,name:image.alt,champion:image.dataset.champion,pose:image.dataset.pose,src:image.currentSrc}));
+  return {left:roster('#storyResultPrevious'),right:roster('#storyResultLineup'),next:document.getElementById('storyResultNextId').textContent,stable:images.every((image,index)=>image===document.querySelectorAll('.story-lineup-unit')[index])};
+ },id);
+ const after13=await render(13);await screenshot('weekly-result-after-13');
+ const after14=await render(14);await screenshot('weekly-result-after-14');
+ const identity=unit=>({kind:unit.kind,key:unit.key,art:unit.art,name:unit.name,champion:unit.champion});
+ assert.deepEqual(after14.left.map(identity),after13.right.map(identity),'the exact stage 14 team moves from right to left, preserving order and identities');
+ assert.equal(after13.next,'Sıradaki 14/200');assert.equal(after14.next,'Sıradaki 15/200');
+ for(const [stage,view]of [[13,after13],[14,after14]]){
+  assert.equal(view.stable,true,'same-state repaint retains decoded images');
+  for(const [side,id,pose]of [['left',stage,'defeated'],['right',stage+1,'standing']]){
+   const expected=catalog.get(id,week().id).enemies;
+   assert.deepEqual(view[side].map(unit=>[unit.kind,unit.key,unit.name]),expected.map(unit=>[unit.kind||'class',unit.key,unit.name]),'actual stage '+id+' roster on '+side);
+   for(const unit of view[side]){assert.equal(unit.pose,pose);assert.match(unit.src,pose==='defeated'?/arena-sisi-v318\/defeated\//:/arena-sisi-v317\/units\//);}
+  }
+ }
+ await page.evaluate(()=>{weeklyTest.showResult();weeklyTest.cancelAuto();});
+ console.log('Arena Sisi round flow: actual 13 → 14 → 15 teams, right team becomes defeated left, no image reload on receipt repaint.');
 }
 async function firstWinAndRetry(){
  await preparation(1);await responsivePreparation();await enter(1,{ready:true});failFinish=true;await finish(true);
@@ -242,7 +276,7 @@ async function firstWinAndRetry(){
  assert.equal(await page.locator('#storyResultRecognition').getAttribute('aria-valuenow'),'2');
  const duplicate=await page.evaluate(async()=>{const t=weeklyTest;return t.client.finish(t.ticket,true,{duration:91.28,damage:0,damageTaken:0,hits:0,kills:1,blocks:0,dodges:0,parries:0});});
  assert.equal(duplicate.denarius,5);assert.equal(account(owner).gold,1005,'duplicate delivery does not pay twice');
- await responsiveResult();await page.locator('#again').click();await page.waitForURL(url=>url.pathname.endsWith('/savas.html')&&url.searchParams.get('story')==='2');
+ await responsiveResult();await roundRosterContinuity();await page.locator('#again').click();await page.waitForURL(url=>url.pathname.endsWith('/savas.html')&&url.searchParams.get('story')==='2');
  await page.locator('#enter:enabled').waitFor({timeout:30000});assert.match(await page.locator('#storyChapterTitle').innerText(),/2/);
  console.log('Weekly 1: real champion fight, eight counters, Arena Sisi content, retry/idempotency, +5 denarius/+2 recognition, three layouts, Devam.');
 }

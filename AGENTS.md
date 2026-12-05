@@ -19,3 +19,5 @@ Replace V163 with the relevant version. Keep the bullets short and concrete, des
 ## Arena Sisi — approved reusable visual theme
 
 The user approved option 2 (sand mist) on 2026-12-05 and named it **Arena Sisi**. Before applying this theme to another requested page, read `docs/arena-sisi-design.md` and compare `docs/design/arena-sisi-approved.webp`. Reuse `arena-sisi-theme-v317.css` color, typography, sizes, transitions and button tokens. Page content and appropriate layout may change; the approved visual language remains consistent. Opt in per page; do not restyle unrelated pages or override the separately locked NPC dialogue geometry. The 1.5-second review + 6-second gold auto-continuation belongs only to verified weekly victory results.
+
+Arena Sisi roster continuity (V318): after winning stage N, the left shows that exact defeated enemy roster and the right shows N+1 waiting. After beating N+1, the former right roster appears defeated on the left with identical identity/order/count. Never use a fixed champion for all left scenes or show victorious opponents defeated after a loss.

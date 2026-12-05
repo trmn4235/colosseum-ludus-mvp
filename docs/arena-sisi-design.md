@@ -1,6 +1,6 @@
 # Arena Sisi — Tasarım Kılavuzu
 
-**Tema kimliği:** `arena-sisi` · **Standart:** 1.0 · **Onay tarihi:** 5 Aralık 2026  
+**Tema kimliği:** `arena-sisi` · **Standart:** 1.1 · **Onay tarihi:** 5 Aralık 2026
 **Proje:** Colosseum & Magnus  
 **Onaylı referans:** 2. seçenek, “Kum sisi geçişi”.
 
@@ -57,7 +57,7 @@ Kahverengi sayfa zemini, yoğun sarı yüzey, neon altın, kalın bordo çerçev
 
 - Referans oran: yaklaşık **2,18:1**, yatay ve tam ekran.
 - Ana dağılım: **sol %29 / merkez %42 / sağ %29**. Üç alan da aynı oyun dünyasının parçası gibi görünür.
-- Sol: yenilen şampiyonun yazısız görüntüsü. Galibiyette yenilgiyi anlatan duruş; üzerinde hikâye başlığı, istatistik veya ödül rozeti bulunmaz.
+- Sol: tamamlanan karşılaşmada mağlup edilen gerçek rakip kadrosunun tamamı, yazısız ve yenilmiş duruşla gösterilir. Sabit bir şampiyon resmi kullanılmaz; hayvanlar, özel karakterler ve normal gladyatörler aynı kurala uyar. Üzerinde hikâye başlığı, istatistik veya ödül rozeti bulunmaz.
 - Sağ: sıradaki karşılaşmanın rakipleri Colosseum içinde yan yana görünür. Gösterilen takım gerçek sıradaki karşılaşmayla eşleşir. 1–4 rakip yan yana; 5–10 rakip iki perspektif sırası halinde gösterilir.
 - Merkez: başlık, maç istatistikleri ve ilerleme bilgisi. Yan görseller metnin altına taşarak okunabilirliği bozmaz.
 - Alt eylem alanı: solda Geri, sağda Devam. Tek ince altın üst ayırıcı kullanılır. Standart eylem butonu yüksekliği `clamp(44px, 7.7dvh, 64px)`; çok kısa/dar yatay ekranda 38 px, dikey görünümde 44 px olur. Mümkün olan ekranlarda 44 px veya üzeri dokunma alanı hedeflenir.
@@ -123,3 +123,15 @@ Tema dosyası: `arena-sisi-theme-v317.css`. Etkinleştirme: `.arena-sisi-theme` 
 Renkler `--as-bg`, `--as-surface`, `--as-text`, `--as-muted`, `--as-gold`, `--as-line`, `--as-fill-top`, `--as-fill-bottom`, `--as-recognition` değişkenlerinde tutulur. Fontlar `--as-font-heading` ve `--as-font-body`; yazı ölçüleri `--as-size-victory`, `--as-size-heading`, `--as-size-body`, `--as-size-value`, `--as-size-next`, `--as-size-note`, `--as-size-button` değişkenlerindedir.
 
 Buton köşe yarıçapı `--as-radius: 6px`, çizgi `--as-stroke: 1px`; içerik aralığı `--as-inner-gap: clamp(8px, 1.4dvh, 14px)`. Alt eylem bandı `--as-footer-height: max(54px, 14dvh)`. Kolonlar `--as-left-width`, `--as-center-width`, `--as-right-width` ile yönetilir. Bekleme ve dolum süreleri `--as-idle-ms: 1500` ve `--as-fill-ms: 6000` olarak adlandırılır. Gerçek zamanlayıcı aynı süreleri JavaScript tarafında uygular.
+
+## 10. Bölümler arasında sağdan sola kadro devamlılığı — V318
+
+| Tamamlanan karşılaşma | Sol görsel | Sağ görsel | Ortadaki sıradaki bölüm |
+| --- | --- | --- | --- |
+| 13. bölüm kazanıldı | 13. bölümün yenilmiş rakipleri | 14. bölümün bekleyen rakipleri | 14/200 |
+| 14. bölüm kazanıldı | Önce sağda görülen aynı 14. bölüm ekibi, yenilmiş hâliyle | 15. bölümün bekleyen rakipleri | 15/200 |
+| 200. bölüm kazanıldı | 200. bölümün yenilmiş rakipleri | Yeni rakip gösterilmez | 200/200 tamamlandı |
+
+İki taraf da gerçek karşılaşma kataloğuna bağlıdır. Sağdan sola geçen ekibin sayısı, sırası, türü, adı, sınıfı ve şampiyon kimliği korunur; yalnızca bekleyen duruşu yenilmiş duruşa dönüşür. İnsan görselleri aynı V317 sınıf/rol çizimlerinin diz çökmüş varyantlarıdır. Hayvanlar aynı mevcut oyun modellerinin gerçek ölüm animasyonundan alınmış, kan/yara eklenmemiş sabit pozları kullanır. GX ve özel komutanların mevcut sınıf bazlı görsel eşlemesi iki tarafta da aynıdır; özgün ekipman görseli hazır değilse varmış gibi gösterilmez.
+
+Mağlubiyette bölüm ilerlemez ve bizi yenen rakipler yenilmiş gibi gösterilmez. Bilinmeyen yeni haftanın kadrosu uydurulmaz. Görseller yüklenmeden 1,5 saniyelik inceleme süresi başlamaz. Renk, yazı, merkez panel ve 1,5 + 6 saniyelik devam davranışı değişmez.
