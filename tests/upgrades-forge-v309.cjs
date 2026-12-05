@@ -139,6 +139,8 @@ async function main(){
    if(name!=='ludus_upgrade_item_v10')return{data:{friends:[]}};
    await new Promise(resolve=>{window.releaseUpgrade=resolve;});
    if(upgradeMode==='network')return{error:{code:'08006',message:'Test bağlantı kesintisi'}};
+   if(upgradeMode==='rejected')return{error:{code:'P0001',message:'Elmas yetersiz'}};
+   if(upgradeMode==='accessDenied')return{error:{code:window.accessErrorCode||'42501',message:window.accessErrorMessage||'permission denied for function ludus_upgrade_item_v10'}};
    if(!upgradeResults[args.p_request]){
     const item=items.find(i=>i.id===args.p_item);let result;
     if(args.p_action==='enhance'){
@@ -158,7 +160,7 @@ async function main(){
     }
     upgradeResults[args.p_request]=result;
    }
-   if(upgradeMode==='networkAfterCommit'||upgradeMode==='networkAfterDestroy')return{error:{code:'08006',message:'Test: cevap kayboldu, işlem sunucuda tamamlandı'}};
+   if(upgradeMode==='networkAfterCommit'||upgradeMode==='networkAfterDestroy')return{error:{code:window.upgradeErrorCode||'08006',message:'Test: cevap kayboldu, işlem sunucuda tamamlandı'}};
    return{data:structuredClone(upgradeResults[args.p_request])};
   },from:table=>{const query={select(){return this},eq(){return this},order(){return this},single(){return this},then(a,b){
    if(table==='ludus_items')itemReads.push({at:performance.now(),state:document.querySelector('.forge-stage')?.dataset.forgeState,item:document.getElementById('itemName')?.textContent});
@@ -295,6 +297,49 @@ async function main(){
   assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),lostDestruction.diamonds-1,'destruction replay does not debit again');assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false','destroyed replay leaves the anvil empty');
   await page.evaluate(()=>localStorage.removeItem('forge-fixture-replay'));
   await select('Bacaklık');await page.emulateMedia({reducedMotion:'reduce'});await transact('failed',null,/başarısız/i);assert.equal(await page.locator('#levelBadge').evaluate(e=>getComputedStyle(e).animationName),'none');
+  // V316: every indeterminate transport/server failure retains the receipt key.
+  // Only a confirmed business rejection permits a fresh attempt.
+  for(const code of ['08003','57P01','PGRST001','GATEWAY_UNAVAILABLE']){
+   const before=await page.evaluate(()=>fixtureAccount.diamonds);
+   await page.evaluate(code=>{upgradeErrorCode=code;upgradeMode='networkAfterCommit';releaseUpgrade=null;},code);
+   await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');await page.evaluate(()=>releaseUpgrade());await settled();
+   assert.equal(await page.locator('#enhance').textContent(),'İŞLEMİ TAMAMLA',code+' retains pending attempt after an uncertain response');
+   const attempt=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request);
+   await page.evaluate(()=>{upgradeErrorCode=null;});await transact('success',null,/başarılı/i);
+   assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request),attempt,code+' replay keeps request ID');
+   assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),before-1,code+' replay spends exactly one diamond');
+  }
+  // A rejection before the server's receipt lookup does not establish whether
+  // the earlier lost response committed. Recovery must replay that exact request.
+  const accessBefore=await transact('networkAfterCommit',null,/cevap/i);
+  const accessRequest=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args);
+  for(const [code,message] of [['42501','permission denied for function ludus_upgrade_item_v10'],['28000','invalid authorization specification'],['42P01','relation unavailable'],['P0001','Giriş ve işlem kimliği gerekli'],['P0001','Ludus bulunamadı']]){
+   await page.evaluate(({code,message})=>{accessErrorCode=code;accessErrorMessage=message;upgradeMode='accessDenied';releaseUpgrade=null;},{code,message});
+   await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');await page.evaluate(()=>releaseUpgrade());await settled();
+   assert.equal(await page.locator('#enhance').textContent(),'İŞLEMİ TAMAMLA',code+' before receipt lookup retains the earlier attempt');
+   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('ludus-upgrade-v10:'+fixtureUser.id))),accessRequest,code+' retains the exact persisted request');
+  }
+  await transact('success',null,/başarılı/i);
+  assert.deepEqual(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args),accessRequest,'recovered access replays the original receipt');
+  assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),accessBefore.diamonds-1,'lost commit followed by access errors spends only once');
+  await page.evaluate(()=>{upgradeMode='rejected';releaseUpgrade=null;});
+  await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');await page.evaluate(()=>releaseUpgrade());await settled();
+  assert.equal(await page.locator('#enhance').textContent(),'GELİŞTİR','business rejection releases request');assert.match(await page.locator('#status').textContent(),/Elmas yetersiz/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('ludus-upgrade-v10:'+fixtureUser.id)),null,'rejected transaction has no pending receipt');
+  // A hung response unlocks the UI with the persisted ID. If it completes during
+  // the retry, its late response cannot finish the newer scene or double-charge.
+  const timeoutBefore=await page.evaluate(()=>fixtureAccount.diamonds);
+  await page.evaluate(()=>{upgradeMode='success';releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
+  await page.evaluate(()=>{window.releaseTimedOutUpgrade=releaseUpgrade;});
+  const timedOutRequest=await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request);
+  await page.waitForFunction(()=>document.getElementById('enhance').textContent==='İŞLEMİ TAMAMLA',null,{timeout:18000});
+  assert.equal(await page.locator('#enhance').isEnabled(),true,'hung transaction becomes retryable');assert.match(await page.locator('#status').textContent(),/gecikti|zaman aşımı/);
+  await page.evaluate(()=>{releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
+  await page.evaluate(async()=>{releaseTimedOutUpgrade();await new Promise(resolve=>setTimeout(resolve,80));});
+  assert.equal(await page.locator('.operation').getAttribute('aria-busy'),'true','late response cannot settle the active retry');
+  await page.evaluate(()=>releaseUpgrade());await settled();
+  assert.equal(await page.evaluate(()=>calls.filter(c=>c.name==='ludus_upgrade_item_v10').at(-1).args.p_request),timedOutRequest,'timeout retry retains receipt ID');
+  assert.equal(await page.evaluate(()=>fixtureAccount.diamonds),timeoutBefore-1,'late response and retry debit once');assert.deepEqual(await wallet(),await expectedWallet());
   // A late response for a signed-out owner must not restore their items or balances.
   await page.evaluate(()=>{upgradeMode='success';releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
   const readsBeforeSignout=await page.evaluate(()=>itemReads.length);
@@ -309,7 +354,15 @@ async function main(){
    for(const fn of authHandlers)fn('SIGNED_IN',{user:fixtureUser});
   });
   await ready();assert.ok(await page.evaluate(()=>itemReads.length>1));assert.equal(await page.locator('#inventory button.item').count(),1,'signed-in account inventory loaded');assert.equal(await page.locator('#enhancement').textContent(),'+6');assert.deepEqual(await wallet(),await expectedWallet(),'signed-in account balances loaded');
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:12,symmetricSidePanels:true,matchingSelectionEmphasis:true,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,hiddenSceneLevels:[9,10,15],textFreeWorkScene:true,workMinimumMs:2900,successGleam:true,retainedEquipmentDim:true,emptyAnvilAfterDestruction:true,safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,bottomAnchoredCTA:true,accessibleResetIcon:true,fullWidthWorkScene:true,workingHammerSmokeDustSparks:true,quietRoutineFeedback:true,visibleRetryErrors:true,postTransactionRefreshFailure:true,readOnlyRefreshRetry:true,pageErrors:0}));
+  // An expired session discovered by getUser must clear the old inventory even
+  // when the auth provider did not deliver a separate SIGNED_OUT event.
+  await page.evaluate(()=>{upgradeMode='success';releaseUpgrade=null;});await page.locator('#enhance').click();await page.waitForFunction(()=>typeof releaseUpgrade==='function');
+  await page.evaluate(()=>{fixtureUser=null;releaseUpgrade();});await settled();
+  assert.equal(await page.locator('#inventory button.item').count(),0,'expired session clears old equipment');
+  assert.equal(await page.locator('#enhance').isDisabled(),true,'expired session cannot spend using stale balances');
+  assert.equal(await page.locator('.forge-stage').getAttribute('data-has-item'),'false','expired session clears forge art');
+  assert.match(await page.locator('#status').textContent(),/giriş yap/);
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({viewports:6,equipmentGrid:'4x5',equipmentPaging:[20,20,1],stoneSlots:12,symmetricSidePanels:true,matchingSelectionEmphasis:true,allSapphires:18,incompatibleDisabled:true,walletOrder:true,walletTotals:true,hiddenSceneLevels:[9,10,15],textFreeWorkScene:true,workMinimumMs:2900,successGleam:true,retainedEquipmentDim:true,emptyAnvilAfterDestruction:true,safeAreas:true,success:true,failure:true,destroyed:true,protections:['TENAX','VESPER'],resultBeforeReload:true,sapphire:true,emerald:true,doubleTapGuard:true,lostResponseIdempotency:true,destructionReplayAfterReload:true,reducedMotion:true,signoutLateResponse:true,subsequentSignin:true,visibleEquipmentImages:true,bottomAnchoredCTA:true,accessibleResetIcon:true,fullWidthWorkScene:true,workingHammerSmokeDustSparks:true,quietRoutineFeedback:true,visibleRetryErrors:true,postTransactionRefreshFailure:true,readOnlyRefreshRetry:true,uncertainErrorReplay:true,receiptReplayAfterAccessErrors:true,confirmedRejection:true,hungTransactionRecovery:true,lateTimeoutResponse:true,expiredSession:true,pageErrors:0}));
  }catch(error){await page.screenshot({path:path.join(out,'forge-failure.png')});throw error;}finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

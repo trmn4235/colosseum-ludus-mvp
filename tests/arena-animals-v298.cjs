@@ -81,6 +81,52 @@ test('nine GLBs load in the arena Three.js version with playable skin animations
   }
 });
 
+test('same-species fighters and retries keep independent bones without disposing shared GPU assets',async()=>{
+  const c=await runtime,T=c.THREE,api=c.ArenaAnimalsV298;
+  const asset=await api.load(T,'tiger',c.ArenaAssetLoad),original=asset.scene;
+  const first=api.create(T,'tiger',asset),second=api.create(T,'tiger',asset);
+  assert.equal(original.parent,null,'the cached template stays detached');
+  assert.equal(first.root.children.length,1,'a second tiger cannot steal the first mesh');
+  assert.notEqual(first.visual,second.visual);
+  const meshes=model=>{const rows=[];model.traverse(node=>{if(node.isSkinnedMesh)rows.push(node);});return rows;};
+  const sourceMeshes=meshes(original),a=meshes(first.visual),b=meshes(second.visual);
+  assert.ok(a.length>0);
+  let sharedDisposals=0,instanceDisposals=0;
+  const shared=new Set();
+  sourceMeshes.forEach((mesh,i)=>{
+    assert.equal(a[i].geometry,mesh.geometry);assert.equal(b[i].geometry,mesh.geometry);
+    assert.equal(a[i].material,mesh.material);assert.equal(b[i].material,mesh.material);
+    assert.notEqual(a[i].skeleton,mesh.skeleton);assert.notEqual(a[i].skeleton,b[i].skeleton);
+    a[i].skeleton.bones.forEach((bone,j)=>{
+      assert.notEqual(bone,b[i].skeleton.bones[j]);assert.notEqual(bone,mesh.skeleton.bones[j]);
+    });
+    shared.add(mesh.geometry);shared.add(mesh.skeleton);
+    for(const material of [].concat(mesh.material||[])){
+      shared.add(material);for(const value of Object.values(material))if(value?.isTexture)shared.add(value);
+    }
+  });
+  for(const resource of shared)resource.addEventListener?.('dispose',()=>sharedDisposals++);
+  const skeletons=new Set(a.map(mesh=>mesh.skeleton));
+  for(const skeleton of skeletons){const dispose=skeleton.dispose.bind(skeleton);skeleton.dispose=()=>{instanceDisposals++;dispose();};}
+  const bonePose=model=>meshes(model).flatMap(mesh=>mesh.skeleton.bones.flatMap(bone=>[...bone.position.toArray(),...bone.quaternion.toArray(),...bone.scale.toArray()]));
+  const sourcePose=bonePose(original),secondPose=bonePose(second.visual);
+  const fighter=duel(c,'tiger').a;
+  Object.assign(fighter,{action:'animalAttack',animalStrike:'bite',timer:.35});
+  api.animate(T,fighter,first,1/30);
+  assert.notDeepEqual(bonePose(first.visual),sourcePose,'first tiger has its own animated pose');
+  assert.deepEqual(bonePose(original),sourcePose,'animation leaves the cached pose unchanged');
+  assert.deepEqual(bonePose(second.visual),secondPose,'animation leaves the other tiger unchanged');
+  api.dispose(first);api.dispose(first);
+  assert.equal(instanceDisposals,skeletons.size,'instance skeletons are released once');
+  assert.equal(sharedDisposals,0,'another fighter and the retry template retain their GPU resources');
+  api.animate(T,fighter,second,1/30);
+  const retry=api.create(T,'tiger',asset);
+  assert.deepEqual(bonePose(retry.visual),sourcePose,'retry starts from the unmodified template');
+  assert.equal(second.root.children.length,1);
+  api.dispose(second);api.dispose(retry);
+  assert.equal(sharedDisposals,0);
+});
+
 test('practice requires a valid class and species, creates zero reward records, and leaves normal roster intact',async()=>{
   const c=await runtime;
   const storage=new Map();
@@ -143,7 +189,7 @@ test('animal results await rendered death completion at low FPS and exclude hidd
       // Normal match timing keeps the existing capped delta and has no animal result gate.
       p.hp=0;p.deadTime=0;delete a.animal;context.models=[{},{}];step(2);
       assert.equal(p.deadTime,.25);assert.equal(context.resultAnimationComplete(),true);
-      model.mixer.stopAllAction();model.mixer.uncacheRoot(asset.scene);
+      c.ArenaAnimalsV298.dispose(model);
     }
     const final=c.ArenaAnimalsV298.create(c.THREE,key,asset);c.ArenaAnimalsV298.dispose(final);
   }

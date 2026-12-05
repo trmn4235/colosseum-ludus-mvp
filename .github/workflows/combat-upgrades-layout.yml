@@ -34,7 +34,7 @@ jobs:
         run: node tests/combat-values-ui-v110.cjs
       - name: Full workshop, safe areas and preserved navigation
         run: node tests/upgrades-layout-v112.cjs
-      - name: Twenty equipment slots, ten stones and authoritative forge outcomes
+      - name: Workshop layout, authoritative outcomes and connection recovery
         run: node tests/upgrades-forge-v309.cjs
       - name: Authoritative smith odds, stale responses and profile link
         run: node tests/combat-inspector-ui-v74.cjs

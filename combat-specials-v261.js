@@ -14,6 +14,7 @@
  }
  const cost=k=>k==='double'?19.5:26;
  const range=(k,w)=>k==='net'?6.2:k==='throw'?9:k==='pull'?2:k==='sweep'?(w==='halberd'?2.5:1.95):k==='double'?1.6:k==='bash'?2.2:1.95;
+ const meleeDistance=(combat,a,b)=>typeof combat.meleeDistance==='function'?combat.meleeDistance(a,b):Math.hypot(b.x-a.x,b.z-a.z);
  function equipped(f,index){return index===1?(f.shield?{kind:'shield'}:f.leftGear?{model:f.leftGear}:f.offhand?{model:f.offhand}:null):f.weapon?{model:f.weapon,pit_model:f.pitWeapon}:null;}
  function install(Combat){
   const P=Combat.prototype;if(P._specials261)return;P._specials261=true;
@@ -33,7 +34,9 @@
    }
    if(this.finished||f.hp<=0||f.action!=='idle'||f.cooldown>0||f.stunUntil>this.time||f.stamina<(root.StaffCombatV288?.specialCost(f,cost(k),k,index?f.offhand:f.weapon,index)??cost(k))||(f.skillReady?.[index]||0)>this.time)return false;
    const w=index?f.offhand:f.weapon,r=range(k,w),locked=this.fighters[id===0?this.lockedTarget:f.target];
-   const t=this.enemy(f,locked)&&Math.hypot(locked.x-f.x,locked.z-f.z)<=r?locked:this.nearest(f,r);if(!t)return false;
+   // Enlarged animal bodies can be in sword reach while their centres are several
+   // metres away. Use the same body clearance as an ordinary melee attack.
+   const t=this.enemy(f,locked)&&meleeDistance(this,f,locked)<=r?locked:this.fighters.filter(v=>this.enemy(f,v)&&meleeDistance(this,f,v)<=r).sort((a,b)=>meleeDistance(this,f,a)-meleeDistance(this,f,b))[0];if(!t)return false;
    let started;f.staffSpecialPreparingV288=true;try{started=this.attack(id,false,'chest');}finally{delete f.staffSpecialPreparingV288;}if(!started)return false;
    f.stamina+=13-(root.StaffCombatV288?.specialCost(f,k==='double'?13:26,k,w,index)??(k==='double'?13:26));f.angle=Math.atan2(t.x-f.x,t.z-f.z);f.attackLeft=!!index;f.attackWeapon=w;f.attackCounterTarget=null;
    f.handSpecial261={kind:k,index,weapon:w,target:t.id,start:this.time,stage:0};
@@ -54,8 +57,8 @@
     const due=s.kind==='double'?(s.stage===0?.17:s.stage===2?.51:Infinity):.35;
     if(elapsed>=due){
      const t=this.fighters[s.target],r=range(s.kind,s.weapon),targets=this.enemy(a,t)?[t]:[];
-     if(s.kind==='sweep'&&t){const other=this.fighters.filter(v=>v!==t&&this.enemy(a,v)&&Math.hypot(v.x-t.x,v.z-t.z)<=1.8&&Math.hypot(v.x-a.x,v.z-a.z)<=r).sort((x,y)=>Math.hypot(x.x-t.x,x.z-t.z)-Math.hypot(y.x-t.x,y.z-t.z))[0];if(other)targets.push(other);}
-     for(const v of targets){if(Math.hypot(v.x-a.x,v.z-a.z)>r)continue;this.hit(a,v,false);}
+     if(s.kind==='sweep'&&t){const other=this.fighters.filter(v=>v!==t&&this.enemy(a,v)&&Math.hypot(v.x-t.x,v.z-t.z)<=1.8&&meleeDistance(this,a,v)<=r).sort((x,y)=>Math.hypot(x.x-t.x,x.z-t.z)-Math.hypot(y.x-t.x,y.z-t.z))[0];if(other)targets.push(other);}
+     for(const v of targets){if(meleeDistance(this,a,v)>r)continue;this.hit(a,v,false);}
      if(s.kind!=='double'||s.stage===2)delete a.handSpecial261;else s.stage=1;
     }
    }
