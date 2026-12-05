@@ -20,7 +20,7 @@ async function setup(browser,base,{portrait=false,reduced=false,holdAccount=fals
  const state={reads:0,errors:[],release:null};page.on('pageerror',e=>state.errors.push(e.message));
  await context.addInitScript(({key,value})=>{
   localStorage.setItem(key,JSON.stringify(value));
-  window.addEventListener('pointerdown',event=>sessionStorage.setItem('firstTapFixture',JSON.stringify({state:document.body.dataset.introState,inert:document.getElementById('entryPanel').inert,target:event.target.id})),true);
+  window.addEventListener('pointerdown',event=>sessionStorage.setItem('firstTapFixture',JSON.stringify({state:document.body.dataset.introState,inert:document.getElementById('entryPanel').inert,mainInert:document.querySelector('main.stage').inert,gateHidden:document.getElementById('landscapeGate').hidden,target:event.target.id})),true);
  },{key:'sb-'+project+'-auth-token',value:session()});
  await page.route('https://'+project+'.supabase.co/**',async route=>{
   const request=route.request(),url=new URL(request.url());
@@ -40,12 +40,12 @@ async function setup(browser,base,{portrait=false,reduced=false,holdAccount=fals
  return{context,page,state};
 }
 async function welcome(page){await page.waitForFunction(()=>document.getElementById('welcomeName').textContent==='First Tap Fixture'&&!document.getElementById('enter').disabled);}
-async function revealing(page,minOpacity=.35){await page.waitForFunction(min=>document.body.dataset.introState==='revealing'&&Number(getComputedStyle(document.getElementById('entryPanel')).opacity)>=min,minOpacity);}
+async function revealing(page,minOpacity=.35){await page.waitForFunction(min=>document.body.dataset.introState==='revealing'&&matchMedia('(orientation: landscape)').matches&&document.getElementById('landscapeGate').hidden&&!document.querySelector('main.stage').inert&&Number(getComputedStyle(document.getElementById('entryPanel')).opacity)>=min,minOpacity);}
 async function tap(page){const point=await page.locator('#enter').evaluate(el=>{const r=el.getBoundingClientRect();return{x:r.x+r.width/2,y:r.y+r.height/2};});await page.touchscreen.tap(point.x,point.y);}
 async function arrived(f,expected='revealing'){
  await f.page.waitForURL('**/ludus.html*',{timeout:2000});
  const touch=await f.page.evaluate(()=>JSON.parse(sessionStorage.getItem('firstTapFixture')));
- assert.equal(touch.state,expected,'the physical tap happened during the intended intro phase');assert.equal(touch.inert,false);assert.equal(touch.target,'enter');assert.equal(f.state.reads,1);assert.deepEqual(f.state.errors,[]);
+ assert.equal(touch.state,expected,'the physical tap happened during the intended intro phase');assert.equal(touch.inert,false);assert.equal(touch.mainInert,false);assert.equal(touch.gateHidden,true);assert.equal(touch.target,'enter');assert.equal(f.state.reads,1);assert.deepEqual(f.state.errors,[]);
  await f.context.close();
 }
 (async()=>{
@@ -67,7 +67,10 @@ async function arrived(f,expected='revealing'){
   assert.equal(await f.page.locator('#landscapeGate').isVisible(),true);await f.page.setViewportSize({width:852,height:393});await revealing(f.page);await tap(f.page);await arrived(f);passed.push('portrait launch then landscape enters on the first tap during reveal');
 
   f=await setup(browser,base);await welcome(f.page);await revealing(f.page,.05);
-  await f.page.setViewportSize({width:393,height:852});assert.equal(await f.page.locator('#landscapeGate').isVisible(),true);
+  await f.page.setViewportSize({width:393,height:852});
+  // WebKit may resolve viewport resizing before its orientation listeners run.
+  await f.page.waitForFunction(()=>!document.getElementById('landscapeGate').hidden&&document.querySelector('main.stage').inert);
+  assert.equal(await f.page.locator('#landscapeGate').isVisible(),true);
   await f.page.setViewportSize({width:852,height:393});await revealing(f.page);await tap(f.page);await arrived(f);passed.push('rotation during the fade does not leave the visible panel inert');
 
   f=await setup(browser,base,{reduced:true});await welcome(f.page);await f.page.waitForFunction(()=>document.body.dataset.introState==='ready');await tap(f.page);await arrived(f,'ready');passed.push('reduced motion accepts its first tap');
