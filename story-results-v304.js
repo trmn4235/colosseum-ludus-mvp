@@ -2,7 +2,7 @@
  * preparation route after the account-scoped progress has been persisted. */
 (function(root){
  'use strict';
- const hero='assets/story-v304/season-magnus.webp',championArt='assets/arena-sisi-v317/champion.webp',lineupArt='assets/arena-sisi-v317/lineup.webp';
+ const hero='assets/story-v304/season-magnus.webp',lineupArt='assets/arena-sisi-v317/lineup.webp';
  const route=id=>'savas.html?story='+id+'&v=revision305';
  function dependencies(options){
   let storage=options?.storage;
@@ -59,7 +59,7 @@
   const result=doc.getElementById('result'),rewards=doc.getElementById('resultRewards');
   if(!doc.getElementById('storyResultImage')){
    rewards.replaceChildren();
-   const image=add(doc,rewards,'img','storyResultImage');image.src=hero;image.alt='Magnus: Roma arenasında sezonun gladyatörü';image.decoding='async';
+   const image=add(doc,rewards,'img','storyResultImage');image.src=weekly?lineupArt:hero;image.alt=weekly?'Colosseum arenası':'Magnus: Roma arenasında sezonun gladyatörü';image.decoding='async';
    const caption=add(doc,rewards,'div',null,'story-result-caption');
    add(doc,caption,'span',null,'story-result-eyebrow','STORY · SEZON HİKÂYESİ');
    add(doc,caption,'h2','storyResultSeason');
@@ -69,6 +69,7 @@
    add(doc,next,'h2','storyResultNextTitle');
    add(doc,next,'p','storyResultNextTeams');
   }
+  if(weekly&&!doc.getElementById('storyResultPrevious'))add(doc,rewards,'div','storyResultPrevious','story-result-previous');
   if(weekly&&!doc.getElementById('storyResultLineup')){
    const lineup=add(doc,result.querySelector('.result-columns'),'div','storyResultLineup','story-result-lineup');
    const lineupImage=add(doc,lineup,'img','storyResultLineupImage');lineupImage.src=lineupArt;lineupImage.alt='Colosseum kumunda sıradaki karşılaşma';lineupImage.decoding='async';
@@ -93,7 +94,7 @@
   get('resultTitle').textContent=state.cancelled?'KARŞILAŞMA KAPANDI':state.changedWeek?'YENİ HAFTA':state.expired?'SÜRE DOLDU':state.final&&state.saved?'200 / 200 TAMAMLANDI':state.won?'ZAFER':'MAĞLUBİYET';
   get('resultDescription').textContent='';
   get('resultRankLabel').textContent='KARŞILAŞMA SONUCU';get('resultRank').textContent=state.saved?state.won?'Tamamlandı':'Yeniden dene':state.pending?'Kaydediliyor':'Kayıt bekliyor';
-  get('storyResultImage').src=state.won?championArt:state.chapter.theme.image||hero;get('storyResultImage').alt=state.chapter.city.name+(state.won?' şampiyonu yenildi.':' şampiyonu rövanşı bekliyor.');
+  const previousBackdrop=get('storyResultImage');if(previousBackdrop.getAttribute('src')!==lineupArt)previousBackdrop.src=lineupArt;previousBackdrop.alt='Colosseum arenası';
   result.querySelector('.story-result-caption .story-result-eyebrow').textContent='';
   get('storyResultSeason').textContent='';
   get('storyResultChapter').textContent='';
@@ -108,7 +109,7 @@
   get('storyResultNextId').textContent=state.cancelled?'Karşılaşma kapandı':state.changedWeek&&!next?'Yeni hafta':next?(state.changedWeek?'Yeni hafta ':state.expired||!state.won?'Tekrar dene ':'Sıradaki ')+next.id+'/200':'200/200 tamamlandı';
   get('storyResultNextTitle').textContent=state.cancelled||state.changedWeek&&!next?'Hazırlık ekranına dön.':state.chapter.city.name+(state.won?' Şampiyonunu yendin.':' Şampiyonu rövanşı bekliyor.');
   get('storyResultNextTeams').textContent='';
-  root.StoryLineupV317?.show(doc,state.cancelled||state.final?null:next||state.chapter);
+  root.StoryLineupV317?.showResult(doc,state);
   get('rewardStatus').textContent=state.pending?'Karşılaşma hesabına kaydediliyor…':state.error?'Sonuç kaydedilemedi. '+(state.durable?'Kaydı yeniden dene.':'Bu sayfayı kapatma; kaydı yeniden dene.'):state.cancelled?'Karşılaşma kapandı. Ödül ve ilerleme verilmedi.':state.changedWeek?'Hafta yenilendi. Geri ile güncel yolu açabilirsin.':state.expired?'Kayıt süresi doldu. Ödül ve ilerleme verilmedi.':state.saved&&state.won?state.denarius?state.denarius+' denarius hesabına eklendi.':'Ödül daha önce alındı.':state.saved?'Ekipmanın korundu. Yeniden deneyebilirsin.':'Sonuç henüz onaylanmadı. Kaydı yeniden dene.';
   get('rewardStatus').dataset.awarded=String(state.denarius>0);get('rewardStatus').title=state.error||'';
   get('rewardRetry').hidden=state.pending||state.saved||state.expired||state.cancelled;get('rewardRetry').textContent='Kaydı yeniden dene';
