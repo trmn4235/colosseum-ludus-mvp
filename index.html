@@ -97,7 +97,7 @@ body[data-roman-screen="ludus"] #accountLink:after{content:none!important}
 body[data-roman-screen="ludus"] #accountLink[hidden]{display:none!important}
 body[data-roman-screen="ludus"] #friendCount{font:11px Arial!important;color:#ebce89}
 body[data-roman-screen="ludus"] #explore.active{border-color:#edd59c!important;background:#672c35ca!important}
-</style><link rel="stylesheet" href="owner-avatar.css?v=revision26"><link rel="preload" as="image" href="assets/colosseum-magnus-login-v40.webp" fetchpriority="high"><link rel="stylesheet" href="login-intro-v40.css?v=revision83"><script defer src="login-intro-v40.js?v=revision223"></script><link rel="stylesheet" href="roman-ui-v56.css?v=revision68"><link rel="stylesheet" href="roman-theme-v68.css?v=revision269"><script src="ludus-client-v84.js?v=revision84"></script><link rel="stylesheet" href="game-panels-v123.css?v=revision123"></head><body data-art-direction="136" data-roman-screen="index" data-intro-state="loading"><main class="stage" aria-label="Colosseum&amp;Magnus üyelik">
+</style><link rel="stylesheet" href="owner-avatar.css?v=revision26"><link rel="preload" as="image" href="assets/colosseum-magnus-login-v40.webp" fetchpriority="high"><link rel="stylesheet" href="login-intro-v40.css?v=revision83"><script defer src="login-intro-v40.js?v=revision314"></script><link rel="stylesheet" href="roman-ui-v56.css?v=revision68"><link rel="stylesheet" href="roman-theme-v68.css?v=revision269"><script src="ludus-client-v84.js?v=revision84"></script><link rel="stylesheet" href="game-panels-v123.css?v=revision123"></head><body data-art-direction="136" data-roman-screen="index" data-intro-state="loading"><main class="stage" aria-label="Colosseum&amp;Magnus üyelik">
 <h1 class="sr">Colosseum&amp;Magnus</h1>
 <img id="loginArtwork" class="intro-artwork" src="assets/colosseum-magnus-login-v40.webp" width="1536" height="711" alt="Colosseum&amp;Magnus: beş gladyatör coşkulu Roma halkını selamlıyor." fetchpriority="high" decoding="async">
 <div id="artworkFallback" hidden aria-hidden="true">Colosseum&amp;Magnus</div>
@@ -125,6 +125,31 @@ const $=id=>document.getElementById(id),client=LudusClient.create(URL_BASE,KEY,{
 const callback=new URL('index.html',location.href);callback.search='';callback.hash='';
 const recovering=location.hash.includes('type=recovery')||new URLSearchParams(location.search).get('mode')==='recovery';
 let busy=false,user=null,account=null,recoveryAllowed=false,accountRequest=0,accountController=null,accountLoading=false;
+let entering=false,entryNavigated=false,entryAttempt=0,entryTimer=null,entryPaintTimer=null,entryFrame=null;
+const enterLabel=$('enter').textContent;
+function resetEntry(text='',cancelNavigation=false){
+ const wasEntering=entering;entryAttempt++;entering=false;
+ clearTimeout(entryTimer);clearTimeout(entryPaintTimer);if(entryFrame!==null)cancelAnimationFrame(entryFrame);
+ entryTimer=entryPaintTimer=entryFrame=null;
+ if(cancelNavigation&&entryNavigated){try{window.stop();}catch{}}entryNavigated=false;
+ $('enter').textContent=enterLabel;$('enter').removeAttribute('aria-busy');$('enter').disabled=!account||accountLoading||recoveryAllowed;
+ if(wasEntering||text)$('accountMessage').textContent=text;
+}
+function enterLudus(){
+ if(!account||accountLoading||recoveryAllowed||entering||busy)return;
+ entering=true;const attempt=++entryAttempt;
+ $('enter').disabled=true;$('enter').textContent='Ludus açılıyor…';$('enter').setAttribute('aria-busy','true');$('accountMessage').textContent='Ludus açılıyor…';
+ const navigate=()=>{
+  if(attempt!==entryAttempt||!entering||entryNavigated)return;
+  entryNavigated=true;clearTimeout(entryPaintTimer);entryPaintTimer=null;if(entryFrame!==null)cancelAnimationFrame(entryFrame);entryFrame=null;
+  try{location.href=new URL('ludus.html?v=revision314',location.href).href;}
+  catch{resetEntry('Ludus açılamadı. Yeniden deneyebilirsin.',true);}
+ };
+ // Paint feedback before leaving; the fallback also works if animation frames pause.
+ entryFrame=requestAnimationFrame(()=>{entryFrame=requestAnimationFrame(navigate);});entryPaintTimer=setTimeout(navigate,250);
+ entryTimer=setTimeout(()=>{if(attempt===entryAttempt&&entering)resetEntry('Ludus açılamadı. Yeniden denemek için Ludus’a gir düğmesine bas.',true);},15000);
+}
+window.addEventListener('pageshow',event=>{if(event.persisted&&entering)resetEntry('',true);});
 const ownerEditor=LudusOwner.createEditor();let ownerAppearance=LudusOwner.normalize(),ownerConfirmed=false;
 function chooseOwner(){ownerEditor.open({value:ownerAppearance,onSave:value=>{ownerAppearance=value;ownerConfirmed=true;$('ownerSelection').textContent=LudusOwner.choices.outfit.find(([id])=>id===value.outfit)[1]+' · '+value.height+' cm';}});}
 $('createOwner').onclick=chooseOwner;
@@ -133,7 +158,7 @@ function message(text,modal=false){$(modal?'modalMessage':!$('welcome').hidden?'
 function mode(name){$('entryPanel').dataset.mode=name;$('status').hidden=name!=='login';$('login').hidden=name!=='login';$('welcome').hidden=name!=='welcome';$('modal').hidden=!['register','forgot','reset'].includes(name);for(const n of ['register','forgot','reset'])$(n+'Form').hidden=n!==name;$('modalTitle').textContent={register:'Ludus’unu kur',forgot:'Şifreni yenile',reset:'Yeni şifreni belirle'}[name]||'';message('');message('',true);if(name==='register')$('newUsername').focus();if(name==='forgot')$('recoveryEmail').focus();}
 async function action(form,fn,modal=false){if(busy)return;busy=true;const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);try{await fn();}catch(e){message(e.message||'Bağlantı kurulamadı. Tekrar dene.',modal);}finally{buttons.forEach(b=>b.disabled=false);busy=false;}}
 function authError(error){const code=error?.code||'';if(code.includes('rate')||error?.status===429)return 'Çok fazla deneme. Biraz bekleyip tekrar dene.';if(code==='weak_password')return 'Daha güçlü bir şifre seç.';if(code==='email_address_not_authorized')return 'E-posta gönderimi henüz bu adres için etkin değil.';return 'Kayıt tamamlanamadı. Bilgilerini kontrol et; kullanıcı adı alınmış olabilir.';}
-function cancelAccount(){accountRequest++;accountController?.abort();accountController=null;accountLoading=false;$('retryAccount').hidden=true;$('enter').disabled=true;}
+function cancelAccount(){resetEntry('',true);accountRequest++;accountController?.abort();accountController=null;accountLoading=false;$('retryAccount').hidden=true;$('enter').disabled=true;}
 async function loadAccount(sessionUser){
  if(!sessionUser||sessionUser.is_anonymous||recoveryAllowed)return;
  if(accountLoading&&user?.id===sessionUser.id)return;
@@ -158,8 +183,8 @@ $('login').onsubmit=e=>{e.preventDefault();action(e.currentTarget,async()=>{mess
 $('registerForm').onsubmit=e=>{e.preventDefault();action(e.currentTarget,async()=>{message('Hesabın oluşturuluyor…',true);const email=$('email').value.trim(),username=$('newUsername').value.trim().toLowerCase(),ludus_name=$('ludusName').value.trim();if(!/^[a-z0-9_]{3,24}$/.test(username)||ludus_name.length<3)throw Error('Kullanıcı adı ve Ludus adını kontrol et.');const {data,error}=await client.auth.signUp({email,password:$('newPassword').value,options:{data:{username,ludus_name,ludus_owner:ownerAppearance},emailRedirectTo:callback.href}});if(error)throw Error(authError(error));$('newPassword').value='';if(data.session)await loadAccount(data.user);else message('E-postandaki doğrulama bağlantısını aç. Ardından kullanıcı adın ve şifrenle giriş yapabilirsin.',true);},true);};
 $('forgotForm').onsubmit=e=>{e.preventDefault();action(e.currentTarget,async()=>{const target=new URL(callback);target.searchParams.set('mode','recovery');const {error}=await client.auth.resetPasswordForEmail($('recoveryEmail').value.trim(),{redirectTo:target.href});if(error)throw Error(error.status===429?'Biraz bekleyip tekrar dene.':'E-posta gönderilemedi. Biraz sonra tekrar dene.');message('Bu adrese bağlı bir hesap varsa şifre yenileme bağlantısı gönderildi. Gereksiz posta klasörünü de kontrol et.',true);},true);};
 $('resetForm').onsubmit=e=>{e.preventDefault();action(e.currentTarget,async()=>{if(!recoveryAllowed)throw Error('Geçerli bir şifre yenileme bağlantısı açmalısın.');if($('resetPassword').value!==$('repeatPassword').value)throw Error('Şifreler eşleşmiyor.');const {error}=await client.auth.updateUser({password:$('resetPassword').value});if(error)throw Error('Şifre yenilenemedi. Yeni bağlantı isteyip tekrar dene.');$('resetPassword').value=$('repeatPassword').value='';recoveryAllowed=false;await client.auth.signOut();history.replaceState({},'',callback.href);mode('login');message('Şifren yenilendi. Yeni şifrenle giriş yapabilirsin.');},true);};
-$('enter').onclick=()=>{if(!account||accountLoading||recoveryAllowed)return;location.href=new URL('ludus.html?v=revision271',location.href).href;};
-$('logout').onclick=async()=>{if(busy)return;busy=true;$('logout').disabled=true;const {error}=await client.auth.signOut({scope:'local'});busy=false;$('logout').disabled=false;if(error){$('accountMessage').textContent='Çıkış tamamlanamadı; tekrar dene.';return;}cancelAccount();user=account=null;recoveryAllowed=false;$('username').value=$('password').value='';mode('login');$('username').focus();};
+$('enter').onclick=enterLudus;
+$('logout').onclick=async()=>{if(busy)return;resetEntry('',true);busy=true;$('logout').disabled=true;const {error}=await client.auth.signOut({scope:'local'});busy=false;$('logout').disabled=false;if(error){$('accountMessage').textContent='Çıkış tamamlanamadı; tekrar dene.';return;}cancelAccount();user=account=null;recoveryAllowed=false;$('username').value=$('password').value='';mode('login');$('username').focus();};
 client.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){cancelAccount();account=null;recoveryAllowed=true;queueMicrotask(()=>mode('reset'));}else if(event==='SIGNED_OUT'){cancelAccount();user=account=null;recoveryAllowed=false;queueMicrotask(()=>mode('login'));}});
 (async()=>{if(recovering){mode('reset');message('Bağlantı doğrulanıyor…',true);}const {data,error}=await client.auth.getSession();if(error){mode('login');message('Bağlantı geçersiz veya süresi dolmuş. Yeni bağlantı iste.');return;}if(recovering){if(data.session&&recoveryAllowed){message('',true);}else{message('Bağlantı geçersiz veya süresi dolmuş. Girişe dönüp yeni bağlantı iste.',true);}return;}if(data.session&&!data.session.user.is_anonymous){const {data:verified,error:e}=await client.auth.getUser();if(!e&&verified.user)await loadAccount(verified.user);}})().catch(()=>message('Bağlantı kurulamadı. Sayfayı yenileyebilirsin.'));
 // Quiet original ambient tones, started only by an explicit tap.

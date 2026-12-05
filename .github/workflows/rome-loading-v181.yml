@@ -20,3 +20,7 @@ jobs:
       - run: node tests/rome-travel-v148.cjs
       - run: node tests/loading-art-v181.cjs
       - run: node tests/loading-recovery-v171.cjs
+      - name: Ludus first paint without the city preview bundle
+        run: |
+          node tests/ludus-entry-loading-v314.cjs
+          LUDUS_WEBKIT_TEST=1 node tests/ludus-entry-loading-v314.cjs
