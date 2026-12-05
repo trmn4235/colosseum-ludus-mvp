@@ -1,0 +1,7 @@
+# V313 — İmparatorluk Atölyesi
+
+Kullanıcının onayladığı gece laciverti, işlenmiş metal ve ateş ışıklı geliştirme ekranı uygulanır. Eşit genişlikte iki yan panel, büyük eşya görselleri, ortak mavi seçim çerçevesi, on iki yuvalı taş şeridi ve lacivert geliştirme düğmesi tek ekranda yer alır. Miğfer, silah ve diğer eşya görselleri gerçek envanterden gelir; statlar, seviyeler, taş sayıları ve seçenekler canlı HTML olarak kalır.
+
+Roma atölyesi, kartal işlemeli örs ve çekiç ayrı WebP katmanlarıdır. Ortadaki eşya, çalışma dumanı, başarı parlaması, soluk başarısızlık ve boş örsle yok oluş davranışları korunur. Sunucu işlemleri, maliyetler, olasılıklar, tekrar deneme anahtarı ve hesap sınırları değişmez. Geçerli taş türlerinin tamamı on ikişer yuvalı sayfalarda erişilebilir; kısa sayfalar boş yuvalarla tamamlanır. Taş kesesi de aynı lacivert temayı kullanır.
+
+Doğrulama: 333 birim kontrolü başarılı, mevcut bir kontrol atlandı; HTML içi betikler ve yeni JavaScript sözdizimi başarılı. Altı ekran ölçüsünde ve iPhone güvenli alanıyla yedinci görünümde tarayıcıyla yerleşim, simetrik yan paneller ve eşya/taş seçim görünümü doğrulandı. İstatistiklerin ve eşya seviyelerinin koyu panel üzerinde en düşük kontrastı 10,64:1 olarak ölçüldü. Taş kesesinde taş türleri Roma rakamlarıyla ayırt edilir; savaşta kilitli eşyanın durumu görünür kalır. Yayın öncesi zorunlu GitHub kontrolleri ayrıca tam atölye işlemlerini, yeniden denemeleri ve telefon güvenli alanlarını sınar.
