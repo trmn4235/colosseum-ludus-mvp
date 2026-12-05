@@ -15,3 +15,7 @@ V163;
 - Completed change.
 
 Replace V163 with the relevant version. Keep the bullets short and concrete, describing what was actually done. Do not add introductory or closing prose, technical reports, attachment links, or PDF research reports unless explicitly requested. If a material limitation needs to be stated, include it as a concise bullet in the same format. The user explicitly requested that this reporting preference be saved and followed in future work.
+
+## Arena Sisi — approved reusable visual theme
+
+The user approved option 2 (sand mist) on 2026-12-05 and named it **Arena Sisi**. Before applying this theme to another requested page, read `docs/arena-sisi-design.md` and compare `docs/design/arena-sisi-approved.webp`. Reuse `arena-sisi-theme-v317.css` color, typography, sizes, transitions and button tokens. Page content and appropriate layout may change; the approved visual language remains consistent. Opt in per page; do not restyle unrelated pages or override the separately locked NPC dialogue geometry. The 1.5-second review + 6-second gold auto-continuation belongs only to verified weekly victory results.

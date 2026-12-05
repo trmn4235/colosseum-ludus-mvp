@@ -2,7 +2,7 @@
  * preparation route after the account-scoped progress has been persisted. */
 (function(root){
  'use strict';
- const hero='assets/story-v304/season-magnus.webp';
+ const hero='assets/story-v304/season-magnus.webp',championArt='assets/arena-sisi-v317/champion.webp',lineupArt='assets/arena-sisi-v317/lineup.webp';
  const route=id=>'savas.html?story='+id+'&v=revision305';
  function dependencies(options){
   let storage=options?.storage;
@@ -55,7 +55,7 @@
  function add(doc,parent,tag,id,className,text){
   const node=doc.createElement(tag);if(id)node.id=id;if(className)node.className=className;if(text!==undefined)node.textContent=text;parent.append(node);return node;
  }
- function mount(doc){
+ function mount(doc,weekly=false){
   const result=doc.getElementById('result'),rewards=doc.getElementById('resultRewards');
   if(!doc.getElementById('storyResultImage')){
    rewards.replaceChildren();
@@ -69,29 +69,34 @@
    add(doc,next,'h2','storyResultNextTitle');
    add(doc,next,'p','storyResultNextTeams');
   }
-  result.dataset.storyResult='true';doc.body.dataset.storyResult='true';
+  if(weekly&&!doc.getElementById('storyResultLineup')){
+   const lineup=add(doc,result.querySelector('.result-columns'),'div','storyResultLineup','story-result-lineup');
+   const lineupImage=add(doc,lineup,'img','storyResultLineupImage');lineupImage.src=lineupArt;lineupImage.alt='Colosseum kumunda sıradaki karşılaşma';lineupImage.decoding='async';
+   const standing=result.querySelector('.result-standing');standing.append(doc.getElementById('rewardStatus'),doc.getElementById('rewardRetry'));
+  }
+  result.dataset.storyResult='true';if(weekly)result.dataset.arenaSisi='true';doc.body.dataset.storyResult='true';
   doc.defaultView?.dispatchEvent(new doc.defaultView.Event('story-result-change'));
   return result;
  }
  function showWeekly(doc,combat,ticket,options){
-  const state=resolveWeekly(combat,ticket,options),result=mount(doc),get=id=>doc.getElementById(id),id=String(state.chapter.id).padStart(3,'0');
+  const state=resolveWeekly(combat,ticket,options),result=mount(doc,true),get=id=>doc.getElementById(id);
   if(!get('storyResultDamage')){
    const summary=result.querySelector('.result-summary h2');summary.replaceChildren();add(doc,summary,'span',null,null,'Bu karşılaşmada sen');
    const spotlight=add(doc,summary,'span',null,'story-result-damage');add(doc,spotlight,'small',null,null,'VERİLEN HASAR');add(doc,spotlight,'strong','storyResultDamage');
    add(doc,get('resultRewards'),'strong','storyResultReward','story-result-reward');
-   const reputation=doc.createElement('section');reputation.className='story-result-reputation';reputation.setAttribute('aria-labelledby','storyResultRecognitionTitle');result.querySelector('.result-standing').prepend(reputation);
+   const reputation=doc.createElement('section');reputation.className='story-result-reputation';reputation.setAttribute('aria-labelledby','storyResultRecognitionTitle');result.querySelector('.result-standing').insertBefore(reputation,get('rewardStatus'));
    const label=add(doc,reputation,'div');add(doc,label,'span','storyResultRecognitionTitle');add(doc,label,'strong','storyResultRecognitionValue');
    const bar=add(doc,reputation,'div','storyResultRecognition');bar.setAttribute('role','progressbar');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');add(doc,bar,'i');
   }
   result.dataset.storyWeekly='true';result.dataset.storySaved=String(state.saved);result.dataset.chapter=String(state.chapter.id);
-  get('resultMode').textContent='ARENA YOLU · '+id+' / 200 · '+state.chapter.city.name.toLocaleUpperCase('tr-TR');
+  get('resultMode').textContent='';
   get('resultTitle').textContent=state.cancelled?'KARŞILAŞMA KAPANDI':state.changedWeek?'YENİ HAFTA':state.expired?'SÜRE DOLDU':state.final&&state.saved?'200 / 200 TAMAMLANDI':state.won?'ZAFER':'MAĞLUBİYET';
-  get('resultDescription').textContent=state.chapter.title;
+  get('resultDescription').textContent='';
   get('resultRankLabel').textContent='KARŞILAŞMA SONUCU';get('resultRank').textContent=state.saved?state.won?'Tamamlandı':'Yeniden dene':state.pending?'Kaydediliyor':'Kayıt bekliyor';
-  get('storyResultImage').src=state.chapter.theme.image||hero;get('storyResultImage').alt='Haftalık Arena Yolu gladyatörü';
-  result.querySelector('.story-result-caption .story-result-eyebrow').textContent='HAFTANIN HİKÂYESİ';
-  get('storyResultSeason').textContent=state.seasonTitle;
-  get('storyResultChapter').textContent=state.chapter.city.name+' · '+(state.won?'Şampiyonu yendin':'Mücadele sürüyor');
+  get('storyResultImage').src=state.won?championArt:state.chapter.theme.image||hero;get('storyResultImage').alt=state.chapter.city.name+(state.won?' şampiyonu yenildi.':' şampiyonu rövanşı bekliyor.');
+  result.querySelector('.story-result-caption .story-result-eyebrow').textContent='';
+  get('storyResultSeason').textContent='';
+  get('storyResultChapter').textContent='';
   get('storyResultDamage').textContent=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:0}).format(Math.max(0,Number(combat.stats?.damage)||0));
   get('storyResultDamage').setAttribute('aria-label','Bu karşılaşmada verilen hasar: '+get('storyResultDamage').textContent);
   get('storyResultReward').textContent=state.denarius?'+'+state.denarius+' denarius':state.pending?'Kaydediliyor…':state.cancelled?'Ödül yok':state.changedWeek?'Hafta yenilendi':state.expired?'Ödül yok':state.saved&&state.won?'Ödül daha önce alındı':state.saved?'Ödül yok':'Kayıt bekliyor';
@@ -100,10 +105,12 @@
   get('storyResultRecognitionValue').textContent=state.recognition+' / 100'+(state.recognitionGain?' (+'+state.recognitionGain+')':'');
   const recognition=get('storyResultRecognition');recognition.setAttribute('aria-label',state.chapter.city.name+' tanınırlık');recognition.setAttribute('aria-valuenow',String(state.recognition));recognition.querySelector('i').style.width=state.recognition+'%';
   const next=state.next;
-  get('storyResultNextId').textContent=state.cancelled?'KARŞILAŞMA KAPANDI':state.changedWeek&&!next?'YENİ HAFTA':next?(state.changedWeek?'YENİ HAFTA':state.expired?'YENİDEN DENE':state.won?'SIRADAKİ':'YENİDEN DENE')+' · '+String(next.id).padStart(3,'0')+' / 200':'HAFTALIK YOL TAMAMLANDI';
-  get('storyResultNextTitle').textContent=state.cancelled||state.changedWeek&&!next?'Hazırlık ekranına dön.':next?next.title:state.saved?'Roma’nın şampiyonunu yendin.':'Son zaferini kaydet.';
-  get('storyResultNextTeams').textContent=state.cancelled?'Yeni savaş açıldığı için bu karşılaşma kapatıldı.':state.changedWeek&&!next?'Geri ile güncel haftanın yolunu aç.':next?next.city.name+' · '+(1+next.allies.length)+'v'+next.enemies.length+' · Şampiyon ×'+next.champion.multiplier.toFixed(2).replace('.',','):'Süreni iyileştirmek için tamamladığın karşılaşmalara dönebilirsin.';
-  get('rewardStatus').textContent=state.pending?'Karşılaşma, ödül ve tanınırlık hesabına kaydediliyor…':state.error?'Sonuç kaydedilemedi. '+state.error+(state.durable?' Yeniden dene; sonuç bekliyor.':' Bu sayfayı kapatma; kayıt yeniden denenmeli.'):state.cancelled?'Yeni bir savaş başlatıldığı için bu karşılaşma kapandı. Ödül ve ilerleme verilmedi.':state.changedWeek?'Hafta yenilendi. Yeni haftanın yoluna hazırlık ekranından devam edebilirsin.':state.expired?'Bu savaşın kayıt süresi doldu. Ödül ve ilerleme verilmedi; yeniden hazırlanabilirsin.':state.saved&&state.won?state.receipt.first_clear?'İlk zaferin kaydedildi. 5 denarius hesabına eklendi.':'Sonuç kaydedildi. Tekrar galibiyetleri süre rekorunu iyileştirir.':state.saved?'Sonuç kaydedildi. Ekipmanın korunur; yeniden deneyebilirsin.':'Sonuç henüz onaylanmadı. Kaydı yeniden dene.';
+  get('storyResultNextId').textContent=state.cancelled?'Karşılaşma kapandı':state.changedWeek&&!next?'Yeni hafta':next?(state.changedWeek?'Yeni hafta ':state.expired||!state.won?'Tekrar dene ':'Sıradaki ')+next.id+'/200':'200/200 tamamlandı';
+  get('storyResultNextTitle').textContent=state.cancelled||state.changedWeek&&!next?'Hazırlık ekranına dön.':state.chapter.city.name+(state.won?' Şampiyonunu yendin.':' Şampiyonu rövanşı bekliyor.');
+  get('storyResultNextTeams').textContent='';
+  root.StoryLineupV317?.show(doc,state.cancelled||state.final?null:next||state.chapter);
+  get('rewardStatus').textContent=state.pending?'Karşılaşma hesabına kaydediliyor…':state.error?'Sonuç kaydedilemedi. '+(state.durable?'Kaydı yeniden dene.':'Bu sayfayı kapatma; kaydı yeniden dene.'):state.cancelled?'Karşılaşma kapandı. Ödül ve ilerleme verilmedi.':state.changedWeek?'Hafta yenilendi. Geri ile güncel yolu açabilirsin.':state.expired?'Kayıt süresi doldu. Ödül ve ilerleme verilmedi.':state.saved&&state.won?state.denarius?state.denarius+' denarius hesabına eklendi.':'Ödül daha önce alındı.':state.saved?'Ekipmanın korundu. Yeniden deneyebilirsin.':'Sonuç henüz onaylanmadı. Kaydı yeniden dene.';
+  get('rewardStatus').dataset.awarded=String(state.denarius>0);get('rewardStatus').title=state.error||'';
   get('rewardRetry').hidden=state.pending||state.saved||state.expired||state.cancelled;get('rewardRetry').textContent='Kaydı yeniden dene';
   get('again').hidden=state.cancelled||state.final&&state.saved;get('again').textContent=state.changedWeek?'Yeni haftaya geç':state.expired?'Yeniden hazırlan':state.won?'Devam':'Tekrar dene';get('again').disabled=!continueHref(state,options);
   get('again').setAttribute('aria-label',next?'Devam: '+next.id+'. karşılaşma hazırlığı':'Sonuç kaydını bekle');

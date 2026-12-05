@@ -146,3 +146,6 @@ test('browser UMD contract resolves the existing catalog without Node globals',(
  assert.equal(context.StorySeasonV303.get(190).allies.length,3);
  assert.equal(context.StoryWeeklyV305.get(190,'2026-11-30').allies.length,1);
 });
+
+// The result illustration must stay tied to the canonical weekly opponents.
+require('./story-lineup-v317.cjs');

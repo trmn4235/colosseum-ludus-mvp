@@ -1,0 +1,110 @@
+{
+  "version": 317,
+  "theme": "Arena Sisi",
+  "approved_option": 2,
+  "date": "2026-12-05",
+  "reference": "docs/design/arena-sisi-approved.webp",
+  "source": "Original generated artwork based on the user-approved Arena Sisi preview. Human roster images illustrate class/role; exact equipment remains in preparation.",
+  "assets": [
+    {
+      "path": "assets/arena-sisi-v317/champion.webp",
+      "bytes": 178844,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/lineup.webp",
+      "bytes": 146702,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/archer.webp",
+      "bytes": 43548,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/bear.webp",
+      "bytes": 21248,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/boar.webp",
+      "bytes": 14946,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/crocodile.webp",
+      "bytes": 8614,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/elephant.webp",
+      "bytes": 20544,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/hoplomachus.webp",
+      "bytes": 47008,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/hyena.webp",
+      "bytes": 20670,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/jaguar.webp",
+      "bytes": 28196,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/javelin.webp",
+      "bytes": 41864,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/lion.webp",
+      "bytes": 18062,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/murmillo.webp",
+      "bytes": 48750,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/provocator.webp",
+      "bytes": 44662,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/retiarius.webp",
+      "bytes": 59942,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/rhino.webp",
+      "bytes": 13856,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/scissor.webp",
+      "bytes": 45510,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/secutor.webp",
+      "bytes": 43388,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/thraex.webp",
+      "bytes": 43282,
+      "source": "generated original artwork"
+    },
+    {
+      "path": "assets/arena-sisi-v317/units/tiger.webp",
+      "bytes": 19304,
+      "source": "existing game GLB offline render; see units/animal-source-manifest.json"
+    }
+  ]
+}

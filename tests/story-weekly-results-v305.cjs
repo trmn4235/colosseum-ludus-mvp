@@ -60,3 +60,6 @@ test('The final match has no 201st stage; recognition shows the server cap rathe
  const {api}=fixture(),all=Array.from({length:200},(_,i)=>i+1),state=api.resolve(win,ticket(200),{receipt:receipt({attempt_id:'attempt-200',stage:200,completed:all,unlocked:200,city_id:'roma',recognition_before:99,recognition_after:100,recognition_gain:1}),state:server({completed:all,unlocked:200})});
  assert.equal(state.saved,true);assert.equal(state.final,true);assert.equal(state.next,null);assert.equal(api.continueHref(state),null);assert.equal(state.recognition,100);assert.equal(state.recognitionGain,1);assert.equal(state.backHref,'savas.html?story=200&v=revision305');
 });
+
+// Arena Sisi progression handoff and visible-time countdown are part of the weekly route contract.
+require('./story-continuation-v317.cjs');

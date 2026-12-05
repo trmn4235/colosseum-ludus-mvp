@@ -1,0 +1,74 @@
+{
+  "version": 317,
+  "created": "2026-12-05",
+  "provenance": "Offline single-frame renders of existing game models",
+  "renderer": "Bundled Three.js r160 + Chromium, idle clip at 0.2 seconds, transparent alpha; Sharp lossless-alpha WebP, quality 86",
+  "generator": "tools/render-lineup-v317.cjs",
+  "runtime": "Static WebP only; no extra WebGL context, animation loop, or GLB download",
+  "attribution": "Original creators and licenses remain in asset-credits-v21.txt (animal entries) and assets/animals-v300/CREDITS.md. These preview renders inherit those original assets’ terms.",
+  "files": [
+    {
+      "key": "lion",
+      "path": "assets/arena-sisi-v317/units/lion.webp",
+      "source": "assets/animals-v298/lion.glb",
+      "bytes": 18062,
+      "sha256": "f346c7564bc3d2d14b82ea4b95628cd4a8d88ed7c5dcd64498693eb44730c10b"
+    },
+    {
+      "key": "tiger",
+      "path": "assets/arena-sisi-v317/units/tiger.webp",
+      "source": "assets/animals-v298/tiger.glb",
+      "bytes": 19304,
+      "sha256": "c3cceb719ca6de8300e15a5368f58cb9124daeccff3316eb145a32df53e99de9"
+    },
+    {
+      "key": "jaguar",
+      "path": "assets/arena-sisi-v317/units/jaguar.webp",
+      "source": "assets/animals-v298/jaguar.glb",
+      "bytes": 28196,
+      "sha256": "f041edb96fd256376e52f37127ac3721b1de46e0b936f1c1f61c0cbd14da77de"
+    },
+    {
+      "key": "elephant",
+      "path": "assets/arena-sisi-v317/units/elephant.webp",
+      "source": "assets/animals-v298/elephant.glb",
+      "bytes": 20544,
+      "sha256": "2429bd3e55238ddd7d47a654a4d5840d0fad7efe80a4bbb98b5b0ecc2800f4ef"
+    },
+    {
+      "key": "boar",
+      "path": "assets/arena-sisi-v317/units/boar.webp",
+      "source": "assets/animals-v298/boar.glb",
+      "bytes": 14946,
+      "sha256": "8183ae7ce0e7fb23ef541f19ae703e4aa5f00b6d4c0c71b67d37d7fbef938c31"
+    },
+    {
+      "key": "bear",
+      "path": "assets/arena-sisi-v317/units/bear.webp",
+      "source": "assets/animals-v298/bear.glb",
+      "bytes": 21248,
+      "sha256": "cbc3d889c31f2ca953d2b3c495560be2eaf77715fae5080bd5e6e81d620adda6"
+    },
+    {
+      "key": "rhino",
+      "path": "assets/arena-sisi-v317/units/rhino.webp",
+      "source": "assets/animals-v300/rhino.glb",
+      "bytes": 13856,
+      "sha256": "7a6fd3323a398dddd5d84c5e3af081e61ee8f1e6da7ff9fab1380e522424d3b1"
+    },
+    {
+      "key": "hyena",
+      "path": "assets/arena-sisi-v317/units/hyena.webp",
+      "source": "assets/animals-v300/hyena.glb",
+      "bytes": 20670,
+      "sha256": "5b8362307017d420597f192197adbe5b9765cbc4ab626a6d3087833090c2589c"
+    },
+    {
+      "key": "crocodile",
+      "path": "assets/arena-sisi-v317/units/crocodile.webp",
+      "source": "assets/animals-v300/crocodile.glb",
+      "bytes": 8614,
+      "sha256": "cd1d17f6016ac0df209ece7f8dd2a02cf88cf4d56dcf4102e5ecc2fcaac9c1d3"
+    }
+  ]
+}

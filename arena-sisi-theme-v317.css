@@ -1,0 +1,42 @@
+/* Arena Sisi — approved 2026-12-05, option 2.
+ * Opt in per screen. Keep the artwork independent of live UI text and values.
+ * Canonical reuse contract: docs/arena-sisi-design.md. */
+:where(.arena-sisi-theme,[data-arena-sisi="true"]){
+ --as-bg:#0b141c;
+ --as-surface:#172027;
+ --as-text:#f3ebd5;
+ --as-muted:#cec5b1;
+ --as-gold:#dfc17e;
+ --as-line:#b89556;
+ --as-line-soft:rgba(184,149,86,.24);
+ --as-fill-top:#a68245;
+ --as-fill-bottom:#70542c;
+ --as-recognition:#9ec67d;
+ --as-recognition-start:#73a783;
+ --as-font-heading:Georgia,'Times New Roman',serif;
+ --as-font-body:Arial,Helvetica,sans-serif;
+ --as-size-victory:clamp(30px,7.8dvh,60px);
+ --as-size-heading:clamp(16px,3.3dvh,26px);
+ --as-size-body:clamp(12px,2.6dvh,19px);
+ --as-size-value:clamp(14px,3dvh,23px);
+ --as-size-next:clamp(18px,3.8dvh,30px);
+ --as-size-note:clamp(11px,2.4dvh,18px);
+ --as-size-button:clamp(16px,3.3dvh,26px);
+ --as-radius:6px;
+ --as-stroke:1px;
+ --as-inner-gap:clamp(8px,1.4dvh,14px);
+ --as-footer-height:max(54px,14dvh);
+ --as-left-width:29%;
+ --as-center-width:42%;
+ --as-right-width:29%;
+ --as-idle-ms:1500;
+ --as-fill-ms:6000;
+}
+.arena-sisi-theme{background:var(--as-bg);color:var(--as-text);font-family:var(--as-font-body)}
+.arena-sisi-heading{font-family:var(--as-font-heading);font-weight:700;color:var(--as-gold)}
+.arena-sisi-rule{height:1px;border:0;background:linear-gradient(90deg,transparent,var(--as-line),transparent)}
+.arena-sisi-surface{border:0;border-radius:0;background:linear-gradient(90deg,rgba(11,20,28,.88),rgba(23,32,39,.96),rgba(11,20,28,.88));color:var(--as-text);box-shadow:none}
+.arena-sisi-button{position:relative;isolation:isolate;overflow:hidden;border:var(--as-stroke) solid var(--as-line);border-radius:var(--as-radius);background:var(--as-bg);color:var(--as-text);font:700 var(--as-size-button)/1.1 var(--as-font-heading)}
+.arena-sisi-button:focus-visible{outline:2px solid var(--as-text);outline-offset:3px}
+.arena-sisi-button::before{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(var(--as-fill-top),var(--as-fill-bottom));transform:scaleX(var(--arena-sisi-progress,0));transform-origin:left center;pointer-events:none}
+.arena-sisi-button>span{position:relative;z-index:1}
