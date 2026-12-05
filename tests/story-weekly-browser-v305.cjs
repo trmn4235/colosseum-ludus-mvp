@@ -59,7 +59,7 @@ LudusClient.create=()=>({
   const query={select:()=>query,eq:()=>query,single:()=>query,is:()=>query,limit:()=>query,order:()=>query,then(resolve){return Promise.resolve({data}).then(resolve)}};return query;
  },rpc:async(name,args)=>window.weeklyFixtureRpc({name,args,id:await window.weeklyFixtureAuth(),snapshot:weeklyFixtureSnapshot()})
 });`;
-const arenaFixture=`window.weeklyTest={combat,models,scene,camera,renderer,setPaused,events,showResult,get started(){return started;},get ticket(){return LudusBattle.ticket;},get client(){return LudusBattle.storyWeekly;}};`;
+const arenaFixture=`window.weeklyTest={combat,models,scene,camera,renderer,setPaused,events,showResult,get started(){return started;},get ticket(){return LudusBattle.ticket;},get client(){return LudusBattle.storyWeekly;},cancelAuto(){storyContinuation?.cancel();}};`;
 async function setup(){
  catalog=require('../story-weekly-v305.js');
  if(screens)fs.mkdirSync(screens,{recursive:true});
@@ -207,17 +207,18 @@ async function finish(won,{expired=false}={}){
  const rows=await page.locator('#resultStats > div').evaluateAll(nodes=>nodes.map(n=>[n.querySelector('dt').textContent,n.querySelector('dd').textContent]));
  const n=value=>Math.max(0,Number(value)||0).toLocaleString('tr-TR',{maximumFractionDigits:0}),s=expected.stats;
  assert.deepEqual(rows,[['Dövüş süresi',n(expected.time)+' sn'],['Verilen hasar',n(s.damage)],['Alınan hasar',n(s.damageTaken)],['İsabetli darbe',n(s.hits)],['Alt edilen rakip',n(s.kills)],['Blok',n(s.blocks)],['Sıyrılma',n(s.dodges)],['Savuşturma',n(s.parries)]],'all eight stats show actual combat counters');
- assert.equal(await page.locator('#storyResultDamage').innerText(),n(s.damage),'prominent damage uses same actual counter');
+ assert.equal(await page.locator('#storyResultDamage').textContent(),n(s.damage),'compatibility counter still uses actual damage');
+ assert.equal(await page.locator('#storyResultDamage').isVisible(),false,'damage is shown once in the statistics');
  assert.equal(await page.evaluate(()=>JSON.stringify(weeklyTest.ticket.snapshot)),expected.snapshot,'combat did not mutate owned snapshot');
  assert.match(await page.locator('#resultTitle').innerText(),expired?/ZAFER|YENİ HAFTA/i:won?/ZAFER|TAMAMLANDI/i:/MAĞLUBİYET/i);return expected;
 }
 async function responsiveResult(){
  const img=await page.locator('#storyResultImage').evaluate(async image=>{await image.decode();return {width:image.naturalWidth,height:image.naturalHeight,src:image.currentSrc};});
- assert.ok(img.width>=800&&img.height>=400,'photorealistic week image decoded');
+ assert.ok(img.width>=600&&img.height>=400,'photorealistic defeated-champion image decoded');assert.match(img.src,/assets\/arena-sisi-v317\/champion\.webp/);
  for(const [width,height]of [[852,393],[568,320],[393,852]]){
   await page.setViewportSize({width,height});
   await bounds(['#resultStats > div','#again','#resultMenu','#storyResultChapter','#storyResultNextId','#storyResultNextTitle','#storyResultDamage','#storyResultReward','#storyResultRecognition'],'result '+width,{result:true});
-  const colors=await page.evaluate(()=>{const panel=getComputedStyle(document.querySelector('#result .result-summary'));return {background:panel.backgroundImage,text:['#resultTitle','#storyResultSeason','#storyResultNextTitle','#resultStats dt','#resultStats dd','#storyResultDamage'].map(s=>getComputedStyle(document.querySelector(s)).color)};});
+  const colors=await page.evaluate(()=>{const panel=getComputedStyle(document.querySelector('#result .result-summary'));return {background:panel.backgroundImage,text:['#resultTitle','#storyResultNextTitle','#resultStats dt','#resultStats dd','#rewardStatus'].map(s=>getComputedStyle(document.querySelector(s)).color)};});
   const luminance=color=>{const rgb=color.match(/[\d.]+/g).slice(0,3).map(v=>{v=Number(v)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
   const bg=colors.background.match(/rgba?\([^)]+\)/)?.[0];assert.ok(bg&&luminance(bg)<.08,'dark Roman result panel');for(const color of colors.text)assert.ok((luminance(color)+.05)/(luminance(bg)+.05)>=4.5,'readable result text '+color);
   await screenshot('weekly-result-'+width);
@@ -231,21 +232,43 @@ async function firstWinAndRetry(){
  await page.setViewportSize({width:568,height:320});await bounds(['#rewardRetry','#resultMenu','#storyResultDamage'],'retry result',{result:true});await screenshot('weekly-result-retry');
  failFinish=false;await page.locator('#rewardRetry').click();await page.locator('#again:enabled').waitFor({timeout:15000});
  assert.equal(progress(owner).highest,1);assert.equal(account(owner).gold,1005);assert.equal(account(owner).recognition.capua,2);
- assert.match(await page.locator('#storyResultReward').innerText(),/5.*denarius/i);assert.match(await page.locator('#storyResultRecognitionValue').innerText(),/2/);
+ await page.evaluate(()=>weeklyTest.cancelAuto());
+ assert.equal(await page.locator('#rewardStatus').innerText(),'5 denarius hesabına eklendi.');
+ assert.equal(await page.locator('#storyResultNextId').innerText(),'Sıradaki 2/200');
+ assert.equal(await page.locator('#storyResultNextTitle').innerText(),'Capua Şampiyonunu yendin.');
+ assert.doesNotMatch(await page.locator('#result').innerText(),/HAFTANIN HİKÂYESİ|Kumdaki İlk Yemin|İlk zaferin kaydedildi|ARENA YOLU|Şampiyon ×/);
+ assert.equal(await page.locator('#storyResultReward').isVisible(),false);
+ assert.match(await page.locator('#storyResultRecognitionValue').innerText(),/2/);
  assert.equal(await page.locator('#storyResultRecognition').getAttribute('aria-valuenow'),'2');
  const duplicate=await page.evaluate(async()=>{const t=weeklyTest;return t.client.finish(t.ticket,true,{duration:91.28,damage:0,damageTaken:0,hits:0,kills:1,blocks:0,dodges:0,parries:0});});
  assert.equal(duplicate.denarius,5);assert.equal(account(owner).gold,1005,'duplicate delivery does not pay twice');
  await responsiveResult();await page.locator('#again').click();await page.waitForURL(url=>url.pathname.endsWith('/savas.html')&&url.searchParams.get('story')==='2');
  await page.locator('#enter:enabled').waitFor({timeout:30000});assert.match(await page.locator('#storyChapterTitle').innerText(),/2/);
- console.log('Weekly 1: real champion fight, eight counters, prominent damage, retry/idempotency, +5 denarius/+2 recognition, three layouts, Devam.');
+ console.log('Weekly 1: real champion fight, eight counters, Arena Sisi content, retry/idempotency, +5 denarius/+2 recognition, three layouts, Devam.');
 }
 async function lossAndReplay(){
  await enter(2,{ready:true});await finish(false);await page.waitForFunction(()=>document.getElementById('rewardRetry').hidden&&document.getElementById('again').disabled===false,null,{timeout:15000});
  assert.equal(progress(owner).highest,1);assert.equal(account(owner).gold,1005);assert.match(await page.locator('#again').innerText(),/Tekrar dene/i);
  await page.locator('#resultMenu').click();await page.waitForURL(url=>url.pathname.endsWith('/savas.html'));await page.locator('#storyChapterPicker').waitFor({timeout:30000});
  await enter(1);await finish(true);await page.locator('#again:enabled').waitFor({timeout:15000});
- assert.equal(account(owner).gold,1005,'replay has no new reward');assert.equal(account(owner).recognition.capua,2,'replay has no recognition farming');assert.match(await page.locator('#storyResultReward').innerText(),/0|önce|alındı|tekrar/i);
+ assert.equal(account(owner).gold,1005,'replay has no new reward');assert.equal(account(owner).recognition.capua,2,'replay has no recognition farming');assert.match(await page.locator('#rewardStatus').innerText(),/önce|alındı/i);
  console.log('Weekly loss/replay: no progress on defeat, Geri returns to preparation, first-clear reward remains unique.');
+}
+
+async function automaticNextMatch(){
+ await enter(1);await finish(true);await page.locator('#again[data-story-autofill="waiting"]').waitFor({timeout:15000});
+ const initial=page.url(),before=calls.filter(c=>c.name==='ludus_story_start_v305').length;
+ assert.equal(await page.locator('#again').innerText(),'Devam');
+ await page.waitForTimeout(700);assert.equal(page.url(),initial,'initial review does not navigate immediately');
+ await page.locator('#again[data-story-autofill="filling"]').waitFor({timeout:3000});assert.equal(await page.locator('#again').innerText(),'2');
+ await page.waitForFunction(()=>Number(document.getElementById('again')?.style.getPropertyValue('--arena-sisi-progress'))>.4,null,{timeout:4000});
+ assert.equal(page.url(),initial,'partial gold fill stays on result');
+ await page.waitForURL(url=>url.pathname.endsWith('/arena.html')&&url.searchParams.get('story')==='2',{timeout:60000});
+ await page.waitForFunction(()=>window.weeklyTest?.started,null,{timeout:120000});await page.evaluate(()=>weeklyTest.setPaused(true));
+ const actual=await page.evaluate(()=>weeklyTest.ticket);assert.equal(actual.storyChapter,2);assert.deepEqual(actual.snapshot,firstSnapshot);
+ assert.equal(calls.filter(c=>c.name==='ludus_story_start_v305').length,before+1,'one authenticated next-stage attempt');
+ assert.equal(await page.evaluate(()=>Object.keys(sessionStorage).some(k=>k.startsWith('colosseum:story-next:v317:'))),false,'handoff is consumed once');
+ console.log('Arena Sisi: 1.5 second review, six second gold fill, automatic authenticated next battle with same equipment.');
 }
 async function lateAndLarge(){
  const large=catalog.chaptersFor(week().id).find(c=>c.playerCount===10&&c.enemyCount===10);assert.ok(large,'weekly route includes at least one 10v10');
@@ -274,7 +297,7 @@ async function weekAndOwnerGuards(){
  console.log('Weekly guards: new week starts at 1, currency/recognition persist, in-flight old-week win expires without rewards, legacy local clears ignored, another account cannot consume an attempt.');
 }
 (async()=>{
- await setup();await firstWinAndRetry();await lossAndReplay();await lateAndLarge();await weekAndOwnerGuards();
+ await setup();await firstWinAndRetry();await lossAndReplay();await automaticNextMatch();await lateAndLarge();await weekAndOwnerGuards();
  assert.deepEqual(forbiddenCalls,[]);assert.deepEqual(failedAssets,[]);assert.deepEqual(errors,[]);
  console.log('V305 weekly browser integration passed in '+((Date.now()-startedAt)/1000).toFixed(1)+' seconds.');
 })().catch(async error=>{console.error(error,errors,failedAssets,forbiddenCalls);if(page)try{console.error((await page.locator('body').innerText()).slice(0,12000));await screenshot('failure');}catch{}process.exitCode=1;}).finally(async()=>{await browser?.close();server?.close();});
