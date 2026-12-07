@@ -9,3 +9,15 @@ button,input,select{font:inherit}button,a,input,select{-webkit-tap-highlight-col
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .fighter-body,.item-editor,.team-list{overflow-x:hidden}.fighter-emblem{right:0;bottom:0;max-width:100%}.identity-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px}.identity-fields input,.identity-fields select{max-width:100%}.identity-level input{width:100%}
 @media(max-width:1050px){.identity-fields{grid-template-columns:minmax(0,1fr) 58px}.identity-name{grid-column:1/-1}.identity-fields .identity-class,.identity-fields .identity-level{flex-direction:column;align-items:stretch}.identity-class select,.identity-level input{width:100%}.identity-fields .identity-name input{width:75%}}
+/* Keep the white marble composition; restore the player's shared dark/blue palette. */
+html:is([data-ui-theme=black],[data-ui-theme=blue]){--ink:var(--theme-text);--muted:var(--theme-muted);--gold:var(--theme-accent);--line:var(--theme-border);--red:var(--theme-title);--paper:var(--theme-surface);--item-enhancement-color:var(--theme-title)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) body{color-scheme:dark;background:var(--theme-canvas)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) :is(.training-header,.training-footer,.panel,.back-button,input:not([type=checkbox]),select){background-color:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) :is(.panel-heading,.quick-all,.gear-slot,.fighter-choice){background:var(--theme-canvas);border-color:var(--theme-border)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) :is(.gear-slot[aria-pressed=true],.fighter-choice[aria-pressed=true]){background:var(--theme-selected);border-color:var(--theme-accent)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) :is(.editor-tab[aria-selected=true],.start-button){background:var(--theme-header);color:var(--theme-header-ink);border-color:var(--theme-border)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) :is(.gear-label,.header-mark){color:var(--theme-muted)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) .emerald-preview{color:var(--theme-gem-text)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) .quick-active-note{background:var(--theme-canvas);border-color:var(--theme-border);color:var(--theme-title)}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) .footer-copy span[data-error=true]{color:#ffbcc6}
+html:is([data-ui-theme=black],[data-ui-theme=blue]) select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m3 4 3 3 3-3' fill='none' stroke='%23dce4ec' stroke-width='1.5'/%3E%3C/svg%3E")}
