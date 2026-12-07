@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id),clone=value=>JSON.parse(JSON.stringify(value));
  if(!model||!system||!visuals){$('trainingStatus').textContent='Antrenman yüklenemedi. Sayfayı yeniden aç.';$('startTraining').disabled=true;return;}
  let draft;try{draft=model.loadDraft(localStorage);}catch{draft=model.createDefault();}
- let selectedId=draft.playerId,selectedSlot='main_hand',editorTab='stats',launching=false;
+ let selectedId=draft.playerId,selectedSlot='main_hand',editorTab='stats',launching=false,renderedFighterId=null;
  const colors=['#527d9a','#8c3645','#6b8560','#9778a0','#a17f42','#6a8291'];
  const format=value=>Number(value).toLocaleString('tr-TR',{maximumFractionDigits:2});
  const selected=()=>draft.teams.flatMap(team=>team.fighters).find(fighter=>fighter.id===selectedId)||draft.teams[0].fighters[0];
@@ -33,7 +33,7 @@
  }
  function change(edit,parts='all'){
   const previous=clone(draft);
-  try{edit();model.validate(draft);persist();if(parts==='all')render();else if(parts==='equipment'){renderFighter();renderEditor();renderGlobalQuick();}else if(parts==='editor'){renderGear();renderEditor();}else if(parts==='stats'){renderGear();updateStatOutputs();}}
+  try{edit();model.validate(draft);persist();if(parts==='all')render();else if(parts==='equipment'){renderFighter();renderEditor();renderGlobalQuick();}else if(parts==='editor'){renderGear();renderEditor();}else if(parts==='stats'){updateStatOutputs();}else if(parts==='identity'){renderTeams();const art=$('fighterBody').querySelector('.fighter-emblem');if(art)art.src='imperial-portrait-'+selected().class+'-v31.webp';$('fighterName').value=selected().name;}else if(parts==='roster'){renderTeams();if(renderedFighterId!==selected().id){renderFighter();renderEditor();}}}
   catch(error){draft=previous;render();message(error.message||'Bu ayar uygulanamadı.',true);}
  }
  function numberInput(value,min,max,label,onChange,step=1){const el=node('input');el.type='number';el.value=value;el.min=min;el.max=max;el.step=step;el.inputMode=step===1?'numeric':'decimal';el.setAttribute('aria-label',label);el.addEventListener('change',onChange);return el;}
@@ -52,31 +52,44 @@
  }
  function renderTeams(){
   $('teamCount').value=draft.teams.length;
-  const host=$('teamList'),scroll=host.scrollTop;host.replaceChildren();
+  const host=$('teamList'),scroll=host.scrollTop,sections=new Map([...host.children].map(section=>[section.dataset.teamId,section]));
+  // Keep existing controls in place: a blur commit can run between pointerdown
+  // and click on the next fighter, count field or quick-set switch.
+  for(const [id,section] of sections)if(!draft.teams.some(team=>team.id===id))section.remove();
   draft.teams.forEach((team,teamIndex)=>{
-   const section=node('div','team-block'),head=node('div','team-heading');
-   const label=node('span','team-label',teamIndex===0?'Senin takımın':team.name);label.style.setProperty('--team-color',colors[teamIndex%colors.length]);
-   const countLabel=node('label','team-size-label','Kişi');
-   const count=numberInput(team.fighters.length,1,20,team.name+' kişi sayısı',()=>change(()=>{
-    const counts=draft.teams.map(row=>row.fighters.length);counts[teamIndex]=Number(count.value);draft=model.setTeamCounts(draft,counts);
-    if(!draft.teams.some(row=>row.fighters.some(f=>f.id===selectedId)))selectedId=draft.playerId;
-   }));count.className='team-size';count.dataset.teamIndex=teamIndex;countLabel.append(count);head.append(label,countLabel);section.append(head);
-   for(const fighter of team.fighters){
-    const entry=button('',()=>{selectedId=fighter.id;renderTeams();renderFighter();renderEditor();},'fighter-choice');entry.dataset.fighterId=fighter.id;entry.setAttribute('aria-pressed',String(fighter.id===selected().id));entry.setAttribute('aria-label',fighter.name+' · '+className(fighter.class)+(fighter.id===draft.playerId?' · Sen':''));
-    const img=node('img');img.src='imperial-portrait-'+fighter.class+'-v31.webp';img.alt='';img.loading='lazy';
-    const copy=node('span','choice-copy');copy.append(node('strong','',fighter.name),node('small','',className(fighter.class)));
-    entry.append(img,copy);if(fighter.id===draft.playerId)entry.append(node('span','choice-you','Sen'));section.append(entry);
+   let section=sections.get(team.id);
+   if(!section){
+    section=node('div','team-block');section.dataset.teamId=team.id;
+    const head=node('div','team-heading'),label=node('span','team-label'),countLabel=node('label','team-size-label','Kişi');
+    const count=numberInput(team.fighters.length,1,20,team.name+' kişi sayısı',()=>change(()=>{
+     const counts=draft.teams.map(row=>row.fighters.length);counts[teamIndex]=Number(count.value);draft=model.setTeamCounts(draft,counts);
+     if(!draft.teams.some(row=>row.fighters.some(f=>f.id===selectedId)))selectedId=draft.playerId;
+    },'roster'));count.className='team-size';count.dataset.teamIndex=teamIndex;countLabel.append(count);head.append(label,countLabel);section.append(head);host.append(section);
    }
-   host.append(section);
+   const label=section.querySelector('.team-label');label.textContent=teamIndex===0?'Senin takımın':team.name;label.style.setProperty('--team-color',colors[teamIndex%colors.length]);
+   section.querySelector('.team-size').value=team.fighters.length;
+   const entries=new Map([...section.querySelectorAll('.fighter-choice')].map(entry=>[entry.dataset.fighterId,entry]));
+   for(const [id,entry] of entries)if(!team.fighters.some(fighter=>fighter.id===id))entry.remove();
+   for(const fighter of team.fighters){
+    let entry=entries.get(fighter.id);
+    if(!entry){
+     entry=button('',()=>{selectedId=entry.dataset.fighterId;renderTeams();renderFighter();renderEditor();},'fighter-choice');entry.dataset.fighterId=fighter.id;
+     const img=node('img');img.alt='';img.loading='lazy';const copy=node('span','choice-copy');copy.append(node('strong'),node('small'));entry.append(img,copy);
+     if(fighter.id===draft.playerId)entry.append(node('span','choice-you','Sen'));section.append(entry);
+    }
+    entry.setAttribute('aria-pressed',String(fighter.id===selected().id));entry.setAttribute('aria-label',fighter.name+' · '+className(fighter.class)+(fighter.id===draft.playerId?' · Sen':''));
+    entry.querySelector('img').src='imperial-portrait-'+fighter.class+'-v31.webp';entry.querySelector('strong').textContent=fighter.name;entry.querySelector('small').textContent=className(fighter.class);
+   }
   });host.scrollTop=scroll;
  }
  function renderFighter(){
   const fighter=selected(),host=$('fighterBody'),scroll=host.scrollTop;host.replaceChildren();
+  renderedFighterId=fighter.id;
   $('fighterRole').textContent=fighter.id===draft.playerId?'SEN':selectedTeam()===0?'TAKIM ARKADAŞIN':'RAKİP';
   const art=node('img','fighter-emblem');art.src='imperial-portrait-'+fighter.class+'-v31.webp';art.alt='';host.append(art);
-  const identity=node('div','identity-fields'),name=node('input');name.type='text';name.id='fighterName';name.value=fighter.name;name.maxLength=40;name.autocomplete='off';name.setAttribute('aria-label','Savaşçı adı');name.addEventListener('change',()=>change(()=>{selected().name=name.value.trim();}));
-  const type=selectControl('fighterClass',model.classes.map(row=>({value:row.key,label:row.label})),fighter.class,'Gladyatör sınıfı',()=>change(()=>{selected().class=type.value;}));
-  const level=numberInput(fighter.level,1,model.limits.level,'Gladyatör seviyesi',()=>change(()=>{selected().level=Number(level.value);}));level.id='fighterLevel';
+  const identity=node('div','identity-fields'),name=node('input');name.type='text';name.id='fighterName';name.value=fighter.name;name.maxLength=40;name.autocomplete='off';name.setAttribute('aria-label','Savaşçı adı');name.addEventListener('change',()=>change(()=>{selected().name=name.value.trim();},'identity'));
+  const type=selectControl('fighterClass',model.classes.map(row=>({value:row.key,label:row.label})),fighter.class,'Gladyatör sınıfı',()=>change(()=>{selected().class=type.value;},'identity'));
+  const level=numberInput(fighter.level,1,model.limits.level,'Gladyatör seviyesi',()=>change(()=>{selected().level=Number(level.value);},'identity'));level.id='fighterLevel';
   const nameField=labelled('İsim',name),classField=labelled('Sınıf',type),levelField=labelled('Seviye',level);
   nameField.classList.add('identity-name');classField.classList.add('identity-class');levelField.classList.add('identity-level');
   identity.append(nameField,classField,levelField);host.append(identity);
@@ -148,7 +161,7 @@
   const count=Number($('teamCount').value);if(!Number.isInteger(count)||count<2||count>model.limits.teams)throw Error('Takım sayısı 2 ile 20 arasında olmalı.');
   draft=model.setTeamCounts(draft,Array.from({length:count},(_,i)=>draft.teams[i]?.fighters.length||1));
   if(!draft.teams.some(team=>team.fighters.some(f=>f.id===selectedId)))selectedId=draft.playerId;
- }));
+ },'roster'));
  $('startTraining').addEventListener('click',()=>{
   if(launching)return;
   try{model.validate(draft);const url=model.prepareSelection(sessionStorage,draft);persist();launching=true;$('startTraining').disabled=true;$('startTraining').textContent='Arena hazırlanıyor…';location.assign(url);}

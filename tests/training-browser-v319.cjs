@@ -99,11 +99,19 @@ async function run(){
  assert.equal((await draft()).teams.length,20,'all twenty distinct teams can be configured');
  assert.equal(await page.locator('.fighter-choice').count(),20);await checkPageBounds();
  await changeField('#teamCount',3);
- await changeField('.team-size[data-team-index="0"]',2);
+ await page.locator('.team-size[data-team-index="0"]').fill('2');
+ await page.locator('.team-size[data-team-index="1"]').click();
  assert.deepEqual((await draft()).teams.map(team=>team.fighters.length),[2,1,1],'own-team size commits on blur');
+ assert.equal(await page.locator('.team-size[data-team-index="1"]').evaluate(el=>document.activeElement===el),true,'first click after a team-size edit focuses the next input');
  await changeField('.team-size[data-team-index="1"]',2);
  assert.deepEqual((await draft()).teams.map(team=>team.fighters.length),[2,2,1]);
- await changeField('#fighterName','QA Titus');
+ await page.locator('#fighterName').fill('QA Titus');
+ // A real click blurs the name input before the checkbox receives its click.
+ // The blur save must not replace that checkbox and swallow the first action.
+ await page.locator('#fighterQuickEnabled').click();
+ assert.equal(firstFighter(await draft()).name,'QA Titus','blur saves edited name');
+ assert.equal(firstFighter(await draft()).quick.enabled,true,'first click after name edit enables quick set');
+ await page.locator('#fighterQuickEnabled').uncheck();
  await page.locator('#fighterClass').selectOption('hoplomachus');
  await changeField('#fighterLevel',24);assert.equal(firstFighter(await draft()).level,24);
  await page.locator('.gear-slot[data-slot="main_hand"]').click();
