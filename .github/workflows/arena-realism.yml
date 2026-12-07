@@ -94,20 +94,21 @@ jobs:
         timeout-minutes: 3
         # Hosted Ubuntu already supplies Chromium libraries; these tests are headless.
         run: npx playwright install --only-shell chromium
-      - name: Sampled audio playback, mobile controls and lifecycle
+      - name: Training editor, responsive layouts and reward-free combat
         env:
           TRAINING_SCREENSHOT_DIR: /tmp/training-v319
-        run: |
-          node tests/arena-audio-browser-v299.cjs
-          node tests/arena-expansion-browser-v300.cjs
-          node tests/story-gx-browser-v302.cjs
-          node tests/training-browser-v319.cjs
+        run: node tests/training-browser-v319.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: training-v319
           path: /tmp/training-v319
           if-no-files-found: ignore
+      - name: Sampled audio playback, mobile controls and lifecycle
+        run: |
+          node tests/arena-audio-browser-v299.cjs
+          node tests/arena-expansion-browser-v300.cjs
+          node tests/story-gx-browser-v302.cjs
       - name: Arena, mobile layouts and combat poses
         env:
           LUDUS_REALISM_TEST: '1'
