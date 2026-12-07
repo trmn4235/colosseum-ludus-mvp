@@ -50,7 +50,8 @@ async function checkPageBounds(){
 }
 async function draft(){return page.evaluate(()=>TrainingSandboxV319.loadDraft(localStorage));}
 async function settleEditor(){await page.waitForFunction(()=>!!globalThis.TrainingSandboxV319&&document.querySelector('select'));}
-async function changeNumber(selector,value){const input=page.locator(selector);await input.fill(String(value));await input.dispatchEvent('change');}
+// Commit through a real blur: synthetic change leaves a second native change pending.
+async function changeField(selector,value){const input=page.locator(selector);await input.fill(String(value));await input.press('Tab');}
 async function chooseFighter(id){await page.locator('.fighter-choice[data-fighter-id="'+id+'"]').click();}
 function firstFighter(config){return config.teams[0].fighters[0];}
 async function beginArena(){
@@ -94,20 +95,21 @@ async function run(){
   await screenshot('editor-'+width+'x'+height);
  }
  await page.setViewportSize({width:874,height:402});
- await changeNumber('#teamCount',20);
+ await changeField('#teamCount',20);
  assert.equal((await draft()).teams.length,20,'all twenty distinct teams can be configured');
  assert.equal(await page.locator('.fighter-choice').count(),20);await checkPageBounds();
- await changeNumber('#teamCount',3);
- await changeNumber('.team-size[data-team-index="0"]',2);
- await changeNumber('.team-size[data-team-index="1"]',2);
+ await changeField('#teamCount',3);
+ await changeField('.team-size[data-team-index="0"]',2);
+ assert.deepEqual((await draft()).teams.map(team=>team.fighters.length),[2,1,1],'own-team size commits on blur');
+ await changeField('.team-size[data-team-index="1"]',2);
  assert.deepEqual((await draft()).teams.map(team=>team.fighters.length),[2,2,1]);
- await page.locator('#fighterName').fill('QA Titus');await page.locator('#fighterName').dispatchEvent('change');
+ await changeField('#fighterName','QA Titus');
  await page.locator('#fighterClass').selectOption('hoplomachus');
- await changeNumber('#fighterLevel',24);assert.equal(firstFighter(await draft()).level,24);
+ await changeField('#fighterLevel',24);assert.equal(firstFighter(await draft()).level,24);
  await page.locator('.gear-slot[data-slot="main_hand"]').click();
  await page.locator('#itemSelect').selectOption('gladius');
  await page.locator('#enhancement').selectOption('3');
- await changeNumber('[data-stat-base="physical_power"]',19.5);
+ await changeField('[data-stat-base="physical_power"]',19.5);
  await page.locator('[data-stat-percent="physical_power"]').selectOption('65');
  await page.locator('#tab-emeralds').click();
  await page.locator('[data-emerald-index="0"]').selectOption('1');
@@ -132,7 +134,7 @@ async function run(){
  assert.deepEqual(firstFighter(await draft()).items,custom,'individual off restores the exact custom loadout');
  const current=await draft(),opponentId=current.teams[1].fighters[0].id;
  await chooseFighter(opponentId);
- await page.locator('#fighterName').fill('QA Rival');await page.locator('#fighterName').dispatchEvent('change');
+ await changeField('#fighterName','QA Rival');
  await page.locator('.gear-slot[data-slot="main_hand"]').click();await page.locator('#itemSelect').selectOption('heavy_mace');
  await page.locator('#fighterQuickLevel').selectOption('6');await page.locator('#fighterQuickEnabled').check();
  const savedDraft=await draft();
