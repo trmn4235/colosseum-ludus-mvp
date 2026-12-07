@@ -1,0 +1,19 @@
+/* Entry remains inside the Singleplayer-only practice menu. */
+body[data-roman-screen="savas"] .arena-practice-list .training-entry-v319 {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 8px;
+  border-bottom: 1px solid #d8b37770;
+  border-radius: 3px;
+  color: #ffedbd;
+  font: 600 14px/1.2 Georgia, serif;
+  text-decoration: none;
+}
+body[data-roman-screen="savas"] .arena-practice-list .training-entry-v319:hover,
+body[data-roman-screen="savas"] .arena-practice-list .training-entry-v319:focus-visible {
+  background: #8d3c4c;
+  outline: 2px solid #edcf98;
+  outline-offset: -2px;
+}

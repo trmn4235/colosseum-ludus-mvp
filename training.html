@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f0eee9">
+  <meta name="game-version" content="revision319">
+  <title>Serbest Antrenman · Colosseum &amp; Magnus</title>
+  <link rel="stylesheet" href="training-v319.css?v=revision319">
+  <script src="clan-equipment-v35.js?v=revision301" defer></script>
+  <script src="gladiator-exercise-v46.js?v=revision269" defer></script>
+  <script src="item-visuals-v199.js?v=revision301" defer></script>
+  <script src="training-sandbox-v319.js?v=revision319" defer></script>
+  <script src="training-ui-v319.js?v=revision319" defer></script>
+</head>
+<body>
+  <header class="training-header">
+    <a class="back-button" href="savas.html?tab=single&amp;v=revision319">Geri</a>
+    <div class="training-title"><span>COLOSSEUM / SINGLEPLAYER</span><h1>Serbest Antrenman</h1></div>
+    <div class="header-mark" aria-hidden="true">C<span>&amp;</span>M</div>
+  </header>
+  <main class="training-layout" id="trainingApp" aria-label="Antrenman hazırlığı">
+    <section class="panel roster-panel" aria-labelledby="rosterTitle">
+      <div class="panel-heading"><h2 id="rosterTitle">Takımları kur</h2><span id="rosterTotal"></span></div>
+      <div class="team-count"><label for="teamCount">Takım sayısı</label><input id="teamCount" type="number" min="2" max="20" value="2" inputmode="numeric"></div>
+      <div class="team-list" id="teamList"></div>
+      <div class="quick-all" id="globalQuick"></div>
+    </section>
+    <section class="panel fighter-panel" aria-labelledby="fighterTitle">
+      <div class="panel-heading"><h2 id="fighterTitle">Savaşçını düzenle</h2><span id="fighterRole"></span></div>
+      <div class="fighter-body" id="fighterBody"></div>
+    </section>
+    <section class="panel editor-panel" aria-labelledby="equipmentTitle">
+      <div class="panel-heading"><h2 id="equipmentTitle">Eşya özellikleri</h2><span id="slotTitle"></span></div>
+      <div class="item-editor" id="itemEditor"></div>
+    </section>
+  </main>
+  <footer class="training-footer">
+    <div class="footer-copy"><strong id="trainingSummary">Kadron hazırlanıyor…</strong><span id="trainingStatus" role="status" aria-live="polite">Eşyalar ve taşlar bu antrenmana özeldir.</span></div>
+    <button type="button" class="start-button" id="startTraining">Antrenmana başla</button>
+  </footer>
+  <noscript>Bu antrenman alanını açmak için JavaScript etkin olmalı.</noscript>
+</body>
+</html>

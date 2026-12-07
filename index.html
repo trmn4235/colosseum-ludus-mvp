@@ -19,7 +19,7 @@ var LudusGems=(function(){
  function image(stone){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(stone.family,stone.id));}
  return {svg,image};
 })();
-</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#201714"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision318"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
+</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#201714"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision319"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
 var LudusApp=(function(){
  const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  let prompt;
@@ -142,7 +142,7 @@ function enterLudus(){
  const navigate=()=>{
   if(attempt!==entryAttempt||!entering||entryNavigated)return;
   entryNavigated=true;clearTimeout(entryPaintTimer);entryPaintTimer=null;if(entryFrame!==null)cancelAnimationFrame(entryFrame);entryFrame=null;
-  try{location.href=new URL('ludus.html?v=revision318',location.href).href;}
+  try{location.href=new URL('ludus.html?v=revision319',location.href).href;}
   catch{resetEntry('Ludus açılamadı. Yeniden deneyebilirsin.',true);}
  };
  // Paint feedback before leaving; the fallback also works if animation frames pause.
