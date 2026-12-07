@@ -86,12 +86,24 @@ jobs:
         run: |
           node --test tests/arena-animals-v298.cjs tests/multiplayer-audio-v299.cjs tests/arena-archer-v300.cjs tests/arena-audio-v300.cjs tests/arena-animal-combat-v308.cjs tests/arena-animal-behavior-v308.cjs tests/animal-crawl-visual-v308.cjs tests/arena-audio-distance.cjs
           node tests/arena-audio-v299.cjs
+      - name: Training team setup, reversible equipment presets and account isolation
+        run: node --test tests/training-sandbox-v319.cjs tests/training-combat-v319.cjs
       - name: Story GX loadouts, abilities and tactical targeting
         run: node --test tests/story-gx-catalog-v302.cjs tests/story-gx-combat-v302.cjs tests/story-gx-tactics-v302.cjs tests/story-gx-integration-v302.cjs
       - name: Install browser
         timeout-minutes: 3
         # Hosted Ubuntu already supplies Chromium libraries; these tests are headless.
         run: npx playwright install --only-shell chromium
+      - name: Training editor, responsive layouts and reward-free combat
+        env:
+          TRAINING_SCREENSHOT_DIR: /tmp/training-v319
+        run: node tests/training-browser-v319.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: training-v319
+          path: /tmp/training-v319
+          if-no-files-found: ignore
       - name: Sampled audio playback, mobile controls and lifecycle
         run: |
           node tests/arena-audio-browser-v299.cjs

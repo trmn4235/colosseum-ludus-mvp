@@ -10,6 +10,11 @@
       ],
       "paths": [
         "arena-runtime-v96.js",
+        "training.html",
+        "training-*-v319.js",
+        "training-*-v319.css",
+        "training-v319.css",
+        "tests/training-*-v319.cjs",
         "tests/render-scale-browser-v188.cjs",
         "arena*",
         "combat-*",

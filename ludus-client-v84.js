@@ -26,6 +26,8 @@ if(typeof module!=='undefined')module.exports=LudusClient;
 // All signed-in game pages share the ranked invitation indicator.
 if(typeof document!=='undefined'&&!/\/ranked-team-v244\.html$/.test(location.pathname)){
  const installRankedInvites=()=>{
+  // Equipment rehearsals are isolated from ranked-party presence and invitations.
+  if(/\/training\.html$/.test(location.pathname)||(/\/arena\.html$/.test(location.pathname)&&new URLSearchParams(location.search).get('practice')==='sandbox'))return;
   if(!globalThis.supabase||document.querySelector('script[data-ranked-invites]'))return;
   const script=document.createElement('script');script.src='ranked-invites-v244.js?v=244';script.dataset.rankedInvites='244';document.body.append(script);
  };
