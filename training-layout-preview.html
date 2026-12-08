@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <style>@layer ludus-theme-v275;</style>
+  <script src="ui-theme-v275.js?v=revision275"></script>
+  <link rel="stylesheet" href="ui-theme-v275.css?v=revision275">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f0eee9">
+  <meta name="game-version" content="revision319">
+  <title>Yeni düzen · Serbest Antrenman · Colosseum &amp; Magnus</title>
+  <link rel="stylesheet" href="training-layout-preview.css?v=1">
+  <script src="clan-equipment-v35.js?v=revision301" defer></script>
+  <script src="gladiator-exercise-v46.js?v=revision269" defer></script>
+  <script src="item-visuals-v199.js?v=revision301" defer></script>
+  <script src="training-sandbox-v319.js?v=revision319" defer></script>
+  <script src="training-layout-preview.js?v=1" defer></script>
+</head>
+<body data-mobile-pane="equipment">
+  <header class="training-header">
+    <a class="back-button" href="training.html">Geri</a>
+    <div class="training-title"><span>COLOSSEUM / SINGLEPLAYER</span><h1>Serbest Antrenman</h1></div>
+    <span class="preview-badge">YENİ YERLEŞİM</span>
+  </header>
+  <section class="roster-deck" aria-label="Takım ve savaşçı seçimi">
+    <div class="roster-top"><div id="teamTabs" role="tablist" aria-label="Takımlar"></div><button id="editTeams" type="button">Takımları düzenle <span id="rosterTotal"></span></button></div>
+    <div class="team-list" id="teamList"></div>
+  </section>
+  <main class="training-layout" id="trainingApp" aria-label="Antrenman hazırlığı">
+    <nav class="mobile-pane-tabs" aria-label="Düzenleme alanı"><button type="button" data-pane="equipment" aria-selected="true">Ekipman</button><button type="button" data-pane="details" aria-selected="false">Eşya ayarları</button></nav>
+    <section class="panel fighter-panel" aria-labelledby="fighterTitle">
+      <div class="panel-heading"><h2 id="fighterTitle">Savaşçı ekipmanı</h2><span id="fighterRole"></span></div>
+      <div class="fighter-body" id="fighterBody"></div>
+    </section>
+    <section class="panel editor-panel" aria-labelledby="equipmentTitle">
+      <div class="panel-heading"><h2 id="equipmentTitle">Eşya ayarları</h2><span id="slotTitle"></span></div>
+      <div class="item-editor" id="itemEditor"></div>
+    </section>
+  </main>
+  <footer class="training-footer">
+    <div class="quick-all" id="globalQuick"></div>
+    <div class="footer-copy"><strong id="trainingSummary"></strong><span id="trainingStatus" role="status" aria-live="polite">Özel düzenin korunur.</span></div>
+    <button type="button" class="start-button" id="startTraining">Antrenmana başla</button>
+  </footer>
+  <dialog id="teamDialog" class="team-dialog">
+    <div class="dialog-heading"><h2>Takımları düzenle</h2><button type="button" id="closeTeams" aria-label="Kapat">×</button></div>
+    <label class="team-count">Takım sayısı <input id="teamCount" type="number" min="2" max="20" value="2" inputmode="numeric"></label>
+    <div id="teamSizes"></div><p id="teamError" role="alert"></p>
+    <div class="dialog-actions"><span>Toplam en fazla 20 savaşçı</span><button type="button" id="applyTeams">Uygula</button></div>
+  </dialog>
+</body></html>
