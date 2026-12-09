@@ -3,7 +3,7 @@
  * Inventory/drop templates remain rigid and unchanged.
  */
 var ArenaEquipmentFit = (() => {
-  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap();
+  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap(), bodyVariants = new WeakMap();
   const slots = ['chest', 'shoulder', 'otherShoulder', 'collar'];
   const components = ['getX', 'getY', 'getZ', 'getW'];
   function wornMaterial(source) {
@@ -40,7 +40,8 @@ var ArenaEquipmentFit = (() => {
   function capture(m) {
     const T = THREE;
     let body;
-    m.visual.traverse(o => { if (!body && o.isSkinnedMesh && o.visible && !o.userData.replaceGear) body = o; });
+    m.visual.traverse(o => { if (!body && o.isSkinnedMesh && o.visible && o.userData.helmetFitBody === true) body = o; });
+    if(!body)m.visual.traverse(o => { if (!body && o.isSkinnedMesh && o.visible && !o.userData.replaceGear) body = o; });
     if (!body) return;
     m.root.updateMatrixWorld(true);
     const inverseRoot = m.root.matrixWorld.clone().invert();
@@ -182,7 +183,9 @@ var ArenaEquipmentFit = (() => {
     geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(indices,4));
     geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4));
     geometry.computeBoundingBox(); geometry.computeBoundingSphere();
-    variants.set(key,geometry); return geometry;
+    variants.set(key,geometry);
+    let owned=bodyVariants.get(data.restGeometry);if(!owned)bodyVariants.set(data.restGeometry,owned=[]);
+    owned.push({variants,key,geometry});return geometry;
   }
   function sync(m) {
     if(m.teamBand)m.teamBand.group.visible=!m.gear.chest.group.visible;
@@ -322,5 +325,11 @@ var ArenaEquipmentFit = (() => {
     if (officer.has(id)) group.position.set(-.010,-.078,.039);
     else group.position.set(-.025,-.09,id === 'chest_plate' ? .17 : .04);
   }
-  return { capture, sync, officer, placeChest };
+  // Called only after the last actor using a cosmetic body shape is disposed.
+  function releaseBody(geometry){
+    for(const entry of bodyVariants.get(geometry)||[]){if(entry.variants.get(entry.key)===entry.geometry)entry.variants.delete(entry.key);entry.geometry.dispose();}
+    bodyVariants.delete(geometry);surfaces.delete(geometry);
+    const shell=bodies.get(geometry);if(shell){shell.mesh.geometry.dispose();shell.mesh.material.dispose();shell.torso?.geometry.dispose();shell.straps?.dispose();bodies.delete(geometry);}
+  }
+  return { capture, sync, officer, placeChest, releaseBody };
 })();

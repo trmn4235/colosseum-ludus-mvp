@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [core, shield_touch, identity, shields, armour, helmets, halberd, renders, recovery]
+        group: [core, shield_touch, identity, shields, armour, helmets, halberd, renders, recovery, gladiator]
     runs-on: ubuntu-latest
     container:
       image: mcr.microsoft.com/playwright:v1.64.1-noble@sha256:47b510dd9230bf0b9bfc9b20102241e577ea7a99334ab4c3ca19f19770e9b8ea
@@ -93,3 +93,28 @@ jobs:
           node tests/rome-travel-v148.cjs
           node tests/pit-browser-v172.cjs
           node tests/pit-combat-browser-v172.cjs
+      - name: gladiator checks
+        if: matrix.group == 'gladiator'
+        run: |
+          node tools/gladiator-v320/validate.cjs
+          node --test tests/gladiator-appearance-v320.cjs tests/gladiator-customizer-v320.cjs tests/gladiator-profile-v320.cjs tests/gladiator-appearance-server-v320.cjs tests/gladiator-propagation-v320.cjs tests/gladiator-integration-v320.cjs
+          node --test tests/gladiator-runtime-v320.cjs tests/helmet-head-fit.cjs tests/helmet-motion-fit.cjs
+      - name: gladiator editor and real preview in Chromium
+        if: matrix.group == 'gladiator'
+        env:
+          GLADIATOR_SCREENSHOT_DIR: /tmp/gladiator-customizer-v320/chromium
+        run: node tests/gladiator-customizer-browser-v320.cjs
+      - name: gladiator editor and real preview in WebKit
+        if: matrix.group == 'gladiator'
+        env:
+          LUDUS_WEBKIT_TEST: '1'
+          GLADIATOR_SCREENSHOT_DIR: /tmp/gladiator-customizer-v320/webkit
+        run: node tests/gladiator-customizer-browser-v320.cjs
+      - name: upload gladiator editor evidence
+        if: always() && matrix.group == 'gladiator'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: gladiator-customizer-v320
+          path: /tmp/gladiator-customizer-v320
+          if-no-files-found: warn
+          retention-days: 14

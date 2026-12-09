@@ -27,7 +27,7 @@ async function circusModel(l){
  return data;
 }
 
-test('every active model has the same immutable mirror and exact shipped hash in every loader',()=>{
+test('every active model has the same immutable mirror and exact shipped hash in every loader',async()=>{
  let expected;
  for(const file of loaders){const l=loader(file,()=>{}),mirrors=JSON.parse(JSON.stringify(l.mirrors));
   if(expected)assert.deepEqual(mirrors,expected,file);expected=mirrors;
@@ -36,12 +36,25 @@ test('every active model has the same immutable mirror and exact shipped hash in
    assert.match(m.url,new RegExp('^https://raw\\.githubusercontent\\.com/trmn4235/colosseum-ludus-mvp/[a-f0-9]{40}/'+asset.replaceAll('.','\\.')+'$'));
   }l.close();
  }
- for(const file of [...pages,'caravan-rig-v126.js','circus-war-view-v186.js']){
-  const calls=[...read(file).matchAll(/(?:ArenaAssetLoad|LudusModelDelivery\.load)\('(gladiator-mobile[^']*\.glb)'/g)];
-  if(file!=='caravan-assets-v126.js')assert.ok(calls.length,file+': use the verified model loader');
+ const appearance=require('../gladiator-appearance-v320.js');
+ assert.ok(expected[appearance.modelUrl],'the current appearance asset must have a verified immutable mirror');
+ for(const file of [...pages,'caravan-rig-v126.js','ranked-gladiator-runtime-v253.js','circus-war-view-v186.js']){
+  const source=read(file),calls=[...source.matchAll(/(?:ArenaAssetLoad|LudusModelDelivery\.load)\('(gladiator-mobile[^']*\.glb)'/g)];
+  if(source.includes('var ImportedGladiator=')){
+   const start=source.indexOf('let data;const modelUrl=',source.indexOf('var ImportedGladiator=')),end=source.indexOf('else{',start);
+   assert.ok(start>=0&&end>start,file+': body selection must use the verified loader');
+   for(const enabled of [true,false]){
+    const selected=[],context=vm.createContext({...(enabled?{GladiatorAppearance:appearance}:{}),status(){},ArenaAssetLoad:async value=>{selected.push(value);return 'verified-by-loader';}});
+    const result=await vm.runInContext('(async()=>{'+source.slice(start,end)+'return data;})()',context);
+    assert.equal(result,'verified-by-loader');assert.deepEqual(selected,[enabled?appearance.modelUrl:name],file+': module-driven asset and legacy fallback');assert.ok(expected[selected[0]],file+': selected model has a pinned mirror');
+   }
+  }else if(file!=='caravan-assets-v126.js')assert.ok(calls.length,file+': use the verified model loader');
   for(const match of calls)assert.ok(expected[match[1]],file+': register and verify the new model mirror');
  }
- for(const file of ['caravan-battle-v126.js','pit-visit-v172.js'])assert.match(read(file),/file==='caravan-assets-v126\.js'\?'revision222'/,file);
+ for(const file of ['caravan-battle-v126.js','pit-visit-v172.js']){
+  const revision=read(file).match(/file==='caravan-assets-v126\.js'\?'revision(\d+)'/)?.[1];
+  assert.ok(Number(revision)>=320,file+': cached loader must include the new verified appearance asset');
+ }
  const caravanRevision=read('caravan-field.html').match(/caravan-battle-v126\.js\?v=revision(\d+)/)?.[1];
  assert.ok(Number(caravanRevision)>=222,'Caravan cache version must include the verified model loader');
  const pitRevision=read('san-avlusu.html').match(/pit-visit-v172\.js\?v=revision(\d+)/)?.[1];

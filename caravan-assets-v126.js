@@ -2,7 +2,7 @@
 // A single validated download per asset; the same persistent cache is used on all three pages.
 var ARENA_ASSET_BASE='https://pub-6910705f63a54355a6ec8cb2acbc2223.r2.dev/';
 // Versioned models use an immutable, verified mirror; legacy scenery keeps its R2 source.
-var ARENA_MODEL_MIRRORS=Object.freeze({"gladiator-mobile-v217.glb":{"url":"https://raw.githubusercontent.com/trmn4235/colosseum-ludus-mvp/4ee4be451aada7ecda4414962423da542ce5f904/gladiator-mobile-v217.glb","bytes":5912072,"sha256":"dae87e6a1d059f8e2e6beafc58184d495631aad7c280eb41536e8b67b14713ab"}});
+var ARENA_MODEL_MIRRORS=Object.freeze({"gladiator-mobile-v217.glb":{"url":"https://raw.githubusercontent.com/trmn4235/colosseum-ludus-mvp/4ee4be451aada7ecda4414962423da542ce5f904/gladiator-mobile-v217.glb","bytes":5912072,"sha256":"dae87e6a1d059f8e2e6beafc58184d495631aad7c280eb41536e8b67b14713ab"},"gladiator-male-muscle-v320.glb":{"url":"https://raw.githubusercontent.com/trmn4235/colosseum-ludus-mvp/059e024dd3352504ab986696a61938c61c5f027c/gladiator-male-muscle-v320.glb","bytes":8191884,"sha256":"a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2"}});
 var ArenaAssets=(function(){
  const pending=new Map();
  function valid(data){if(data.byteLength<12)return false;const h=new DataView(data);return h.getUint32(0,true)===0x46546c67&&h.getUint32(4,true)===2&&h.getUint32(8,true)===data.byteLength;}

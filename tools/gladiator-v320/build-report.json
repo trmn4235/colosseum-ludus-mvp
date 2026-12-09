@@ -1,0 +1,381 @@
+{
+  "output": "gladiator-male-muscle-v320.glb",
+  "bytes": 8191884,
+  "sha256": "a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2",
+  "source_owner_sha256": "dde7c431c08cb3996b9dc72d6e2bd615bee523ce941b32fb8aa95a125f5a6725",
+  "source_proxy_sha256": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e",
+  "source_base_sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+  "correspondence": {
+    "owner_vertices": 14517,
+    "matched_by_exact_uv": 14517,
+    "base_vertices_used": 13380,
+    "proxy_vertices": 13290,
+    "proxy_source_indices_needed": 13150,
+    "missing": 0,
+    "seam_data_identical": true
+  },
+  "skin_transfer": "Official proxy barycentric weights from exactly mapped HM08 vertices, four largest bone influences normalized",
+  "discarded_bone_weight_max": 0.029271172459982335,
+  "discarded_bone_weight_mean": 1.7702290049558808e-05,
+  "body_morph_factors": {
+    "Thin": 0.45,
+    "Heavy": 0.35,
+    "Muscular": 0.8,
+    "Soft": 0.45
+  },
+  "body_bounds": {
+    "min": [
+      -0.5545110106468201,
+      2.5087501853704453e-08,
+      -0.10229261612489819
+    ],
+    "max": [
+      0.5545110106468201,
+      1.721880555152893,
+      0.36485856771469116
+    ]
+  },
+  "face_target_names": [
+    "JawWide",
+    "JawNarrow",
+    "NoseLong",
+    "NoseShort",
+    "CheekFull",
+    "CheekLean"
+  ],
+  "face_delta_max_m": {
+    "JawWide": 0.011903780911962385,
+    "JawNarrow": 0.005108815909777921,
+    "NoseLong": 0.0086,
+    "NoseShort": 0.0118,
+    "CheekFull": 0.009459386872308373,
+    "CheekLean": 0.006918092222571192
+  },
+  "meshes": [
+    {
+      "name": "Beard_full",
+      "vertices": 6557,
+      "triangles": 5682
+    },
+    {
+      "name": "Beard_goatee",
+      "vertices": 5218,
+      "triangles": 10432
+    },
+    {
+      "name": "Beard_handlebar",
+      "vertices": 1165,
+      "triangles": 1672
+    },
+    {
+      "name": "Beard_moustache",
+      "vertices": 1598,
+      "triangles": 1364
+    },
+    {
+      "name": "Beard_scruffy",
+      "vertices": 478,
+      "triangles": 792
+    },
+    {
+      "name": "Brow_angled",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_arched",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_fine",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_natural",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_straight",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_thick",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Brow_wide",
+      "vertices": 124,
+      "triangles": 192
+    },
+    {
+      "name": "Hair_bob",
+      "vertices": 5432,
+      "triangles": 8474
+    },
+    {
+      "name": "Hair_braid",
+      "vertices": 4663,
+      "triangles": 5518
+    },
+    {
+      "name": "Hair_crop",
+      "vertices": 1794,
+      "triangles": 3344
+    },
+    {
+      "name": "Hair_curls",
+      "vertices": 2196,
+      "triangles": 2192
+    },
+    {
+      "name": "Hair_long",
+      "vertices": 3312,
+      "triangles": 4108
+    },
+    {
+      "name": "Hair_parted",
+      "vertices": 983,
+      "triangles": 1050
+    },
+    {
+      "name": "Hair_ponytail",
+      "vertices": 3902,
+      "triangles": 5352
+    },
+    {
+      "name": "Hair_short",
+      "vertices": 3050,
+      "triangles": 3678
+    },
+    {
+      "name": "Hair_swept",
+      "vertices": 1034,
+      "triangles": 1922
+    },
+    {
+      "name": "Hair_waves",
+      "vertices": 1688,
+      "triangles": 2248
+    },
+    {
+      "name": "GladiatorEyes",
+      "vertices": 96,
+      "triangles": 172
+    },
+    {
+      "name": "GladiatorSkin",
+      "vertices": 15804,
+      "triangles": 26576
+    },
+    {
+      "name": "GladiatorWrap",
+      "vertices": 4341,
+      "triangles": 7017
+    }
+  ],
+  "texture_images": [
+    {
+      "name": "BeardViking",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 42377
+    },
+    {
+      "name": "brown",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 4107
+    },
+    {
+      "name": "dali",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 7057
+    },
+    {
+      "name": "MoustacheViking",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 47768
+    },
+    {
+      "name": "elvs_beard1_longscruffy3_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 63409
+    },
+    {
+      "name": "eyebrow008",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 14250
+    },
+    {
+      "name": "eyebrow002",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 13076
+    },
+    {
+      "name": "eyebrow005",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 9034
+    },
+    {
+      "name": "eyebrow001",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 12362
+    },
+    {
+      "name": "eyebrow004",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 11791
+    },
+    {
+      "name": "eyebrow003",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 11450
+    },
+    {
+      "name": "eyebrow006",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 4474
+    },
+    {
+      "name": "bob01_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 25346
+    },
+    {
+      "name": "braid01_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 9846
+    },
+    {
+      "name": "short02_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 17834
+    },
+    {
+      "name": "afro_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 46229
+    },
+    {
+      "name": "long01_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 16754
+    },
+    {
+      "name": "short04_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 31681
+    },
+    {
+      "name": "ponytail01_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 36571
+    },
+    {
+      "name": "short01_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 49575
+    },
+    {
+      "name": "short03_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 16171
+    },
+    {
+      "name": "bob02_diffuse",
+      "size": [
+        512,
+        512
+      ],
+      "bytes": 29053
+    },
+    {
+      "name": "brown_eye",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 8798
+    },
+    {
+      "name": "young_lightskinned_male_diffuse",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 118748
+    }
+  ],
+  "animations": [
+    "GladiatorWalk",
+    "GladiatorIdle"
+  ],
+  "bones": 52,
+  "important": "True Male Muscle topology fitted to adult-male HM08 anatomical base via official proxy. Raw source prototype proportions are not preserved; all new rig/helmet validation must use this final asset. Facial accessory target interpolation uses nearest surface vertices; no nearest-neighbor rig weights."
+}
