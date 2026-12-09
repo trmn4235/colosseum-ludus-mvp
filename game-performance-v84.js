@@ -14,7 +14,7 @@ var GamePerformance=(()=>{
   const revision=model.gearRevisionV84||0;
   if(model.shadowRevisionV84===revision&&model.shadowEnabledV84===enabled)return;
   if(model.shadowRevisionV84!==revision){model.shadowMeshes=[];model.root.traverse(o=>{if(o.isMesh&&!o.material?.isMeshBasicMaterial)model.shadowMeshes.push(o);});model.shadowRevisionV84=revision;metrics.shadowTraversals++;}
-  for(const mesh of model.shadowMeshes)mesh.castShadow=enabled;
+  for(const mesh of model.shadowMeshes)mesh.castShadow=enabled&&mesh.userData?.noCastShadow!==true;
   model.shadowEnabledV84=enabled;metrics.shadowChanges++;
  }
  let visibilityMath;

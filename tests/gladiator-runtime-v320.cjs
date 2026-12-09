@@ -30,6 +30,44 @@ test('repeated appearance edits release body-dependent fitted armor after the la
  c.ImportedGladiator.dispose(a);assert.ok([...counts.values()].every(n=>n===0));c.ImportedGladiator.dispose(b);assert.ok([...counts.values()].every(n=>n===1));
  for(let i=0;i<4;i++){const m=c.GladiatorAppearance.create(c.ImportedGladiator,i+3,'murmillo',{bodyType:'custom',weight:i/3}),state=fighter(c);state.chest=true;state.chestModel='chest_plate';c.ImportedGladiator.animate(state,m,0,1/60);let disposed=0;m.equipmentFit164.restGeometry.addEventListener('dispose',()=>disposed++);c.ImportedGladiator.dispose(m);assert.equal(disposed,1);}
 });
+test('native facial details remain visible without redundant shadow draws across gear and appearance changes',async()=>{
+ const c=await runtime('arena.html');vm.runInContext(fs.readFileSync('game-performance-v84.js','utf8'),c);
+ const api=c.GladiatorAppearance,m=api.create(c.ImportedGladiator,1,'murmillo',{hair:'long',beard:'full'}),f=fighter(c);
+ Object.assign(f,{id:1,helmet:false,appearance:{hair:'long',beard:'full'}});
+ const check=()=>{
+  const visible=[];m.visual.traverse(mesh=>{if(mesh.isMesh&&mesh.visible)visible.push(mesh);});
+  for(const part of ['GladiatorSkin','GladiatorWrap','GladiatorEyes','Brow_natural','Hair_long','Beard_full']){
+   const mesh=visible.find(o=>o.userData.part===part);assert.ok(mesh,part+' keeps its color pass');
+   assert.equal(mesh.castShadow,!['GladiatorEyes','Brow_natural'].includes(part),part+' keeps its intended shadow policy');
+  }
+ };
+ c.ImportedGladiator.animate(f,m,0,1/60);c.GamePerformance.characterShadows(m,true);check();
+ c.GamePerformance.characterShadows(m,false);m.visual.traverse(mesh=>{if(mesh.isMesh)assert.equal(mesh.castShadow,false);});
+ m.gearRevisionV84++;c.GamePerformance.characterShadows(m,true);check();
+ f.appearance={...f.appearance,height:186,jaw:1};c.ImportedGladiator.animate(f,m,1,1/60);c.GamePerformance.characterShadows(m,true);check();
+ c.ImportedGladiator.dispose(m);
+});
+test('caravan hood batches eleven rigid pieces into two exact material-preserving draws',()=>{
+ function hood(batch){
+  const c=vm.createContext({console});vm.runInContext(fs.readFileSync('owner-three-r160.js','utf8'),c);
+  if(!batch)c.ArenaGeometryUtils=undefined;
+  vm.runInContext(fs.readFileSync('ludus-caravan-outfit-v122.js','utf8'),c);
+  const group=c.LudusCaravanOutfit.get(c.THREE);assert.equal(c.LudusCaravanOutfit.get(c.THREE),group,'built once');return group;
+ }
+ function triangles(group){
+  const materials=new Map();for(const mesh of group.children){
+   assert.equal(mesh.castShadow,false);const material=mesh.material,key=[material.color.getHex(),material.roughness,material.side].join(':'),rows=materials.get(key)||{position:[],normal:[],uv:[]};
+   mesh.updateMatrix();const geometry=mesh.geometry.clone(),index=geometry.index;
+   if(!mesh.matrix.equals(new mesh.matrix.constructor()))geometry.applyMatrix4(mesh.matrix);
+   for(const [name,values]of Object.entries(rows)){const a=geometry.attributes[name];for(let i=0;i<index.count;i++)for(let k=0;k<a.itemSize;k++)values.push(a.array[index.getX(i)*a.itemSize+k]);}
+   geometry.dispose();materials.set(key,rows);
+  }return materials;
+ }
+ const before=hood(false),after=hood(true);assert.equal(before.children.length,11);assert.equal(after.children.length,2);
+ assert.deepEqual(triangles(after),triangles(before),'all indexed positions, normals, UVs and cloth materials stay identical');
+ const clone=after.clone(true);clone.position.set(3,4,5);assert.deepEqual(Array.from(after.position.toArray()),[0,0,0]);
+ after.children.forEach((mesh,i)=>{assert.equal(clone.children[i].geometry,mesh.geometry);assert.equal(clone.children[i].material,mesh.material);assert.ok(mesh.geometry.boundingSphere.radius>0);});
+});
 test('actual helmet profiles transform every vertex once, preserve inventory buffers and share releasable knight relief',async()=>{
  const c=await runtime('arena.html'),T=c.THREE,api=c.GladiatorAppearance,apply=api.fitHelmet,profileData=JSON.parse(fs.readFileSync('tools/gladiator-v320/helmet-fit-profiles.json','utf8'));
  api.fitHelmet=()=>{};const baseline=api.create(c.ImportedGladiator,1001,'murmillo',high);api.fitHelmet=apply;const fitted=api.create(c.ImportedGladiator,1002,'murmillo',high),f=fighter(c);
@@ -50,4 +88,34 @@ test('actual helmet profiles transform every vertex once, preserve inventory buf
  }
  f.helmetModel='knights';c.ClassEquipment.sync(fitted,f);const sibling=api.create(c.ImportedGladiator,1003,'murmillo',high);c.ClassEquipment.sync(sibling,f);const relieved=meshes(fitted).map(mesh=>mesh.geometry);assert.deepEqual(meshes(sibling).map(mesh=>mesh.geometry),relieved,'identical heads share knight relief');let released=0;relieved[0].addEventListener('dispose',()=>released++);
  f.helmetModel='roman';c.ClassEquipment.sync(fitted,f);assert.equal(released,0);c.ImportedGladiator.dispose(sibling);assert.equal(released,1,'last relief user disposes its clone');c.ImportedGladiator.dispose(fitted);c.ImportedGladiator.dispose(baseline);
+});
+test('caravan portraits release shared native body and helmet geometry after success and render failure',async()=>{
+ const c=await runtime('ludus.html'),T=c.THREE,api=c.GladiatorAppearance;
+ vm.runInContext(fs.readFileSync('ludus-caravan-outfit-v122.js','utf8'),c);
+ c.document.createElement=()=>({dataset:{},setAttribute(){},getContext:()=>({createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}})});
+ for(const fail of [false,true,false]){
+  const resident=api.create(c.ImportedGladiator,300,'murmillo',{}),state=fighter(c);state.helmetModel='knights';c.ImportedGladiator.animate(state,resident,0,1/60);
+  const body=resident.gladiatorAppearance.entries[0].geometry,relief=resident.gladiatorAppearance.helmetGeometryEntries.map(entry=>entry.geometry),owned=[body,...relief],counts=new Map();
+  assert.ok(relief.length,'real knight relief is allocated');
+  for(const geometry of owned){counts.set(geometry,0);geometry.addEventListener('dispose',()=>counts.set(geometry,counts.get(geometry)+1));}
+  const target={id:'original-target'},viewport=new T.Vector4(1,2,3,4),scissor=new T.Vector4(5,6,7,8),renderer={
+   autoClear:false,target,viewport:viewport.clone(),scissor:scissor.clone(),test:true,
+   getRenderTarget(){return this.target;},setRenderTarget(value){this.target=value;},
+   getViewport(out){return out.copy(this.viewport);},setViewport(...args){this.viewport.copy(args.length===1?args[0]:new T.Vector4(...args));},
+   getScissor(out){return out.copy(this.scissor);},setScissor(value){this.scissor.copy(value);},
+   getScissorTest(){return this.test;},setScissorTest(value){this.test=value;},
+   render(){if(fail)throw Error('fixture render failure');},readRenderTargetPixels(){}
+  },models=[];
+  const run=()=>c.LudusCaravanOutfit.portrait({T,renderer,states:()=>state,
+   make:(id,type)=>{const m=api.create(c.ImportedGladiator,id,type,{});models.push(m);return m;},
+   animate:(f,m,...args)=>{c.ImportedGladiator.animate(f,m,...args);assert.equal(m.gladiatorAppearance.entries[0].geometry,body);assert.deepEqual(m.gladiatorAppearance.helmetGeometryEntries.map(entry=>entry.geometry),relief);}
+  },['one','two']);
+  try{
+   if(fail)assert.throws(run,/fixture render failure/);else assert.equal(run().dataset.rendered,'2');
+   assert.equal(models.length,2);assert.ok(models.every(m=>m.gladiatorAppearance.released),'both temporary model owners are released');
+   assert.ok([...counts.values()].every(count=>count===0),'portrait cleanup keeps resident geometry alive');
+   assert.equal(renderer.target,target);assert.ok(renderer.viewport.equals(viewport));assert.ok(renderer.scissor.equals(scissor));assert.equal(renderer.test,true);assert.equal(renderer.autoClear,false);
+  }finally{c.ImportedGladiator.dispose(resident);}
+  assert.ok([...counts.values()].every(count=>count===1),'last resident releases each shared body/relief allocation exactly once');
+ }
 });

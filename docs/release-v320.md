@@ -69,3 +69,15 @@ original skin weights, UVs, normals and all morph attributes remain shared. The
 player and selected nearby opponents keep full detail. Native contact regressions
 cover all seven classes, four frame rates, shield/net/Scissor/dual/Sica behavior
 and both appearance extremes without changing contact thresholds.
+
+## Publication gate follow-up
+
+The V217 comparison now injects its tracking loader into a local function scope,
+so it cannot replace the page loader and recursively call itself. Its original
+seven-class pose, texture, bone, grip and pixel limits are unchanged.
+
+Native eyes and flat eyebrows keep their color passes while the head supplies
+their shadow silhouette. The shadow scheduler preserves that choice after gear
+updates and appearance rebuilds. The caravan hood's eleven rigid pieces are
+batched by their two existing materials, preserving their transformed geometry,
+UVs and head attachment. The original full-scene performance budgets still apply.

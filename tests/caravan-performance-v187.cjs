@@ -37,7 +37,7 @@ const server=http.createServer((req,res)=>{
    return{fighters:b.state.combat.fighters.length,color,shadow,pixelRatio:r.getPixelRatio(),clock,pausedSteps,replayExact,fullBodies:testModels.filter(m=>m.id===0||m.navalBodyLevel===0).length};
   });
   assert.deepEqual(errors,[]);assert.equal(metrics.fighters,11);assert.equal(metrics.replayExact,true);assert.equal(metrics.pausedSteps,0);
-  assert.ok(metrics.color.triangles<800000,JSON.stringify(metrics));assert.ok(metrics.shadow.triangles<1100000,JSON.stringify(metrics));assert.ok(metrics.shadow.calls<330);
+  assert.ok(metrics.color.triangles<800000,JSON.stringify(metrics));assert.ok(metrics.shadow.triangles<1100000,JSON.stringify(metrics));assert.ok(metrics.shadow.calls<330,JSON.stringify(metrics));
   assert.ok(metrics.pixelRatio<=1.25);assert.ok(metrics.fullBodies<=3);for(const c of metrics.clock)assert.ok(Math.abs(c.seconds-2)<1/30+.0001,JSON.stringify(c));
   assert.ok(!requests.some(url=>/\/assets\/equipment\/gladiator_chest-.*\.glb/.test(url)),'The original 50,880-triangle chest must not download');
   assert.ok(requests.some(url=>url.endsWith('/assets/equipment-v199/gladiator_chest.glb')),'The distinct optimized chest must load');

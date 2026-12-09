@@ -49,6 +49,9 @@ var GladiatorAppearance = (() => {
   visual.traverse(o=>{
    if(!o.isMesh)return;
    const part=o.userData.part||o.name,skin=o.userData.helmetFitBody===true;
+   // The head already casts the face silhouette. Separate eyes and flat brows
+   // stay fully rendered but do not need their own crowded-scene shadow draws.
+   if(part==='GladiatorEyes'||part.startsWith('Brow_')){o.userData.noCastShadow=true;o.castShadow=false;}
    if(skin){const entry=acquire(o.geometry,shape);entries.push(entry);o.geometry=entry.geometry;}
    if(o.morphTargetDictionary)for(const [name,index]of Object.entries(o.morphTargetDictionary))o.morphTargetInfluences[index]=morphs[name]||0;
    if(part.startsWith('Hair_')||part.startsWith('Beard_')||part.startsWith('Brow_'))parts.push({mesh:o,part});
