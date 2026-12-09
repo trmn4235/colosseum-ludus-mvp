@@ -1,0 +1,233 @@
+{
+  "scope": "EXPERIMENTAL STATIC CALIBRATION CANDIDATES: original Male Muscle source head and complete neutral body + current runtime helmet surfaces; no rig, morph, animation or texture validation. All seven have zero detected non-coplanar surface intersections in these static fixtures; this is not runtime or appearance-variant approval.",
+  "input_geometry": "geometry.json",
+  "head_file": "tests/fixtures/male-muscle-head/head.glb",
+  "transform": "new_position = (original_position - row.headCenter) * additional_scale + row.headCenter + offset_m; scales relative to already fitted exported helmet geometry; then optional local_deformations in candidate coordinates relative to row.headCenter",
+  "coordinate_system": "+Y up, +Z front, units meters",
+  "constraints": "Experimental search: extra scale up to 1.25, provisional eye-alignment vertical offsets up to 5 cm, depth offsets up to 2 cm. Not applied to production.",
+  "profiles": [
+    {
+      "id": "gladiator",
+      "additional_scale": [
+        1.05,
+        1.05,
+        1.2
+      ],
+      "offset_m": [
+        0,
+        0.01,
+        0
+      ],
+      "baseline_intersecting_triangle_pairs": 615,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": 0,
+      "evaluations": 3240,
+      "seconds": 19.76,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready."
+    },
+    {
+      "id": "knights",
+      "additional_scale": [
+        1.2375,
+        1.05,
+        1.25
+      ],
+      "offset_m": [
+        0,
+        -0.04,
+        0.02
+      ],
+      "baseline_intersecting_triangle_pairs": 1714,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": -0.04,
+      "evaluations": 1245,
+      "seconds": 5.92,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready.",
+      "local_deformations": [
+        {
+          "type": "lower_face_clearance",
+          "height_fade_m": [
+            -0.065,
+            -0.025
+          ],
+          "front_fade_m": [
+            0.005,
+            0.055
+          ],
+          "forward_m": 0.012,
+          "coordinate_system": "Applied AFTER scale/offset, coordinates relative to row.headCenter; +Y up, +Z front; meters.",
+          "reason": "Smooth forward relief of the lower visor/jaw, feathered out below the eye opening. No global enlargement, new vertices or triangles."
+        }
+      ],
+      "previous_remaining_intersecting_triangle_pairs": 16,
+      "revision": "12 mm maximum forward lower-face clearance. 10 mm also removed the detected crossings; 12 mm retains a small extra margin. Crown, ornaments and eye opening remain unchanged from the previous candidate."
+    },
+    {
+      "id": "winged",
+      "additional_scale": [
+        1.18,
+        1.0,
+        1.1
+      ],
+      "offset_m": [
+        0,
+        0.01,
+        0.01
+      ],
+      "baseline_intersecting_triangle_pairs": 1450,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": 0.008,
+      "evaluations": 29,
+      "seconds": 0.26,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready.",
+      "eye_alignment_revision": "Raised 12 mm from first candidate; width increased by a further 3% of baseline to clear ear surface after the eye alignment change."
+    },
+    {
+      "id": "roman",
+      "additional_scale": [
+        1.1,
+        1.0,
+        1.0
+      ],
+      "offset_m": [
+        0,
+        0,
+        0
+      ],
+      "baseline_intersecting_triangle_pairs": 108,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": 0,
+      "evaluations": 37,
+      "seconds": 0.28,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready."
+    },
+    {
+      "id": "sylvain_helmet",
+      "additional_scale": [
+        1.05,
+        1.0,
+        1.0
+      ],
+      "offset_m": [
+        0,
+        0,
+        -0.01
+      ],
+      "baseline_intersecting_triangle_pairs": 165,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": 0,
+      "evaluations": 28,
+      "seconds": 0.16,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready."
+    },
+    {
+      "id": "viking_helmet",
+      "additional_scale": [
+        1.05,
+        1.0,
+        1.0
+      ],
+      "offset_m": [
+        0,
+        0.03,
+        0
+      ],
+      "baseline_intersecting_triangle_pairs": 197,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": 0.025,
+      "evaluations": 29,
+      "seconds": 0.16,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready.",
+      "eye_alignment_revision": "Raised additional 5 mm after visual review."
+    },
+    {
+      "id": "steel_helmet",
+      "additional_scale": [
+        1.0,
+        1.0,
+        1.05
+      ],
+      "offset_m": [
+        0,
+        -0.02,
+        0
+      ],
+      "baseline_intersecting_triangle_pairs": 14,
+      "remaining_intersecting_triangle_pairs": 0,
+      "eye_alignment_target_dy_m": -0.02,
+      "evaluations": 27,
+      "seconds": 0.09,
+      "scope": "Static original neutral head and complete body checked. No rig, face/body morphs, hairstyle clearance or device validation; not runtime-ready.",
+      "local_deformations": [
+        {
+          "type": "rear_neck_clearance",
+          "height_fade_m": [
+            -0.135,
+            -0.075
+          ],
+          "rear_fade_m": [
+            -0.055,
+            0.005
+          ],
+          "up_m": 0.01,
+          "coordinate_system": "Applied AFTER scale/offset, coordinates relative to row.headCenter; +Y up, +Z front; meters.",
+          "reason": "Lift the lower rear rim clear of the neck, feathering to unchanged upper shell and front. No vertices or triangles added."
+        }
+      ],
+      "revision": "Full original body test exposed 16 neck crossings below the cropped head. Up to 10 mm rear-rim lift clears them; eye slit is unchanged. 8 mm also cleared the observed crossings.",
+      "previous_full_body_intersecting_triangle_pairs": 16
+    }
+  ],
+  "alternate_knights_15_percent": {
+    "id": "knights",
+    "additional_scale": [
+      1.15,
+      1.0875000000000001,
+      1.15
+    ],
+    "offset_m": [
+      0,
+      -0.04,
+      0.02
+    ],
+    "baseline_intersecting_triangle_pairs": 1714,
+    "remaining_intersecting_triangle_pairs": 44,
+    "eye_alignment_target_dy_m": -0.04,
+    "evaluations": 41,
+    "seconds": 0.27,
+    "scope": "Static cropped head only. Eye alignment target from independent visual review; output still requires visual review. Not runtime-ready; no animation or face variants."
+  },
+  "alternate_gladiator_15_percent": {
+    "id": "gladiator",
+    "additional_scale": [
+      1.1375,
+      1.1,
+      1.15
+    ],
+    "offset_m": [
+      0,
+      0,
+      0
+    ],
+    "baseline_intersecting_triangle_pairs": 615,
+    "remaining_intersecting_triangle_pairs": 44,
+    "eye_alignment_target_dy_m": 0,
+    "evaluations": 976,
+    "seconds": 5.71,
+    "scope": "Static cropped head only. Eye alignment target from independent visual review; output still requires visual review. Not runtime-ready; no animation or face variants."
+  },
+  "independent_recheck_file": "docs/helmet-fit/intersections-summary.json",
+  "review_status": "All seven clear both the cropped head and complete neutral body non-coplanar intersection checks. Candidate only: no actual Male Muscle rig, morph extremes, hair/beard fitting or mobile validation.",
+  "previous_knights_remaining_intersections_region": {
+    "min_m": [
+      -0.0430045910179615,
+      1.6000666618347168,
+      0.13487330079078674
+    ],
+    "max_m": [
+      0.043004609644412994,
+      1.6054576635360718,
+      0.13877783715724945
+    ]
+  }
+}
