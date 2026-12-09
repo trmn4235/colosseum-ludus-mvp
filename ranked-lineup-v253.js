@@ -62,7 +62,7 @@ var RankedLineup=(()=>{
     if(stopped||version!==revision)return;
     for(const m of members){
      if(models.has(m.user_id))continue;
-     const {gladiator,items}=m.appearance,model=ImportedGladiator.create(0,gladiator.class);
+     const {gladiator,items}=m.appearance,model=ImportedGladiator.create(0,gladiator.class,null,null,gladiator.appearance);
      const fighter=new ArenaCombat().reset('normal',gladiator.class).fighters[0];
      LudusLoadout.apply(fighter,gladiator,items);
      Object.assign(fighter,{x:0,z:0,angle:0,action:'idle',move:0,presentation224:true});

@@ -36,9 +36,14 @@ module.exports=async(page,out)=>{
    for(const version of [214,217]){
     const selected=`gladiator-mobile-v${version}.glb`,versionSource=source.replace(/gladiator-mobile-v\d+\.glb/g,selected);
     const paths=versionSource.match(/gladiator-mobile-v\d+\.glb/g)||[];
-    check(paths.length>=2&&paths.every(file=>file===selected),'comparison must load distinct source '+version);
-    const runtime=new Function(versionSource+';return {rig:ImportedGladiator,ready:typeof RomanVisualAssets!=="undefined"?RomanVisualAssets.ready():Promise.resolve()};')();
+    check(paths.length>=1&&paths.every(file=>file===selected),'comparison must select distinct source '+version);
+    const loaded=[],loadAsset=window.ArenaAssetLoad;
+    // Bind the tracker inside the comparison runtime. Assigning the undeclared
+    // ArenaAssetLoad name would replace the page loader and recurse through it.
+    const runtime=new Function('GladiatorAppearance','ArenaAssetLoad',versionSource+';return {rig:ImportedGladiator,ready:typeof RomanVisualAssets!=="undefined"?RomanVisualAssets.ready():Promise.resolve()};')(undefined,async(file,...args)=>{loaded.push(file);return loadAsset(file,...args);});
     const rig=runtime.rig;await rig.load(()=>{});await runtime.ready;
+    check(window.ArenaAssetLoad===loadAsset,'comparison must preserve the page asset loader');
+    check(loaded.includes(selected)&&!loaded.some(file=>/^gladiator-(?:mobile|male-muscle)-v\d+\.glb$/.test(file)&&file!==selected),'comparison must load the selected source '+version);
     for(const type of types)for(const pose of ['idle','guard-side','attack']){
      const m=rig.create(217,type),f=new ArenaCombat(()=>.999).reset('normal',type).fighters[0],id=type+'-'+pose;
      scene.add(m.root);

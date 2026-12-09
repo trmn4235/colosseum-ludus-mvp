@@ -2,6 +2,10 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright':'playwright')),exercise=require('../gladiator-exercise-v46.js');
 const root=path.resolve(process.env.LUDUS_TEST_ROOT||path.join(__dirname,'..')),out=process.env.LUDUS_TEST_OUTPUT||'/tmp/arena-v96',owner='00000000-0000-4000-8000-000000000001',battle='00000000-0000-4000-8000-000000000078';
+// These historical suites verify fixes to the V213–218 source skin (finger
+// rebasing, sleeve orientation and the V214/V217 texture comparison). Keep
+// their original source model; current gameplay and V320 suites use Male Muscle.
+const legacyCharacterTest=['LUDUS_CHARACTER_TEST','LUDUS_V214_TEST','LUDUS_V215_TEST','LUDUS_V216_TEST','LUDUS_V217_TEST','LUDUS_V218_TEST'].some(key=>process.env[key]==='1');
 const fighters=Object.keys(exercise.profiles).map((type,i)=>({id:'g'+i,name:i?'Gladyatör '+i:'Cassius',class:type,owner_id:owner,overall:50,level:1,status:'available',session:null,stat_version:46,base_stats:exercise.profile(type),fatigue_value:0,exercise_units:0}));
 const receipt={gold:100,diamonds:1,stone:{name:'Safir II'},kind:'legs',ludus_exp:100,extracted:Array.from({length:6},()=>({}))};
 const fixture=`const fixtureUser={id:${JSON.stringify(owner)},is_anonymous:false,user_metadata:{}},fixtureFighters=${JSON.stringify(fighters)};window.__receipt=${JSON.stringify(receipt)};window.__finishCalls=[];
@@ -14,6 +18,11 @@ async function main(){
   const filename=path.resolve(root,'.'+new URL(req.url,'http://local').pathname);
   if(!filename.startsWith(root+'/')||!fs.existsSync(filename)||!fs.statSync(filename).isFile()){res.writeHead(404).end();return;}
   let body=fs.readFileSync(filename);
+  if(filename.endsWith('/arena.html')&&legacyCharacterTest){
+   const source=body.toString(),legacy=source.replace(/<script\b[^>]*src=["']gladiator-appearance-v320\.js[^"']*["'][^>]*><\/script>/g,'');
+   assert.notEqual(legacy,source,'historical character fixture must explicitly select the legacy model');
+   body=Buffer.from(legacy);
+  }
   if(filename.endsWith('/arena.html'))body=Buffer.from(body.toString()
    .replace('function frame(now){const cpuStart','function frame(now){if(window.__stopLoop)return;const cpuStart')
    .replace('var LudusBattle=(function(){',fixture+'\nLudusClient.create=()=>window.__fixtureClient;var LudusBattle=(function(){')
@@ -63,9 +72,9 @@ async function main(){
   for(let i=0;i<a.models.length;i++){
    const f=a.combat.fighters[i],m=a.models[i];f.x=(i%5-2)*2.8;f.z=(Math.floor(i/5)-2)*3;f.action='idle';f.move=0;f.angle=0;
    ImportedGladiator.animate(f,m,0,1/60);m.root.visible=true;
-   const own={elite:!!f.eliteBotV295,meshes:0,visible:0,rigs:new Set()};
-   m.visual.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.wornEquipment164){own.meshes++;own.rigs.add(o.skeleton.bones[0]);if(o.visible)own.visible++;}});
-   skeletons+=own.rigs.size;bodyMeshes+=own.visible;bodies.push({elite:own.elite,meshes:own.meshes,visible:own.visible,rigs:own.rigs.size});
+   const own={elite:!!f.eliteBotV295,native:!!m.gladiatorAppearance,meshes:0,visible:0,bodies:0,visibleBodies:0,rigs:new Set()};
+   m.visual.traverse(o=>{if(o.isSkinnedMesh&&!o.userData.wornEquipment164){own.meshes++;own.rigs.add(o.skeleton.bones[0]);if(o.visible)own.visible++;if(o.userData.part==='GladiatorSkin'){own.bodies++;if(o.visible)own.visibleBodies++;}}});
+   skeletons+=own.rigs.size;bodyMeshes+=own.visible;bodies.push({...own,rigs:own.rigs.size});
   }
   a.renderer.render(a.scene,a.camera);const info={calls:a.renderer.info.render.calls,triangles:a.renderer.info.render.triangles,bodyMeshes,skeletons,geometries:a.renderer.info.memory.geometries,textures:a.renderer.info.memory.textures};
   const actual=a.renderer.render;a.renderer.render=()=>{};poses=0;
@@ -79,6 +88,7 @@ async function main(){
   for(const body of comparison.bodies){
    assert.equal(body.rigs,1);
    if(body.elite)assert.ok(body.visible>=1 && body.visible===body.meshes);
+   else if(body.native){assert.equal(body.bodies,1);assert.equal(body.visibleBodies,1);assert.ok(body.visible>=4&&body.visible<=6,'one body with selected eyes, wrap, brow, hair and beard');}
    else {assert.equal(body.visible,1);assert.equal(body.meshes,1);}
   }
   assert.equal(comparison.pausedPoses,0);

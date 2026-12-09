@@ -1,0 +1,120 @@
+{
+  "asset": "a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2",
+  "scope": "Independently re-exported final runtime geometry; complete neutral body; 11 appearance variants",
+  "passed": true,
+  "checked_combinations": 77,
+  "results": [
+    {
+      "id": "gladiator",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "knights",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "winged",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "roman",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "sylvain_helmet",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "viking_helmet",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    },
+    {
+      "id": "steel_helmet",
+      "intersections": {
+        "default": 0,
+        "face_-1_-1_-1": 0,
+        "face_-1_-1_1": 0,
+        "face_-1_1_-1": 0,
+        "face_-1_1_1": 0,
+        "face_1_-1_-1": 0,
+        "face_1_-1_1": 0,
+        "face_1_1_-1": 0,
+        "face_1_1_1": 0,
+        "thin_short": 0,
+        "heavy_tall": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "scope": "Static original neutral Male Muscle source, 1.78 m. Non-coplanar triangle intersections checked independently against both the cropped head GLB and whole original body OBJ including neck. No rig, morph, hair, animation or device validation.",
+  "verification_command": "python3 tests/helmet-static-fit.py",
+  "candidate_profiles_sha256": "1b826825b14f9be35b1d5eca14a752efa5e4e5047572630a9d7bbdcabcb57a01",
+  "head_sha256": "06de1b805996f34f8696fdf49351b4ad76fbba30311a927ba91f75b32278d6d1",
+  "body_sha256": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e",
+  "results": [
+    {
+      "id": "gladiator",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "knights",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "winged",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "roman",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "sylvain_helmet",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "viking_helmet",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    },
+    {
+      "id": "steel_helmet",
+      "head_intersecting_triangle_pairs": 0,
+      "whole_body_intersecting_triangle_pairs": 0
+    }
+  ],
+  "previous_findings": {
+    "knights_lower_face_pairs": 16,
+    "steel_helmet_neck_pairs_outside_head_crop": 16
+  },
+  "limitations": "Non-coplanar crossings only; does not prove interior volume, minimum clearance, eye line, coplanar contacts or morph/animation compatibility."
+}

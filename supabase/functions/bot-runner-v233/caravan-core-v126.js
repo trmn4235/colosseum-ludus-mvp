@@ -620,6 +620,7 @@ var ARENA_SUPABASE_CONFIG = Object.freeze({
 
 // Shared snapshot -> combat equipment/stats. Never accepts currency/rewards from UI.
 var LudusLoadout={apply(f,g,items){
+ f.appearance=globalThis.GladiatorAppearance?.normalize(g.appearance)||JSON.parse(JSON.stringify(g.appearance||{}));f.appearanceRevision=Number(g.appearance_revision)||0;f.gladiatorId=g.id||null;
  const slots=Object.fromEntries(items.map(i=>[i.equipped_slot,i]));
  f.combatStaminaBonus=Math.min(12,Math.max(0,Number(g.combat_stamina_bonus)||0));
  f.combatMorale=Math.min(100,Math.max(0,Number(g.combat_morale??50)));

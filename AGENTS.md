@@ -1,5 +1,11 @@
 # Project instructions
 
+## Version delivery — standing user authorization (2026-12-09)
+
+The user instructed: “Bu v ile başlayan güncellemelerin hepsini; github, supabase, cloudflare’in hepsinde her seferinde yap.” Treat this as ongoing authorization to deliver each requested V release across the existing Colosseum GitHub repository, Supabase project and Cloudflare account. Do not request the same routine publication permission again.
+
+For every V release, inspect all three services, apply the changes that belong to each, and verify the resulting state: GitHub code/PR/merge/Pages through the existing test gate; Supabase required migrations/functions/configuration; Cloudflare required assets/hosting/cache/backup updates. Keep the release version and delivered revision consistent. Record an unchanged component as checked/no change required; do not invent database or infrastructure mutations merely to claim an update. Distinguish preparation branches from verified live releases and report any real delivery blocker accurately. This also authorizes pushing the pending helmet-fit preparation branch and its test/source evidence.
+
 ## NPC conversation layout — user-approved and fixed
 
 Before creating or changing any character conversation screen, read `docs/npc-dialogue-design.md`, especially the final V157 approval and locked measurements. Reuse the approved measurements in `circus-dialogue-v152.css` and shared theme `npc-dialogue-v153.css`.

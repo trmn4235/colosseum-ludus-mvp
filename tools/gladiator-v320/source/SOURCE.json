@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "retrieved_date": "2026-12-09",
+  "asset": "male_muscle_13290",
+  "release": "V320",
+  "output": {
+    "path": "gladiator-male-muscle-v320.glb",
+    "bytes": 8191884,
+    "sha256": "a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2",
+    "identity": "Frozen asset at documentation checkpoint; changing geometry, images or morphs requires a new hash and revalidation.",
+    "license_summary": "CC0 graphical assets plus CC-BY facial hair by Elvaerwyn and culturalibre; not an entirely CC0 output.",
+    "attribution": "Scruffy beard by Elvaerwyn; Dal moustache by culturalibre."
+  },
+  "official_catalog": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "official_archive": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "archive_total_bytes": 280737770,
+  "sources": {
+    "male_muscle_obj": {
+      "archive_member": "proxymeshes/male_muscle_13290/male_muscle_13290.obj",
+      "bytes": 1168318,
+      "sha256": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e",
+      "path": "tools/helmet-fit/source/male_muscle_13290.obj",
+      "archive_url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "license": "CC0-1.0"
+    },
+    "male_muscle_proxy": {
+      "archive_member": "proxymeshes/male_muscle_13290/male_muscle_13290.proxy",
+      "bytes": 324446,
+      "sha256": "d8ad7508561445b1739b375618fef0b57e08d15112104ebed01a87286043ed41",
+      "path": "tools/helmet-fit/source/male_muscle_13290.proxy",
+      "archive_url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+      "license": "CC0-1.0"
+    },
+    "hm08_base": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data/3dobjs/base.obj",
+      "bytes": 1749303,
+      "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c",
+      "path": "tools/gladiator-v320/source/hm08-base.obj",
+      "license": "CC0-1.0"
+    },
+    "owner_glb": {
+      "path": "owner-makehuman-v27.glb",
+      "bytes": 21411012,
+      "sha256": "dde7c431c08cb3996b9dc72d6e2bd615bee523ce941b32fb8aa95a125f5a6725",
+      "provenance": "OWNER_ASSETS.md",
+      "role": "Adult HM08 positions, 52-bone Mixamo rig, weights, four existing body morphs, eyes, hair, facial hair, brows, robe, skin textures and Walk/Idle motion. The original owner skin geometry is replaced by actual Male Muscle proxy topology.",
+      "license": "Mixed CC0 assets and CC-BY selected facial hair; source sandals omitted."
+    },
+    "facial_targets": {
+      "manifest": "tools/gladiator-v320/source/face-SOURCE.json",
+      "bytes": 9365,
+      "sha256": "00462e6be1479120b260df29977c4184c0942731d5c10e9796a6c7429606ac96",
+      "repository": "makehumancommunity/mpfb2",
+      "commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+      "license": "CC0-1.0",
+      "license_url": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/LICENSE.ASSETS.md",
+      "license_policy_url": "https://github.com/makehumancommunity/mpfb2/blob/3dd4b202ab5c2f1ac47e391d89302e0258ca3803/LICENSE.md",
+      "license_policy_evidence": "Section C names targets and modifiers as bundled graphical assets under CC0 1.0 Universal.",
+      "unused_but_preserved": [
+        "nose-volume-decr.target",
+        "nose-volume-incr.target"
+      ]
+    },
+    "asset_license": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/LICENSE.ASSETS.md",
+      "bytes": 6962,
+      "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c",
+      "path": "tools/gladiator-v320/source/LICENSE.ASSETS.md"
+    },
+    "makehuman_license_policy": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/LICENSE.md",
+      "bytes": 3598,
+      "sha256": "edd99571ca62698f78c943fd4fffb159a413c315fa0d4819d3cec5cadaf8b4f1"
+    }
+  },
+  "inherited_asset_licenses": [
+    {
+      "content": "HM08 anatomy, body targets, Mixamo rig, eyes, brows, hair, natural male skin",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+      "creator": "MakeHuman community",
+      "license": "CC0-1.0"
+    },
+    {
+      "content": "Selected beard/moustache and faun beard",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/bodyparts05.html",
+      "creators": [
+        "Rehman Polanski",
+        "culturalibre"
+      ],
+      "license": "CC0 / CC-0 in selected source headers"
+    },
+    {
+      "content": "Beard_scruffy",
+      "source_asset": "elvs_beard1_longscruffy3",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html",
+      "creator": "Elvaerwyn",
+      "license": "CC-BY as recorded in selected source header; version not recorded here",
+      "reused_from": "owner-makehuman-v27.glb",
+      "changes": [
+        "Bounded existing body targets",
+        "Added six facial deformation targets",
+        "Texture recompression"
+      ]
+    },
+    {
+      "content": "Beard_handlebar",
+      "source_asset": "Dal moustache",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/bodyparts06.html",
+      "creator": "culturalibre",
+      "license": "CC-BY as recorded in selected source header; version not recorded here",
+      "reused_from": "owner-makehuman-v27.glb",
+      "changes": [
+        "Bounded existing body targets",
+        "Added six facial deformation targets",
+        "Texture recompression"
+      ]
+    },
+    {
+      "content": "GladiatorWrap",
+      "source_asset": "donitz_monk_robe",
+      "source": "https://static.makehumancommunity.org/assets/assetpacks/suits02.html",
+      "creator": "Donitz",
+      "license": "CC0 in selected source header",
+      "reused_from": "owner-makehuman-v27.glb",
+      "changes": [
+        "Per-triangle clipping at Y=0.66m and Y=1.04m",
+        "Interpolated boundary attributes and morphs",
+        "Beige double-sided material"
+      ]
+    },
+    {
+      "content": "GladiatorWalk and GladiatorIdle",
+      "source": "https://github.com/makehumancommunity/makehuman2",
+      "creator": "punkduck",
+      "license": "CC0 in original pose metadata",
+      "reused_from": "owner-makehuman-v27.glb"
+    }
+  ],
+  "conversion": {
+    "geometry": "Original Male Muscle faces and UVs fitted through official proxy onto adult male HM08 anatomy. Raw prototype OBJ proportions are not preserved.",
+    "coordinate_system": "Y-up metres",
+    "source_vertices": 13290,
+    "source_quads": 13288,
+    "body_triangles": 26576,
+    "exported_body_vertices_with_uv_seams": 15804,
+    "uv_correspondence": {
+      "owner_vertices": 14517,
+      "matched_by_exact_uv": 14517,
+      "base_vertices_used": 13380,
+      "proxy_vertices": 13290,
+      "proxy_source_indices_needed": 13150,
+      "missing": 0,
+      "seam_data_identical": true,
+      "method": "Original HM08 UVs with V flip, rounded to six decimal places. Require one unique base index per exported owner vertex. Exact seam equality for positions, joints, weights and source morphs."
+    },
+    "skeletal_transfer": {
+      "method": "Official proxy barycentric weights from exactly mapped HM08 vertices, four largest bone influences normalized",
+      "uses_nearest_surface_weights": false,
+      "bones": 52,
+      "bone_name_prefix": "mixamorig:",
+      "discarded_weight_max": 0.029271172459982335,
+      "discarded_weight_mean": 1.7702290049558808e-05
+    },
+    "body_morph_factors": {
+      "Thin": 0.45,
+      "Heavy": 0.35,
+      "Muscular": 0.8,
+      "Soft": 0.45
+    },
+    "face_shapes": {
+      "JawWide": [
+        "chin-width-incr.target"
+      ],
+      "JawNarrow": [
+        "chin-width-decr.target"
+      ],
+      "NoseLong": [
+        "nose-scale-depth-incr.target"
+      ],
+      "NoseShort": [
+        "nose-scale-depth-decr.target"
+      ],
+      "CheekFull": [
+        "l-cheek-volume-incr.target",
+        "r-cheek-volume-incr.target"
+      ],
+      "CheekLean": [
+        "l-cheek-volume-decr.target",
+        "r-cheek-volume-decr.target"
+      ]
+    },
+    "face_transfer": {
+      "raw_delta_to_metres": 0.1,
+      "owner_min_y_metres": 1.35,
+      "localization": "Clear tiny stray non-head source deltas below 1.35m; validator requires changed output body vertices above 1.35m.",
+      "fixed_proxy_ruler_scales": true,
+      "reason": "Changing chin targets must not change global proxy offset rulers and move unrelated body vertices.",
+      "method": "Exact proxy barycentric delta sum; independent authored positive/negative files.",
+      "max_delta_metres_by_shape": {
+        "JawWide": 0.011903780911962385,
+        "JawNarrow": 0.005108815909777921,
+        "NoseLong": 0.0086,
+        "NoseShort": 0.0118,
+        "CheekFull": 0.009459386872308373,
+        "CheekLean": 0.006918092222571192
+      }
+    },
+    "accessories": {
+      "hair_meshes": 10,
+      "hair_choices_with_bald": 11,
+      "beard_meshes": 5,
+      "beard_choices_with_clean_shaven": 6,
+      "brow_meshes": 7,
+      "rig_weights": "Original authored owner weights retained; clipped garment boundaries interpolate influences.",
+      "body_shapes": "Existing owner targets multiplied by the four body factors.",
+      "new_face_shapes": "Only facial deltas use three nearest owner skin vertices, normalized inverse-squared-distance interpolation.",
+      "footwear": "Bare feet; source owner sandals omitted."
+    },
+    "garment_y_clip_metres": [
+      0.66,
+      1.04
+    ],
+    "animations": [
+      "GladiatorWalk",
+      "GladiatorIdle"
+    ],
+    "combat_stats_and_collision": "Appearance data only; fixed gameplay values belong to runtime.",
+    "texture_max_pixels": {
+      "skin": 1024,
+      "hair_beard_brow": 512,
+      "eyes": 256
+    }
+  },
+  "commands": {
+    "working_directory": "Repository root",
+    "build": "python3 tools/gladiator-v320/build.py",
+    "build_dependencies": [
+      "Python 3",
+      "NumPy",
+      "Pillow",
+      "SciPy"
+    ],
+    "validate": "node tools/gladiator-v320/validate.cjs",
+    "render": "blender --background --python tools/gladiator-v320/render.py",
+    "render_directory": "/tmp/gladiator-v320-render",
+    "render_files": [
+      "front.png",
+      "quarter.png",
+      "face.png"
+    ]
+  },
+  "validation_scope": {
+    "report": "tools/gladiator-v320/build-report.json",
+    "structural_checks": "Artifact and source hashes, topology counts, finite values, normalized skin weights, bones, accessory counts, ten target names, bounded head-localized face shapes, exact wrap clipping and embedded clip structure.",
+    "limits": [
+      "Final independently re-exported runtime: seven helmets times 43 appearances, all301 neutral complete-body checks have zero detected non-coplanar crossings.",
+      "Moving combat poses and all-animation clearance not established.",
+      "Precise eye clearance requires eyeball geometry; the calibration sheet omits separate eyeball meshes.",
+      "Hardware performance and frame rate not certified.",
+      "Static Blender review does not test every morph/accessory combination or motion.",
+      "This provenance manifest does not establish publication or a verified live release.",
+      "Image encoding/library versions can affect rebuilt GLB bytes."
+    ],
+    "helmet_calibration": {
+      "report": "tools/gladiator-v320/helmet-fit-profiles.json",
+      "asset_sha256": "a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2",
+      "helmet_count": 7,
+      "appearance_variants": 43,
+      "checks": 301,
+      "non_coplanar_triangle_crossings_after_calibration": 0,
+      "scope": "Independently re-exported final runtime geometry; complete neutral body; 43 appearance variants",
+      "variants": "Default, eight signed face corners, thin/short, heavy/tall, and all32 combined weight/muscle/face-sign corners.",
+      "transform_evidence": "Head-frame matrix conjugation; per-helmet scale/offset; Knights lower-face relief and Steel rear-neck relief.",
+      "visual_review": "Default-head front and quarter geometry sheet inspected; no obvious skin breakthrough. Gladiator shell broad/deep and Knights guard bulky. Separate eyeball meshes omitted, so precise pupil and sight-line alignment unverified.",
+      "runtime_equivalence": "PASSED: independent final runtime re-export,301/301 zero-crossing checks.",
+      "runtime_report": "tools/gladiator-v320/runtime-helmet-stress-verification.json",
+      "runtime_report_sha256": "f91b13ed055c59f426132d20d1bf9d44c938f50c52873f16d73f9cea269cb23e",
+      "runtime_source_sha256": {
+        "gladiator-appearance-v320.js": "e027e1a4a42bbc241ceab327901404f1571f7346e2bec922d4f3153b2bcf6fe4",
+        "arena-equipment-fit-v164.js": "9925d5de489b5a14edcb6978db87ec8596527bbc8054d9e70ed377da78aeee2d",
+        "arena-anatomy-v166.js": "a98fdbe92d5bc6b532020a5b917aa08fd0c44d0ad35de174c54121fcb66a96bb",
+        "arena.html": "44b9d30ffd6961d8827977842d48ea5c9148d551b6257391f57e275d2bd7d727",
+        "equipment-catalog-v167.js": "915c50d56817a5e74fbefa930d837fea7891952ddce76df3575fb49b53544006",
+        "tools/gladiator-v320/helmet-fit-profiles.json": "2ff347beda8dc92413134f9ae5d6e7a8ceb30829ce012051de719fdd4ac17a1a",
+        "tools/gladiator-v320/export-helmets.cjs": "12306ad28aefe9d1183c1c82a0a1ba81110236fd1dfb2fa1918ec428c803f922",
+        "tools/gladiator-v320/calibrate-helmets.py": "616c924a0a01a8fe40ae60bc0579417340bf2b9abbd152ff169fd950c9415f56"
+      }
+    }
+  },
+  "native_index_lod": {
+    "file": "assets/naval/gladiator-lod-v320.bin",
+    "manifest": "assets/naval/gladiator-lod-v320.json",
+    "bytes": 263300,
+    "sha256": "f5973389033188e2e82b8b466df19aef131268172490a28f6603427bcfa9882a",
+    "source_vertices": 15804,
+    "source_indices": 79728,
+    "triangle_levels": [
+      13980,
+      7960
+    ],
+    "locked_facial_vertices": 1069,
+    "generator": "meshoptimizer@0.23.0 (MIT), offline only",
+    "source_unchanged": true,
+    "validation": "node tools/gladiator-v320/validate-lod.cjs --self-test"
+  }
+}

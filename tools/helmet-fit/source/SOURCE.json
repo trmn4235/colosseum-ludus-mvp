@@ -1,0 +1,36 @@
+{
+  "retrieved_date": "2026-12-09",
+  "official_catalog": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "official_archive": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "archive_total_bytes": 280737770,
+  "license": "CC0 1.0; explicitly stated in current source headers (September 2020 release)",
+  "asset": "male_muscle_13290",
+  "asset_files": {
+    "male_muscle_13290.obj": {
+      "archive_member": "proxymeshes/male_muscle_13290/male_muscle_13290.obj",
+      "bytes": 1168318,
+      "sha256": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e"
+    },
+    "male_muscle_13290.proxy": {
+      "archive_member": "proxymeshes/male_muscle_13290/male_muscle_13290.proxy",
+      "bytes": 324446,
+      "sha256": "d8ad7508561445b1739b375618fef0b57e08d15112104ebed01a87286043ed41"
+    }
+  },
+  "mesh_statistics": {
+    "vertices": 13290,
+    "faces": 13288,
+    "triangles": 26576,
+    "face_vertex_counts": {
+      "4": 13288
+    }
+  },
+  "additional_sources": {
+    "LICENSE.ASSETS.md": {
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/master/LICENSE.ASSETS.md",
+      "bytes": 6962,
+      "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c"
+    }
+  },
+  "preparation": "Original licensed 3D geometry, extracted from the official archive; not generated imagery. The shipped proxy template has no applied body/face targets or animation rig."
+}

@@ -24,7 +24,7 @@ test('distant pose work is staggered while keeping the full update cadence',()=>
  assert.ok(counts.every(n=>n===200));assert.ok(Math.max(...loads)<=8,'avoid all 19 far skeletons updating together');assert.equal(P.interval(10),1/30);assert.equal(P.interval(30,true),1/30);
 });
 test('real rig LODs share skin data, preserve animation and restore full geometry nearby',async()=>{
- const c=await rigRuntime();c.console=console;vm.runInContext(fs.readFileSync(require.resolve('../naval-performance-v106.js'),'utf8'),c);await c.NavalPerformance.load(async name=>{assert.equal(name,'assets/naval/gladiator-lod-v217.bin','fresh topology uses a new cache URL');return buffer();});
+ const c=await rigRuntime();c.console=console;vm.runInContext(fs.readFileSync(require.resolve('../naval-performance-v106.js'),'utf8'),c);await c.NavalPerformance.load(async name=>{assert.ok(['assets/naval/gladiator-lod-v217.bin','assets/naval/gladiator-lod-v320.bin'].includes(name),'each topology uses its own cache URL');const bytes=fs.readFileSync(name);return bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);});
  const a=c.ImportedGladiator.create(1),b=c.ImportedGladiator.create(2),p=c.ImportedGladiator.create(0);
  let original;a.visual.traverse(o=>{if(o.isSkinnedMesh)original=o.geometry;});
  c.NavalPerformance.character(a,{id:1},30);c.NavalPerformance.character(b,{id:2},30);c.NavalPerformance.character(p,{id:0},30);

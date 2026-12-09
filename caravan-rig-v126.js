@@ -207,7 +207,7 @@ var LUDUS_HELMET_DATA={"gladiator":"assets/equipment-v195/gladiator.glb","knight
 /* User supplied rigid helmets, shared and fitted to the actual naked head.
    Decorative wings/crests are deliberately excluded from fit measurements. */
 var LudusHelmets=(function(){
- const T=THREE,templates={},waiting=new T.Group();let pending,referenceHead;
+ const T=THREE,templates={},waiting=new T.Group();let pending;
  const names={viking_helmet:'Boynuzlu Viking miğferi',steel_helmet:'Çelik miğfer',sylvain_helmet:'Vizörlü gladyatör miğferi',gladiator:'Gladyatör miğferi',knights:'Şövalye miğferi',winged:'Kanatlı miğfer',roman:'Roma miğferi'};
  function model(value,type='murmillo'){
   if(globalThis.LudusEquipmentCatalog?.entry(value)?.kind==='helmet')return value;
@@ -241,18 +241,42 @@ var LudusHelmets=(function(){
    const bytes=await ArenaAssetLoad(LUDUS_HELMET_DATA[key]);const source=await new T.GLTFLoader().parseAsync(bytes,'');templates[key]=prepare(source.scene,key);
   })).catch(error=>{pending=null;throw error;});return pending;}
  function get(value,type){const key=model(value,type);if(globalThis.LudusEquipmentCatalog?.entry(key)?.kind==='helmet')return globalThis.LudusEquipmentCatalog.request(T,key)||waiting;return templates[key]||waiting;}
- function headFit(m){
-  if(referenceHead)return referenceHead;
-  m.root.updateMatrixWorld(true);const origin=m.root.worldToLocal(m.bones.Head.getWorldPosition(new T.Vector3())),bounds=new T.Box3();
-  m.visual.traverse(o=>{if(!o.isSkinnedMesh||!o.visible||o.userData.replaceGear)return;o.skeleton.update();const ix=o.geometry.attributes.skinIndex,wt=o.geometry.attributes.skinWeight,p=new T.Vector3();
-   if(!ix||!wt)return;for(let i=0;i<o.geometry.attributes.position.count;i++){let weight=0;for(let k=0;k<4;k++)if(o.skeleton.bones[ix.getComponent(i,k)]?.name.includes('Head'))weight+=wt.getComponent(i,k);if(weight<.65)continue;o.getVertexPosition(i,p).applyMatrix4(o.matrixWorld);m.root.worldToLocal(p);bounds.expandByPoint(p);}
-  });
-  const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()).sub(origin);
-  if(bounds.isEmpty())return {offset:[-.011,.108,.042],scale:[1,1,1]};
-  return referenceHead={offset:center.toArray(),scale:[size.x/.1978765,size.y/.2702729,size.z/.22554745],headSize:size.toArray()};
+ // Measurements belong to each actor. Capture neutral skin transforms at first equip,
+ // after anatomy preparation; later hairstyle, morph and helmet swaps must not sample a pose.
+ const headFits=new WeakMap(),fitAttributes=new WeakMap();let fitAttributeId=0;
+ function fitComponent(a,i,k){return k===0?a.getX(i):k===1?a.getY(i):k===2?a.getZ(i):a.getW(i);}
+ function fitAttributeKey(a){if(!fitAttributes.has(a))fitAttributes.set(a,++fitAttributeId);return fitAttributes.get(a)+':'+(a.isInterleavedBufferAttribute?a.data.version:a.version);}
+ function headFitBody(o){
+  if(!o.isSkinnedMesh||!o.visible||o.userData.replaceGear||o.userData.helmetFitBody===false)return false;
+  if(o.userData.helmetFitBody===true)return true;
+  return !/(hair|beard|brow|eyelash|teeth|tooth|tongue|helmet|armour|armor|weapon|shield|tunic|robe|OwnerEyes|(?:^|[_ .:-])eyes?(?:$|[_ .:-]))/i.test([o.name,o.userData.part,o.geometry.name].join(' '));
  }
- function fit(slot,m){const f=m.helmetFit||(m.helmetFit=headFit(m));slot.group.position.set(...f.offset);slot.group.scale.set(...f.scale);slot.group.userData.headFit=f;}
- return {load,prepare,get,fit,model,names,get loaded(){return Object.keys(templates).length;}};
+ function headFit(m){
+  m.root.updateMatrixWorld(true);let state=headFits.get(m);
+  if(!state){state={origin:m.root.worldToLocal(m.bones.Head.getWorldPosition(new T.Vector3())),meshes:new WeakMap()};headFits.set(m,state);}
+  const bodies=[],parts=[];
+  m.visual.traverse(o=>{if(!headFitBody(o))return;const g=o.geometry,a=g.attributes;if(!a.position||!a.skinIndex||!a.skinWeight)return;bodies.push(o);
+   parts.push([o.uuid,g.uuid,fitAttributeKey(a.position),fitAttributeKey(a.skinIndex),fitAttributeKey(a.skinWeight),g.morphTargetsRelative?1:0,...(g.morphAttributes.position||[]).map(fitAttributeKey),...(o.morphTargetInfluences||[])].join(':'));
+   if(!state.meshes.has(o)){o.skeleton.update();state.meshes.set(o,{toRoot:new T.Matrix4().copy(m.root.matrixWorld).invert().multiply(o.matrixWorld),bind:o.bindMatrix.clone(),inverse:o.bindMatrixInverse.clone(),bones:o.skeleton.boneMatrices.slice(),head:o.skeleton.bones.map(b=>b.name.includes('Head'))});}
+  });
+  const signature=parts.join('|')+'|'+(m.helmetFitRevision||0);if(state.signature===signature&&state.fit)return state.fit;
+  const bounds=new T.Box3(),p=new T.Vector3(),source=new T.Vector3(),weighted=new T.Vector3(),boneMatrix=new T.Matrix4();
+  for(const o of bodies){const sample=state.meshes.get(o),a=o.geometry.attributes,ix=a.skinIndex,wt=a.skinWeight;
+   for(let i=0;i<a.position.count;i++){let headWeight=0;for(let k=0;k<4;k++)if(sample.head[fitComponent(ix,i,k)])headWeight+=fitComponent(wt,i,k);if(headWeight<.65)continue;
+    T.Mesh.prototype.getVertexPosition.call(o,i,source);source.applyMatrix4(sample.bind);p.set(0,0,0);
+    for(let k=0;k<4;k++){const weight=fitComponent(wt,i,k);if(weight){boneMatrix.fromArray(sample.bones,fitComponent(ix,i,k)*16);p.addScaledVector(weighted.copy(source).applyMatrix4(boneMatrix),weight);}}
+    p.applyMatrix4(sample.inverse).applyMatrix4(sample.toRoot);bounds.expandByPoint(p);
+   }
+  }
+  const size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3()).sub(state.origin);
+  state.signature=signature;state.fit=bounds.isEmpty()||!size.toArray().every(x=>Number.isFinite(x)&&x>0)?{offset:[-.011,.108,.042],scale:[1,1,1]}:{offset:center.toArray(),scale:[size.x/.1978765,size.y/.2702729,size.z/.22554745],headSize:size.toArray()};
+  return state.fit;
+ }
+ function fit(slot,m){const f=m.helmetFit=headFit(m);slot.group.position.set(...f.offset);slot.group.scale.set(...f.scale);slot.group.userData.headFit=f;delete slot.group.userData.romanFit259;}
+ // Notify equipment sync after an in-place body/morph edit; rig changes require a new neutral actor.
+ function requestRefit(m){return m.helmetFitRevision=(m.helmetFitRevision||0)+1;}
+ function transferFit(from,to){const state=headFits.get(from);if(state)headFits.set(to,state);else headFits.delete(to);}
+ return {load,prepare,get,fit,requestRefit,transferFit,model,names,get loaded(){return Object.keys(templates).length;}};
 })();
 
 
@@ -386,7 +410,7 @@ var ClassEquipment=(function(){
  function attach(m,boneName,template,offset=[0,0,0],rotation=[0,0,0]){
   const bone=m.bones[boneName],anchor=new T.Group();m.root.updateMatrixWorld(true);
   const q=bone.getWorldQuaternion(new T.Quaternion()),s=bone.getWorldScale(new T.Vector3());
-  anchor.quaternion.copy(q).invert();anchor.scale.set(1/s.x,1/s.y,1/s.z);bone.add(anchor);
+  anchor.quaternion.copy(q).invert();if(m.gladiatorAppearance)anchor.quaternion.normalize();anchor.scale.set(1/s.x,1/s.y,1/s.z);bone.add(anchor);
   const group=template.clone(true);group.position.set(...offset);group.rotation.set(...rotation);anchor.add(group);return {anchor,group};
  }
  function shield(type){type=({large:'murmillo',round:'hoplomachus',medium:'hoplomachus',small:'thraex'})[type]||type;if(globalThis.LudusEquipmentCatalog?.entry(type)?.kind==='shield')return LudusEquipmentCatalog.request(T,type);return (typeof ImportedEquipment!=='undefined'&&ImportedEquipment.shield(type))||parts(type).shield;}
@@ -446,9 +470,9 @@ var ClassEquipment=(function(){
   const visualWeapon=f.pitBow?null:f.pitWeapon||f.weapon,uniform=f.navalUniform,helmetVisible=f.helmet!==false||!!uniform?.helmet,chestVisible=!!f.chest||!!uniform?.chest,greavesVisible=f.greaves!==false||!!uniform?.greaves,shouldersVisible=f.shoulders!==false||!!uniform?.shoulders;
   const netReleased=!!f.netBusy&&(f.action!=='netcast'||f.timer>=.3);
   const officerTemplate=ArenaEquipmentFit.officer.peek(f.chestModel);
-  const revisionV84=(typeof ImportedEquipment!=='undefined'?ImportedEquipment.loaded:0)+(globalThis.LudusEquipmentCatalog?.revision||0),flagsV84=(f.shield?1:0)|(helmetVisible?2:0)|(chestVisible?4:0)|(greavesVisible?8:0)|(shouldersVisible?16:0)|(netReleased?32:0)|(f.hp>0?64:0)|(uniform&&!f.helmet?128:0)|(uniform&&!f.chest?256:0)|(uniform&&!f.shoulders?512:0)|(uniform&&!f.greaves?1024:0),s=m.gearStateV84;
-  if(s&&m.officerTemplate===officerTemplate&&m.equippedWeapon===visualWeapon&&m.assetRevision===revisionV84&&s.revision===revisionV84&&s.weapon===visualWeapon&&s.offhand===f.offhand&&s.leftGear===f.leftGear&&s.shieldStyle===f.shieldStyle&&s.helmetModel===f.helmetModel&&s.helmetColor===f.helmetColor&&s.helmetStyle===f.helmetStyle&&s.chestModel===f.chestModel&&s.shoulderModel===f.shoulderModel&&s.team===f.team&&s.flags===flagsV84)return;
-  m.gearStateV84={revision:revisionV84,weapon:visualWeapon,offhand:f.offhand,leftGear:f.leftGear,shieldStyle:f.shieldStyle,helmetModel:f.helmetModel,helmetColor:f.helmetColor,helmetStyle:f.helmetStyle,chestModel:f.chestModel,shoulderModel:f.shoulderModel,team:f.team,flags:flagsV84};m.gearRevisionV84=(m.gearRevisionV84||0)+1;
+  const revisionV84=(typeof ImportedEquipment!=='undefined'?ImportedEquipment.loaded:0)+(globalThis.LudusEquipmentCatalog?.revision||0),flagsV84=(f.shield?1:0)|(helmetVisible?2:0)|(chestVisible?4:0)|(greavesVisible?8:0)|(shouldersVisible?16:0)|(netReleased?32:0)|(f.hp>0?64:0)|(uniform&&!f.helmet?128:0)|(uniform&&!f.chest?256:0)|(uniform&&!f.shoulders?512:0)|(uniform&&!f.greaves?1024:0),helmetFitRevision=m.helmetFitRevision||0,s=m.gearStateV84;
+  if(s&&s.helmetFitRevision===helmetFitRevision&&m.officerTemplate===officerTemplate&&m.equippedWeapon===visualWeapon&&m.assetRevision===revisionV84&&s.revision===revisionV84&&s.weapon===visualWeapon&&s.offhand===f.offhand&&s.leftGear===f.leftGear&&s.shieldStyle===f.shieldStyle&&s.helmetModel===f.helmetModel&&s.helmetColor===f.helmetColor&&s.helmetStyle===f.helmetStyle&&s.chestModel===f.chestModel&&s.shoulderModel===f.shoulderModel&&s.team===f.team&&s.flags===flagsV84)return;
+  m.gearStateV84={revision:revisionV84,helmetFitRevision,weapon:visualWeapon,offhand:f.offhand,leftGear:f.leftGear,shieldStyle:f.shieldStyle,helmetModel:f.helmetModel,helmetColor:f.helmetColor,helmetStyle:f.helmetStyle,chestModel:f.chestModel,shoulderModel:f.shoulderModel,team:f.team,flags:flagsV84};m.gearRevisionV84=(m.gearRevisionV84||0)+1;
 
   const revision=(typeof ImportedEquipment!=='undefined'?ImportedEquipment.loaded:0)+(globalThis.LudusEquipmentCatalog?.revision||0);if(m.assetRevision!==revision){m.assetRevision=revision;m.helmetStyle=undefined;m.equippedWeapon=undefined;m.offhandKind=undefined;m.shieldStyle=undefined;m.shoulderModel=undefined;}
   setWeapon(m,visualWeapon);
@@ -457,6 +481,7 @@ var ClassEquipment=(function(){
   m.gear.left.group.visible=!!f.leftGear&&!(f.leftGear==='net'&&netReleased);
   if(m.shieldStyle!==f.shieldStyle){m.shieldStyle=f.shieldStyle;replacePart(m.gear.shield,shield(f.shieldStyle||'secutor'));}
   const helmetStyle=LudusHelmets.model(f.helmetModel||f.helmetColor||f.helmetStyle,m.type),helmetUniform=!!uniform?.helmet&&!f.helmet;if(m.helmetStyle!==helmetStyle||m.helmetUniform!==helmetUniform){m.helmetStyle=helmetStyle;m.helmetUniform=helmetUniform;const part=LudusHelmets.get(helmetStyle);replacePart(m.gear.helmet,helmetUniform?navalUniformPart(part):part);LudusHelmets.fit(m.gear.helmet,m);}
+  else if(s?.helmetFitRevision!==helmetFitRevision)LudusHelmets.fit(m.gear.helmet,m);
   const chestModel=LudusArmour.model('chest',f.chestModel),chestUniform=!!uniform?.chest&&!f.chest;if(m.officerTemplate!==officerTemplate||m.chestModel!==chestModel||m.chestUniform!==chestUniform){m.officerTemplate=officerTemplate;m.chestModel=chestModel;m.chestUniform=chestUniform;const part=LudusArmour.get('chest',chestModel);replacePart(m.gear.chest,chestUniform?navalUniformPart(part):part);ArenaEquipmentFit.placeChest(m.gear.chest.group,chestModel);}
   const shoulderModel=LudusArmour.model('gloves',f.shoulderModel),shoulderUniform=!!uniform?.shoulders&&!f.shoulders;if(m.shoulderModel!==shoulderModel||m.shoulderUniform!==shoulderUniform){m.shoulderModel=shoulderModel;m.shoulderUniform=shoulderUniform;for(const [slot,side]of [['shoulder','right'],['otherShoulder','left'],['collar','collar']]){const part=LudusArmour.get('gloves',shoulderModel,side);replacePart(m.gear[slot],shoulderUniform?navalUniformPart(part):part);}m.gear.shoulder.group.scale.x=shoulderModel==='shoulder_armor'?-1:1;m.gear.otherShoulder.group.scale.x=1;}
   const greaveUniform=!!uniform?.greaves&&!f.greaves;if(uniform&&m.navalGreaves!==greaveUniform){m.navalGreaves=greaveUniform;for(const side of ['Left','Right']){const slot=m.gear[side+'greave'],scale=slot.group.scale.clone(),part=parts(m.type).greave;replacePart(slot,greaveUniform?navalUniformPart(part):part);slot.group.scale.copy(scale);}}
@@ -494,10 +519,10 @@ var ImportedGladiator=(function(){
   try{
    status('Gladyatör yükleniyor…');const helmetReady=Promise.all([LudusHelmets.load(),LudusArmour.load()]);
    const equipmentReady=typeof ImportedEquipment!=='undefined'?ImportedEquipment.load(text=>{const el=document.getElementById?.('equipmentLoad');if(el)el.textContent=text;}):Promise.resolve();equipmentReady.catch(()=>{});
-   let data;
-   if(typeof ArenaAssetLoad==='function')data=await ArenaAssetLoad('gladiator-mobile-v217.glb',status,'Gladyatör');
+   let data;const modelUrl=globalThis.GladiatorAppearance?.modelUrl||'gladiator-mobile-v217.glb';
+   if(typeof ArenaAssetLoad==='function')data=await ArenaAssetLoad(modelUrl,status,'Gladyatör');
    else{
-   const r=await fetch(new URL('gladiator-mobile-v217.glb',typeof ARENA_ASSET_BASE==='string'?ARENA_ASSET_BASE:document.baseURI),{signal:abort.signal});
+   const r=await fetch(new URL(modelUrl,typeof ARENA_ASSET_BASE==='string'?ARENA_ASSET_BASE:document.baseURI),{signal:abort.signal});
    if(!r.ok)throw new Error('Gladyatör dosyası yüklenemedi (HTTP '+r.status+'). R2 dosyasını ve erişim ayarlarını kontrol et.');
    data=await r.arrayBuffer();
    }
@@ -511,22 +536,23 @@ var ImportedGladiator=(function(){
   const copy=source.clone(true),a=[],b=[];source.traverse(o=>a.push(o));copy.traverse(o=>b.push(o));const map=new Map(a.map((o,i)=>[o,b[i]]));
   source.traverse(o=>{if(o.isSkinnedMesh){const c=map.get(o);c.skeleton=o.skeleton.clone();c.skeleton.bones=o.skeleton.bones.map(x=>map.get(x));c.bindMatrix.copy(o.bindMatrix);c.bindMatrixInverse.copy(o.bindMatrixInverse);c.frustumCulled=false;}});return copy;
  }
- function create(id,type='secutor',source=template){
+ function create(id,type='secutor',source=template,eliteKey=null,appearance=null){
   if(!template)throw new Error('Gladyatör modeli henüz hazır değil.');
   const root=new T.Group(),body=new T.Group(),facing=new T.Group(),visual=cloneRig(source);root.add(body);body.add(facing);facing.add(visual);
   const bones={},materials=new Map(),rest=new Map();
   visual.traverse(o=>{if(o.isBone)bones[o.name.replace(/^mixamorig:?/,'').replace(/_\d+$/,'')]=o;
    if(o.isMesh){if(!materials.has(o.material)){const m=o.material.clone();m.envMapIntensity=.45;materials.set(o.material,m);}o.material=materials.get(o.material);o.castShadow=true;o.receiveShadow=true;}});
+  const appearanceState=globalThis.GladiatorAppearance?.prepareVisual(T,visual,appearance)||null;
   root.updateMatrixWorld(true);
   const q=bones.Hips.getWorldQuaternion(new T.Quaternion());const forward=new T.Vector3(0,0,1).applyQuaternion(q);facing.rotation.y=-Math.atan2(forward.x,forward.z);
-  root.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(facing),scale=2.08/(bounds.max.y-bounds.min.y);facing.scale.setScalar(scale);facing.position.y=-bounds.min.y*scale;
+  root.updateMatrixWorld(true);const bounds=appearanceState?GladiatorAppearance.bounds(T,visual):new T.Box3().setFromObject(facing),scale=2.08*(appearanceState?appearanceState.appearance.height/178:1)/(bounds.max.y-bounds.min.y);facing.scale.setScalar(scale);facing.position.y=-bounds.min.y*scale;
   root.updateMatrixWorld(true);
-  ArenaAnatomy.prepare(root,visual,bones);
+  if(appearanceState)GladiatorAppearance.prepareRig(bones);else ArenaAnatomy.prepare(root,visual,bones);
   for(const [name,bone] of Object.entries(bones)){rest.set(name,{q:bone.quaternion.clone(),p:bone.parent.getWorldQuaternion(new T.Quaternion())});}
   const shadow=new T.Mesh(new T.CircleGeometry(.47,24),new T.MeshBasicMaterial({color:0x35281b,transparent:true,opacity:.18,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.012;root.add(shadow);
   const trail=new T.Mesh(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(12),3)).setIndex([0,1,2,2,1,3]),new T.MeshBasicMaterial({color:0xffe2a7,transparent:true,opacity:0,side:T.DoubleSide,depthWrite:false}));trail.frustumCulled=false;root.add(trail);
   visual.traverse(o=>{if(o.userData.replaceGear)o.visible=false;});ArenaRuntime.optimizeRig(visual);
-  const model={root,body,visual,bones,boneEntries:Object.entries(bones),rest,materials:[...materials.values()],shadow,trail,type,imported:true,id};ClassEquipment.equip(model);ArenaEquipmentFit.capture(model);root.updateMatrixWorld(true);model.hipRest=root.worldToLocal(bones.Hips.getWorldPosition(new T.Vector3()));root.updateMatrixWorld(true);model.footRest={};for(const side of ['Left','Right']){const foot=bones[side+'Foot'];if(foot)model.footRest[side]={position:root.worldToLocal(foot.getWorldPosition(new T.Vector3())),quaternion:root.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.getWorldQuaternion(new T.Quaternion()))};}return model;
+  const model={root,body,visual,bones,boneEntries:Object.entries(bones),rest,materials:[...materials.values()],shadow,trail,type,imported:true,id,gladiatorAppearance:appearanceState};ClassEquipment.equip(model);ArenaEquipmentFit.capture(model);root.updateMatrixWorld(true);model.hipRest=root.worldToLocal(bones.Hips.getWorldPosition(new T.Vector3()));root.updateMatrixWorld(true);model.footRest={};for(const side of ['Left','Right']){const foot=bones[side+'Foot'];if(foot)model.footRest[side]={position:root.worldToLocal(foot.getWorldPosition(new T.Vector3())),quaternion:root.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.getWorldQuaternion(new T.Quaternion()))};}return model;
  }
  function alignBone(bone,end,target){
   const v=ik.bone,q=ik.boneQ,origin=bone.getWorldPosition(v[0]),current=end.getWorldPosition(v[1]).sub(origin).normalize(),desired=v[2].copy(target).sub(origin).normalize();
@@ -556,7 +582,9 @@ var ImportedGladiator=(function(){
     foot.quaternion.copy(foot.parent.getWorldQuaternion(q[1]).invert().multiply(rootQ).multiply(q[2].copy(rest.quaternion).slerp(m.footRest[side].quaternion,landing)));foot.updateWorldMatrix(false,true);
    }
  }
+ function createAppearance(id,type,value){return create(id,type,undefined,undefined,value);}
  function animate(f,m,time,dt){
+  globalThis.GladiatorAppearance?.sync(m,f,createAppearance,dispose);
   ArenaRuntime.beginPose();try{
   ArenaAnatomy.begin(m);
   if(typeof ArenaAuthoredMotion!=='undefined')ArenaAuthoredMotion.begin(f,m,time,dt);
@@ -565,7 +593,7 @@ var ImportedGladiator=(function(){
   if(f.hp<=0&&f.corpseEquipment)f={...f,...f.corpseEquipment};
   // Reuse the existing sword rig for three short swings without extra model assets.
   if(f.action==='triple')f={...f,action:'attack',timer:f.timer%.2,chain:1+Math.floor(f.timer/.2)};
-  m.root.position.set(f.x,0,f.z);m.root.rotation.y=f.angle;ClassEquipment.sync(m,f);
+  m.root.position.set(f.x,0,f.z);m.root.rotation.y=f.angle;ClassEquipment.sync(m,f);globalThis.GladiatorAppearance?.helmet(m,f);
    const planting=(['bowshot','attack','recoil','stagger','hurt'].includes(f.action)||f.guardFlash>0||f.reaction>0||f.motionVersion===163&&f.action==='evade'&&f.evadeKind==='duck'||f.motionVersion===163&&f.action==='idle'&&f.move<.1&&['spear','trident','trident_gladiator','halberd'].includes(f.weapon))&&f.hp>0;
    if(planting&&(!m.plantedFeet||f.action==='attack'&&f.timer<(m.plantTimer||0))){m.root.updateMatrixWorld(true);m.plantedFeet={};m.plantElapsed=0;for(const side of ['Left','Right']){const foot=m.bones[side+'Foot'];if(foot)m.plantedFeet[side]={position:m.root.worldToLocal(foot.getWorldPosition(new T.Vector3())),quaternion:m.root.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.getWorldQuaternion(new T.Quaternion()))};}}
    if(!planting)m.plantedFeet=null;else m.plantElapsed=(m.plantElapsed||0)+Math.max(0,dt);m.plantTimer=f.timer;
@@ -653,6 +681,6 @@ var ImportedGladiator=(function(){
   if(f.navHeight){m.root.position.y+=f.navHeight;m.root.updateMatrixWorld(true);}m.shadow.visible=!f.navJump?.airborne;
   }finally{ArenaRuntime.endPose();}
  }
- function dispose(m){m.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});m.materials.forEach(x=>x.dispose());for(const o of [m.trail,m.shadow]){o.geometry.dispose();o.material.dispose();}}
+ function dispose(m){globalThis.GladiatorAppearance?.release(m);m.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();});m.materials.forEach(x=>x.dispose());for(const o of [m.trail,m.shadow]){o.geometry.dispose();o.material.dispose();}}
  return {load,create,animate,dispose,get loaded(){return !!template;}};
 })();

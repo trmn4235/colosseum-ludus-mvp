@@ -1,0 +1,44 @@
+{
+  "source": "gladiator-male-muscle-v320.glb",
+  "sourceBytes": 8191884,
+  "sourceSha256": "a1241e07d62782165b9e9645fcac6ddd40a909f1f134535df22f7ef2077627f2",
+  "vertices": 15804,
+  "sourceTriangles": 26576,
+  "output": "assets/naval/gladiator-lod-v320.bin",
+  "bytes": 263300,
+  "sha256": "f5973389033188e2e82b8b466df19aef131268172490a28f6603427bcfa9882a",
+  "generator": "meshoptimizer@0.23.0 simplifyWithAttributes; index-only, face-control vertices locked",
+  "sourceGeometry": {
+    "positionSha256": "f550cde92fb57abfead996ae7ffbd782658b40fe157592f1a6f7a5f0234bef7e",
+    "indicesSha256": "ccb69aa21069d0c4b237f0d079476fb02e3197c2a5835996a8491f866fd22622",
+    "morphNames": [
+      "Thin",
+      "Heavy",
+      "Muscular",
+      "Soft",
+      "JawWide",
+      "JawNarrow",
+      "NoseLong",
+      "NoseShort",
+      "CheekFull",
+      "CheekLean"
+    ],
+    "lockedFaceVertices": 1069
+  },
+  "levels": [
+    {
+      "targetTriangles": 14000,
+      "triangles": 13980,
+      "relativeError": 0.0007703599985688925,
+      "positionScaleMeters": 1.721880555152893,
+      "reportedErrorMeters": 0.0013264679020033865
+    },
+    {
+      "targetTriangles": 8000,
+      "triangles": 7960,
+      "relativeError": 0.0027556458953768015,
+      "positionScaleMeters": 1.721880555152893,
+      "reportedErrorMeters": 0.004744893084136198
+    }
+  ]
+}

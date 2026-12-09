@@ -1,0 +1,121 @@
+{
+  "fixture_version": 1,
+  "generator": "tools/helmet-fit/prepare.py",
+  "blender_version": "4.3.2",
+  "source": "male_muscle_13290.obj",
+  "source_sha256": "4f384d7ec5b0a5f370e24117c8f98dfa7ee2a3b357d9275872ae4393135f2b0e",
+  "source_bytes": 1168318,
+  "source_manifest": "SOURCE.json",
+  "source_manifest_hash_verified": true,
+  "source_license": "CC0 1.0; explicitly stated in current source headers (September 2020 release)",
+  "source_vertices": 13290,
+  "source_faces": 13288,
+  "source_face_vertex_counts": {
+    "4": 13288
+  },
+  "source_triangles": 26576,
+  "raw_bounds": {
+    "min": [
+      -5.6857,
+      -8.181,
+      -0.9664
+    ],
+    "max": [
+      5.6857,
+      9.3003,
+      3.7787
+    ],
+    "size": [
+      11.3714,
+      17.481299999999997,
+      4.7451
+    ],
+    "center": [
+      0.0,
+      0.5596500000000004,
+      1.40615
+    ]
+  },
+  "raw_to_meters_scale": 0.10182309096005447,
+  "gltf_transform": {
+    "formula": "[raw_x * s, (raw_y - floor_y) * s, raw_z * s]",
+    "s": 0.10182309096005447,
+    "floor_y": -8.181,
+    "up": "+Y",
+    "facing": "+Z",
+    "units": "meters"
+  },
+  "target_height_m": 1.78,
+  "full_body_metric_bounds": {
+    "min": [
+      -0.5789355635643005,
+      0.0,
+      -0.09840183705091476
+    ],
+    "max": [
+      0.5789355635643005,
+      1.7799999713897705,
+      0.38475891947746277
+    ],
+    "size": [
+      1.157871127128601,
+      1.7799999713897705,
+      0.48316075652837753
+    ],
+    "center": [
+      0.0,
+      0.8899999856948853,
+      0.143178541213274
+    ]
+  },
+  "helmet_fit_head": {
+    "file": "head.glb",
+    "cut_y_m": 1.545,
+    "crop_method": "Retain original faces only when all vertices Y>=1.545 m. No generated cap; lower neck excluded. Cut is an approximate jaw-to-neck reference, not an anatomical source annotation.",
+    "vertices": 4188,
+    "faces": 4160,
+    "triangles": 8320,
+    "bbox_min": [
+      -0.08994033932685852,
+      1.5450533628463745,
+      -0.045616745948791504
+    ],
+    "bbox_max": [
+      0.08994033932685852,
+      1.7799999713897705,
+      0.17927992343902588
+    ],
+    "size": [
+      0.17988067865371704,
+      0.234946608543396,
+      0.22489666938781738
+    ],
+    "center": [
+      0.0,
+      1.6625266671180725,
+      0.06683158874511719
+    ],
+    "reference_old_skull_size": [
+      0.1978765,
+      0.2702729,
+      0.22554745
+    ],
+    "relative_scale_to_old_skull": [
+      0.90905528778666,
+      0.8692939933800097,
+      0.9971146620714061
+    ]
+  },
+  "files": {
+    "head.glb": {
+      "bytes": 151880,
+      "sha256": "06de1b805996f34f8696fdf49351b4ad76fbba30311a927ba91f75b32278d6d1"
+    }
+  },
+  "limitations": [
+    "Original proxy template shape; no muscle, weight or face targets applied.",
+    "No skeleton, skin weights, animations or morph targets.",
+    "Neutral inspection material; source OBJ has no separate eye geometry.",
+    "Static fit fixture only; not a production character or mobile benchmark."
+  ]
+}
