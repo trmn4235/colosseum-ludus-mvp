@@ -19,7 +19,10 @@ function fitted(c,m){const slot={group:new c.THREE.Group()};c.LudusHelmets.fit(s
 function close(actual,expected,label){assert.equal(actual.length,expected.length);actual.forEach((n,i)=>assert.ok(Math.abs(n-expected[i])<2e-6,`${label}[${i}] ${n} != ${expected[i]}`));}
 for(const page of pages){
  test(page+': two heads keep independent dimensions; hair, beard, eyes and equipment do not inflate fit',()=>{
-  const c=runtime(page),T=c.THREE,a=actor(T),baseline=fitted(c,a),b=actor(T,[.28,.30,.25]);
+  const c=runtime(page),T=c.THREE,a=actor(T),b=actor(T,[.28,.30,.25]);
+  // Older Three.js hosts expose getX/Y/Z/W but not getComponent.
+  for(const m of [a,b])for(const key of ['skinIndex','skinWeight'])m.body.geometry.attributes[key].getComponent=undefined;
+  const baseline=fitted(c,a);
   close(baseline.headSize,[.2,.27,.225],'baseline dimensions');close(baseline.offset,[0,.1,0],'baseline offset');
   for(const name of ['Hair_long','Beard_full','Brow_thick','OwnerEyes','eyelashes','teeth','helmet_geo'])b.skin(name,[4,5,6]);
   const excluded=b.skin('customAccessory',[8,9,10]);excluded.userData.helmetFitBody=false;

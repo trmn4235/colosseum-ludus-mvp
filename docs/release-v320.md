@@ -24,9 +24,9 @@ rebuilds its neutral visual fit while retaining the actor/root identity.
 - Supabase: `gladiator_appearance_v320` adds appearance/revision columns, an
   authenticated owner-only atomic rename/save RPC and the ranked cosmetic
   projection. Existing combat snapshots stay immutable.
-- Cloudflare: the immutable GLB is mirrored in the existing `colosseumludus` R2
-  bucket. `releases/v320.json` records the actual delivered revision and service
-  verification after publication. Existing bucket origins are preserved.
+- Cloudflare: delivery requires mirroring the immutable GLB and native LOD in the
+  existing `colosseumludus` R2 bucket. `releases/v320.json` will record the actual
+  delivered revision and service verification. Existing origins are preserved.
 
 The three caravan Edge Function source copies contain the same cosmetic snapshot
 fields for repository parity. Those fields do not affect server simulation; the
@@ -43,3 +43,29 @@ account or physical iPhone performance measurement.
 
 Use the workflow result and R2 release record to determine publication status;
 the presence of this document or a preparation branch does not prove a live release.
+
+## Service checkpoint
+
+The Supabase migration is applied as `20261209144517_gladiator_appearance_v320`.
+Its 10,498-byte SQL SHA256 is
+`3ed1c1403460cc7e2717b796fbcbca2e9646c575a12400a591f8e1ca93e6a9ac`.
+The stored live migration and local file match; owner checks, authenticated/anonymous
+privileges and ranked projection were verified without modifying player records.
+
+Cloudflare R2 is **pending**: the existing OAuth connection grants
+`workers-r2-bucket-item.read` but no object-write scope. A bounded object PUT was
+rejected with HTTP 403 / code 10000. Neither the final GLB nor staging objects were
+created, and CORS is unchanged. The dashboard fallback requires sign-in. The
+ChatGPT app permission already allows actions; that does not add Cloudflare OAuth
+write scopes. Publish the same frozen GLB, native naval LOD indices and `releases/v320.json` once an authorized
+write route is available.
+
+The exact new GLB is already available at the pinned GitHub asset commit
+`059e024dd3352504ab986696a61938c61c5f027c` and registered with its full SHA256 in all
+loaders. Pull request #142 carries the implementation through the existing gate.
+
+Native crowded-scene body LOD uses index-only 13,980 / 7,960 triangle levels;
+original skin weights, UVs, normals and all morph attributes remain shared. The
+player and selected nearby opponents keep full detail. Native contact regressions
+cover all seven classes, four frame rates, shield/net/Scissor/dual/Sica behavior
+and both appearance extremes without changing contact thresholds.

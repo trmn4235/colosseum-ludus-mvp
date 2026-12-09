@@ -927,6 +927,7 @@ var LudusHelmets=(function(){
  // Measurements belong to each actor. Capture neutral skin transforms at first equip,
  // after anatomy preparation; later hairstyle, morph and helmet swaps must not sample a pose.
  const headFits=new WeakMap(),fitAttributes=new WeakMap();let fitAttributeId=0;
+ function fitComponent(a,i,k){return k===0?a.getX(i):k===1?a.getY(i):k===2?a.getZ(i):a.getW(i);}
  function fitAttributeKey(a){if(!fitAttributes.has(a))fitAttributes.set(a,++fitAttributeId);return fitAttributes.get(a)+':'+(a.isInterleavedBufferAttribute?a.data.version:a.version);}
  function headFitBody(o){
   if(!o.isSkinnedMesh||!o.visible||o.userData.replaceGear||o.userData.helmetFitBody===false)return false;
@@ -944,9 +945,9 @@ var LudusHelmets=(function(){
   const signature=parts.join('|')+'|'+(m.helmetFitRevision||0);if(state.signature===signature&&state.fit)return state.fit;
   const bounds=new T.Box3(),p=new T.Vector3(),source=new T.Vector3(),weighted=new T.Vector3(),boneMatrix=new T.Matrix4();
   for(const o of bodies){const sample=state.meshes.get(o),a=o.geometry.attributes,ix=a.skinIndex,wt=a.skinWeight;
-   for(let i=0;i<a.position.count;i++){let headWeight=0;for(let k=0;k<4;k++)if(sample.head[ix.getComponent(i,k)])headWeight+=wt.getComponent(i,k);if(headWeight<.65)continue;
+   for(let i=0;i<a.position.count;i++){let headWeight=0;for(let k=0;k<4;k++)if(sample.head[fitComponent(ix,i,k)])headWeight+=fitComponent(wt,i,k);if(headWeight<.65)continue;
     T.Mesh.prototype.getVertexPosition.call(o,i,source);source.applyMatrix4(sample.bind);p.set(0,0,0);
-    for(let k=0;k<4;k++){const weight=wt.getComponent(i,k);if(weight){boneMatrix.fromArray(sample.bones,ix.getComponent(i,k)*16);p.addScaledVector(weighted.copy(source).applyMatrix4(boneMatrix),weight);}}
+    for(let k=0;k<4;k++){const weight=fitComponent(wt,i,k);if(weight){boneMatrix.fromArray(sample.bones,fitComponent(ix,i,k)*16);p.addScaledVector(weighted.copy(source).applyMatrix4(boneMatrix),weight);}}
     p.applyMatrix4(sample.inverse).applyMatrix4(sample.toRoot);bounds.expandByPoint(p);
    }
   }
@@ -1092,7 +1093,7 @@ var ClassEquipment=(function(){
  function attach(m,boneName,template,offset=[0,0,0],rotation=[0,0,0]){
   const bone=m.bones[boneName],anchor=new T.Group();m.root.updateMatrixWorld(true);
   const q=bone.getWorldQuaternion(new T.Quaternion()),s=bone.getWorldScale(new T.Vector3());
-  anchor.quaternion.copy(q).invert();anchor.scale.set(1/s.x,1/s.y,1/s.z);bone.add(anchor);
+  anchor.quaternion.copy(q).invert();if(m.gladiatorAppearance)anchor.quaternion.normalize();anchor.scale.set(1/s.x,1/s.y,1/s.z);bone.add(anchor);
   const group=template.clone(true);group.position.set(...offset);group.rotation.set(...rotation);anchor.add(group);return {anchor,group};
  }
  function shield(type){type=({large:'murmillo',round:'hoplomachus',medium:'hoplomachus',small:'thraex'})[type]||type;if(globalThis.LudusEquipmentCatalog?.entry(type)?.kind==='shield')return LudusEquipmentCatalog.request(T,type);return (typeof ImportedEquipment!=='undefined'&&ImportedEquipment.shield(type))||parts(type).shield;}

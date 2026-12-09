@@ -198,6 +198,7 @@ var ArenaEquipmentFit = (() => {
       helmet.position.y+=.016*headScale[1];helmet.position.z+=.004*headScale[2];
       helmet.userData.romanFit259=true;
     }
+    globalThis.GladiatorAppearance?.fitHelmet?.(m);
     m.gear.helmet.group.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material = wornMaterial(o.material); } });
     const data = m.equipmentFit164; if (!data) return;
     const T = THREE;

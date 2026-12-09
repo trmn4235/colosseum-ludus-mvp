@@ -97,8 +97,9 @@ jobs:
         if: matrix.group == 'gladiator'
         run: |
           node tools/gladiator-v320/validate.cjs
+          node tools/gladiator-v320/validate-lod.cjs --self-test
           node --test tests/gladiator-appearance-v320.cjs tests/gladiator-customizer-v320.cjs tests/gladiator-profile-v320.cjs tests/gladiator-appearance-server-v320.cjs tests/gladiator-propagation-v320.cjs tests/gladiator-integration-v320.cjs
-          node --test tests/gladiator-runtime-v320.cjs tests/helmet-head-fit.cjs tests/helmet-motion-fit.cjs
+          node --test tests/gladiator-runtime-v320.cjs tests/gladiator-combat-v320.cjs tests/naval-appearance-v320.cjs tests/helmet-head-fit.cjs tests/helmet-motion-fit.cjs
       - name: gladiator editor and real preview in Chromium
         if: matrix.group == 'gladiator'
         env:

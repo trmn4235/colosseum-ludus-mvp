@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const source=fs.readFileSync(path.join(__dirname,'../ludus.html'),'utf8');
 const state=source.match(/let trainingOffset=0[^\n]+/)[0];
 const clock=source.match(/function trainingNow\(\)[^\n]+/)[0];
-const functions=source.slice(source.indexOf('function applyTraining(data)'),source.indexOf('function syncDetailGear'));
+const functions=source.slice(source.indexOf('function updateResidentProfile(g,row)'),source.indexOf('function syncDetailGear'));
 assert(source.includes('\n refreshTrainingWhenDue();'),'frame loop must retry before the first successful load');
 module.exports=(async()=>{
  let now=200000,calls=0,response={error:{message:'temporary network failure'}};
@@ -11,6 +11,7 @@ module.exports=(async()=>{
  const sandbox={Date:{now:()=>now,parse:Date.parse},playerAccount:{user_id:'fixture'},roster:rows.map(record=>({record:{...record}})),
   exercisePanel:{render(){}},updateGladiatorHud(){},console:{warn(){}},accountClient:{rpc:async name=>{assert.equal(name,'ludus_training_state');calls++;return typeof response==='function'?await response():response;}}};
  vm.createContext(sandbox);
+ for(const file of ['gladiator-appearance-v320.js','gladiator-profile-v320.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),sandbox);
  vm.runInContext(state+'\n'+clock+'\n'+functions+`\nglobalThis.api={refreshTraining,refreshTrainingWhenDue,applyTraining,state:()=>({loaded:trainingLoaded,busy:trainingBusy,next:trainingNext,serverAt:trainingServerAt,now:trainingNow()})};`,sandbox);
  const api=sandbox.api;
  await api.refreshTraining();assert.equal(calls,1);assert.equal(api.state().loaded,false);

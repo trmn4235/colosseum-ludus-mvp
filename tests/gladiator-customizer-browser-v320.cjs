@@ -81,6 +81,43 @@ async function bounds(){
  });
  assert.ok(fields.length>0&&fields.every(field=>field.width>0&&field.height>0&&field.inside),'all current-tab fields remain visible without scrolling: '+JSON.stringify(fields));
 }
+async function combatEvidence(){
+ const evidence=await page.evaluate(async()=>{
+  const T=THREE,engine=ImportedGladiator,api=GladiatorAppearance,canvas=document.createElement('canvas'),shots=[],rows=[];
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});renderer.setSize(720,720);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.05,30);scene.background=new T.Color('#e9e4db');camera.position.set(2.4,1.45,4.1);camera.lookAt(0,1.05,0);
+  scene.add(new T.HemisphereLight(0xfff7e7,0x818b96,2.1));const key=new T.DirectionalLight(0xfff5df,2.7);key.position.set(2,3,4);scene.add(key);const fill=new T.DirectionalLight(0xd8e6ff,1.25);fill.position.set(-3,2,1);scene.add(fill);
+  const check=(ok,message)=>{if(!ok)throw Error(message);};
+  const scenarios=[['shield-guard','murmillo','guard'],['sica-attack','thraex','attack'],['running','retiarius','run'],['net-cast','retiarius','netcast'],['scissor-pickup-net','scissor','pickup']];
+  try{
+   for(const [name,type,action]of scenarios){
+    const appearance=api.normalize({...qa.record.appearance,hair:'short',beard:'scruffy'}),m=api.create(engine,320100,type,appearance),f=new ArenaCombat(()=>.999).reset('normal',type).fighters[0];scene.add(m.root);
+    try{
+     check(!!m.gladiatorAppearance,name+' must use the native Male Muscle model');
+     Object.assign(f,{x:0,z:0,angle:0,hp:100,action:'idle',timer:0,move:0,walk:0,motionVersion:163,blocking:false,reaction:0,guardFlash:0,passiveEvade:0,helmet:false,appearance});
+     let time=0;const draw=()=>{const before=JSON.stringify([f.x,f.z,f.hp,f.stamina,f.action,f.timer]);time+=1/60;engine.animate(f,m,time,1/60);check(before===JSON.stringify([f.x,f.z,f.hp,f.stamina,f.action,f.timer]),name+' altered combat state');};
+     for(let i=0;i<18;i++)draw();
+     const idle=m.boneEntries.map(([,bone])=>bone.quaternion.toArray());
+     if(action==='guard')f.blocking=true;
+     else if(action==='run'){f.move=1.6;f.running=true;}
+     else if(action==='attack'){Object.assign(f,{action:'attack',attackLeft:false,attackWeapon:f.weapon,attackKind:'light',attackRegion:'chest',attackProfile:ArenaMotion.profile(f.weapon)});f.duration=f.attackProfile.duration;}
+     else if(action==='netcast')Object.assign(f,{action:'netcast',duration:.9,netBusy:true});
+     else {Object.assign(f,{action:'hook',duration:.55,attackLeft:true});for(let i=0;i<15;i++){f.timer=i/60;draw();}Object.assign(f,{action:'idle',timer:0,leftGear:'net',attackLeft:false});}
+     for(let i=0;i<24;i++){f.timer=action==='attack'?(i+1)/24*f.duration*.45:(i+1)/60;if(f.move){f.walk+=7/60;f.z+=2.8/60;}draw();}
+     await RomanVisualAssets.ready();m.root.position.set(0,0,0);m.teamMark.visible=false;m.root.updateMatrixWorld(true);
+     let skin=0,visible=0; m.visual.traverse(o=>{if(o.isSkinnedMesh&&o.visible){visible++;if(o.userData.part==='GladiatorSkin')skin++;}});check(skin===1,name+' needs exactly one visible source body');
+     const poseDifference=m.boneEntries.reduce((sum,[,bone],i)=>sum+bone.quaternion.toArray().reduce((n,v,j)=>n+Math.abs(v-idle[i][j]),0),0);
+     check(poseDifference>.001,name+' must visibly advance beyond idle');check(m.boneEntries.every(([,bone])=>bone.matrixWorld.elements.every(Number.isFinite)),name+' finite rig pose');
+     renderer.render(scene,camera);check(renderer.info.render.triangles>10000,name+' must render actual geometry');
+     shots.push({name:'combat-'+name,png:canvas.toDataURL('image/png').split(',')[1]});rows.push({name,type,action:f.action,leftGear:f.leftGear,visibleMeshes:visible,poseDifference,triangles:renderer.info.render.triangles});
+    }finally{engine.dispose(m);m.root.removeFromParent();}
+   }
+  }finally{renderer.dispose();}
+  return {shots,rows};
+ });
+ for(const shot of evidence.shots)fs.writeFileSync(path.join(screens,shot.name+'.png'),Buffer.from(shot.png,'base64'));
+ fs.writeFileSync(path.join(screens,'combat-poses.json'),JSON.stringify(evidence.rows,null,2));
+}
 async function run(){
  await setup();await ready();
  assert.ok(loadedAssets.some(url=>url.includes('gladiator-male-muscle-v320.glb')),'preview must load the actual new Male Muscle GLB');
@@ -111,6 +148,7 @@ async function run(){
  await ready();await screenshot('save-failure-retains-draft');await save().click();await dialog().waitFor({state:'hidden'});
  assert.equal(await page.evaluate(()=>qa.saved.at(-1).name),'LUCIUS','retry saves the same draft');
  assert.deepEqual(await page.evaluate(()=>qa.attempts.map(attempt=>attempt.expectedRevision)),[0,1,1],'reopen uses canonical revision and failed request preserves it');
+ await combatEvidence();
  assert.deepEqual(errors,[]);assert.deepEqual(failedAssets,[]);assert.deepEqual(blockedRequests,[],'fixture must not contact a remote account or asset service');
  console.log('V320 real Male Muscle preview/editor browser PASS: responsive portrait/landscape/desktop, identity and cosmetic save, cancel, failed-save draft retention, isolated account writes.');
 }

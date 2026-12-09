@@ -417,7 +417,13 @@
         "caravan-*",
         "tests/equipment-*",
         "supabase/migrations/*equipment_groups*",
-        ".github/workflows/equipment-v168.yml"
+        ".github/workflows/equipment-v168.yml",
+        "gladiator-*-v320.js",
+        "gladiator-customizer-v320.css",
+        "gladiator-male-muscle-v320.glb",
+        "tests/gladiator-*-v320.cjs",
+        "tools/gladiator-v320/**",
+        "supabase/migrations/*gladiator_appearance_v320.sql"
       ]
     },
     {

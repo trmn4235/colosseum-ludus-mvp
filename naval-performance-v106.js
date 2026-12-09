@@ -1,6 +1,6 @@
 /* Shared crowded-scene body and shadow budget. Combat/collision rates are unchanged. */
 var NavalPerformance=(()=>{
- const cache=new WeakMap();let data=null,pending=null,detailBudget=false;const shadowIds=new Set([0]),fullIds=new Set([0]);
+ const cache=new WeakMap(),data={legacy:null,native:null};let pending=null,detailBudget=false;const shadowIds=new Set([0]),fullIds=new Set([0]);
  function decode(buffer){
   const h=new Uint32Array(buffer,0,5);
   if(h[0]!==0x10610d||buffer.byteLength!==20+(h[3]+h[4])*4||h[3]%3||h[4]%3)throw Error('Invalid naval LOD data');
@@ -13,10 +13,12 @@ var NavalPerformance=(()=>{
   try{const response=await fetch(new URL(name,document.baseURI),{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);return await response.arrayBuffer();}finally{clearTimeout(timer);}
  }
  function load(fetchAsset=fetchDetail){
-  return pending||(pending=fetchAsset('assets/naval/gladiator-lod-v217.bin').then(buffer=>{data=decode(buffer);}).catch(error=>{
-   // The original body remains usable if an old/offline cache lacks this optional asset.
-   console.warn('Naval detail fallback:',error.message);
-  }));
+  return pending||(pending=Promise.all([['legacy','assets/naval/gladiator-lod-v217.bin'],['native','assets/naval/gladiator-lod-v320.bin']].map(async([kind,name])=>{
+   try{data[kind]=decode(await fetchAsset(name));}catch(error){
+    // Each topology keeps its original body if its own optional detail asset is absent.
+    console.warn('Naval detail fallback ('+kind+'):',error.message);
+   }
+  })));
  }
  function level(distance,previous=0){
   // Hysteresis prevents repeated geometry swaps at a moving distance boundary.
@@ -24,25 +26,33 @@ var NavalPerformance=(()=>{
   return distance<(previous===2?17:19)?1:2;
  }
  function prepare(model){
-  if(model.navalBodies||!data)return;
-  model.navalBodies=[];
+  if(model.navalBodies||!data.legacy&&!data.native)return;
+  const bodies=[];
   model.visual.traverse(mesh=>{
    if(!mesh.isSkinnedMesh)return;const source=mesh.geometry;
-   if(source.attributes.position.count!==data.vertices||source.index?.count!==data.indices)return;
+   const native=mesh.userData.part==='GladiatorSkin'||mesh.userData.helmetFitBody===true,detail=data[native?'native':'legacy'];
+   if(!detail||source.attributes.position.count!==detail.vertices||source.index?.count!==detail.indices)return;
    let geometries=cache.get(source);
    if(!geometries){
-    geometries=[source,...data.levels.map(indices=>{
+    geometries=[source,...detail.levels.map(indices=>{
      const g=new THREE.BufferGeometry();
      // Original positions, UVs, normals and bone weights are shared verbatim.
      for(const [key,attribute] of Object.entries(source.attributes))g.setAttribute(key,attribute);
+     // Native faces/body use the same morph deltas and influences at every detail level.
+     g.morphAttributes=source.morphAttributes;g.morphTargetsRelative=source.morphTargetsRelative;
      g.setIndex(new THREE.BufferAttribute(indices,1));g.boundingBox=source.boundingBox;g.boundingSphere=source.boundingSphere;return g;
     })];cache.set(source,geometries);
    }
-   model.navalBodies.push({mesh,geometries});
+   bodies.push({mesh,geometries});
   });
+  if(bodies.length)model.navalBodies=bodies;
+ }
+ function releaseGeometry(source){
+  const geometries=cache.get(source);if(!geometries)return;
+  for(const geometry of geometries.slice(1))geometry.dispose();cache.delete(source);
  }
  function character(model,fighter,distance){
-  if(fighter.id===0)return;prepare(model);
+  if(fighter.id===0)return;prepare(model);if(!model.navalBodies)return;
   const next=Math.max(detailBudget&&!fullIds.has(fighter.id)?1:0,level(distance,model.navalBodyLevel||0));if(next===model.navalBodyLevel)return;
   for(const body of model.navalBodies||[])body.mesh.geometry=body.geometries[next];model.navalBodyLevel=next;
  }
@@ -53,7 +63,7 @@ var NavalPerformance=(()=>{
   for(const f of nearby.slice(0,detailed?7:3))shadowIds.add(f.id);
   detailBudget=!detailed;fullIds.clear();fullIds.add(0);
   // Boarding can put all 20 actors on one deck. Keep the focus opponent and
-  // one closest body at original detail; the others retain the 18k body.
+  // one closest body at original detail; the others use their topology's medium body.
   const target=nearby.find(f=>f.id===targetId);if(target)fullIds.add(target.id);
   for(const f of nearby){if(fullIds.size>=3)break;fullIds.add(f.id);}
  }
@@ -101,6 +111,6 @@ var NavalPerformance=(()=>{
   const callback=function(...args){previous?.apply(this,args);update();};scene.onBeforeRender=callback;
   return{update,metrics,batches,dispose(){if(scene.onBeforeRender===callback)scene.onBeforeRender=previous;for(const state of states.values())restore(state);for(const batch of batches.values()){batch.removeFromParent();batch.dispose();}states.clear();batches.clear();}};
  }
- return{load,decode,level,character,beginFrame,shadow,focus,interval,phase,shadowInterval,uniforms,get ready(){return!!data;}};
+ return{load,decode,level,character,beginFrame,shadow,focus,interval,phase,shadowInterval,uniforms,releaseGeometry,get ready(){return!!(data.legacy||data.native);}};
 })();
 if(typeof module!=='undefined')module.exports=NavalPerformance;
