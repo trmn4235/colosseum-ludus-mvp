@@ -423,7 +423,12 @@
         "gladiator-male-muscle-v320.glb",
         "tests/gladiator-*-v320.cjs",
         "tools/gladiator-v320/**",
-        "supabase/migrations/*gladiator_appearance_v320.sql"
+        "supabase/migrations/*gladiator_appearance_v320.sql",
+        "tests/medusa-*.cjs",
+        "tools/medusa-v321/**",
+        "assets/armor-v321/**",
+        "assets/items-v321/**",
+        "supabase/migrations/*medusa_armor_set_v321.sql"
       ]
     },
     {

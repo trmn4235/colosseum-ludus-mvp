@@ -2,6 +2,10 @@
 (function(root){
  'use strict';
  const rows=[
+  {sku:'helmet-medusa',kind:'helmet',model:'medusa_helmet',name:'Medusa miğferi',icon:'assets/items-v321/medusa_helmet.webp',setId:'medusa'},
+  {sku:'chest-medusa',kind:'chest',model:'medusa_chest',name:'Medusa göğüs zırhı',icon:'assets/items-v321/medusa_chest.webp',setId:'medusa'},
+  {sku:'manica-medusa',kind:'gloves',model:'medusa_manica',name:'Medusa kol koruması',icon:'assets/items-v321/medusa_manica.webp',setId:'medusa'},
+  {sku:'legs-medusa',kind:'legs',model:'medusa_greaves',name:'Medusa bacak koruması',icon:'assets/items-v321/medusa_greaves.webp',setId:'medusa'},
   {sku:'roman-chest', kind:'chest', model:'roman_chest', name:'Roma göğüs zırhı', icon:'assets/items-v301/roman_chest.webp'},
   {sku:'manica-support', kind:'gloves', model:'manica_support', name:'Destekli deri kolluk', icon:'assets/items-v301/manica_support.webp'},
   {sku:'chest-officer', kind:'chest', model:'officer_chest', name:'Roma subayı göğüs zırhı', icon:'assets/items-v295/officer_chest.webp'},

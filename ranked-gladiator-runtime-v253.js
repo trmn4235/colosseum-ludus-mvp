@@ -261,7 +261,7 @@ class ArenaCombat {
   if(!this.allowDrops||!f[slot])return null;
   const kind=slot==='weapon'||slot==='offhand'?f[slot]:slot==='leftGear'?f.leftGear:slot;
   const style=slot==='shield'?f.shieldStyle:slot==='helmet'?f.helmetStyle:f.type;
-  const d={id:++this.dropSequence,kind,style,slot,team:f.team,itemEntry:f.equipment?.[slot],helmetColor:f.helmetColor,shieldBreakerHits:slot==='shield'?(f.shieldBreakerHits||0):0,durability:broken?Math.max(18,slot==='shield'?30:20):Math.max(1,f.wear[slot]||35),x:f.x+(slot==='weapon'?.6:-.6),z:f.z};this.bound(d,16.8);this.drops.push(d);
+  const d={id:++this.dropSequence,kind,style,slot,team:f.team,itemEntry:f.equipment?.[slot],helmetColor:f.helmetColor,helmetModel:f.helmetModel,chestModel:f.chestModel,shoulderModel:f.shoulderModel,greaveModel:f.greaveModel,shieldBreakerHits:slot==='shield'?(f.shieldBreakerHits||0):0,durability:broken?Math.max(18,slot==='shield'?30:20):Math.max(1,f.wear[slot]||35),x:f.x+(slot==='weapon'?.6:-.6),z:f.z};this.bound(d,16.8);this.drops.push(d);
   f[slot]=['weapon','offhand','leftGear'].includes(slot)?null:false;
   if(slot==='shield'){f.blocking=false;f.shieldHeldBy=null;}
   if(f.equipment)delete f.equipment[slot];root.LudusLoadout?.refresh(f);this.emit('equipmentdrop',{id:f.id,drop:d.id,kind,broken});return d;
@@ -279,7 +279,7 @@ class ArenaCombat {
   else if(d.kind==='net'||d.kind==='scissor'){this.clearLeft(f);slot='leftGear';f.leftGear=d.kind;f.pickupHand='offhand';}
   else if(d.kind==='shield'){this.clearLeft(f);slot='shield';f.shieldBreakerHits=d.shieldBreakerHits||0;f.shield=true;f.shieldStyle=d.style;f.pickupHand='offhand';}
   else{slot=d.kind;this.dropEquipment(f,slot);f[slot]=true;if(slot==='helmet')f.helmetStyle=d.style;}
-  if(f.equipment&&d.itemEntry)f.equipment[slot]=d.itemEntry;if(slot==='helmet'){f.helmetColor=d.helmetColor;f.helmetModel=d.itemEntry?.item?.model||d.helmetModel||d.helmetColor||d.style;}root.LudusLoadout?.refresh(f);f.wear[slot]=d.durability||40;this.emit('pickup',{id,kind:d.kind,drop:dropId,slot});return true;
+  if(f.equipment&&d.itemEntry)f.equipment[slot]=d.itemEntry;if(slot==='helmet'){f.helmetColor=d.helmetColor;f.helmetModel=d.itemEntry?.item?.model||d.helmetModel||d.helmetColor||d.style;}for(const [part,key]of [['chest','chestModel'],['shoulders','shoulderModel'],['greaves','greaveModel']])if(slot===part)f[key]=d.itemEntry?.item?.model||d[key];root.LudusLoadout?.refresh(f);f.wear[slot]=d.durability||40;this.emit('pickup',{id,kind:d.kind,drop:dropId,slot});return true;
  }
  switchHand(id=0,draw=false){const f=this.fighters[id];if(this.finished||!f||f.hp<=0||f.action!=='idle'||f.netBusy)return false;
   if(draw&&f.spareSword){this.clearLeft(f);f.offhand='gladius';f.wear.offhand=40;f.spareSword=false;f.dualMode=true;f.pickupHand='offhand';}
@@ -316,7 +316,7 @@ class ArenaCombat {
    if(attacker.id===0)this.stats.kills++;
    if(victim.id===0&&this.mode==='solo20')this.stats.placement=this.fighters.filter(f=>f.hp>0).length+1;
    // Preserve appearance only; ownership and pickup still use the real dropped items.
-   victim.corpseEquipment=Object.fromEntries(['weapon','offhand','leftGear','shield','helmet','chest','greaves','shoulders','shieldStyle','helmetStyle','helmetColor','helmetModel','chestModel','shoulderModel','netBusy'].map(key=>[key,victim[key]]));
+   victim.corpseEquipment=Object.fromEntries(['weapon','offhand','leftGear','shield','helmet','chest','greaves','shoulders','shieldStyle','helmetStyle','helmetColor','helmetModel','chestModel','shoulderModel','greaveModel','netBusy'].map(key=>[key,victim[key]]));
    victim.deadTime=0;victim.knockOrigin=null;victim.knockAngle=null;victim.knockedUntil=0;victim.skillMotion=null;
    for(const item of ['weapon','offhand','leftGear','shield','helmet','chest','greaves','shoulders'])this.dropEquipment(victim,item);victim.action='down';victim.timer=0;this.emit('down',{id:victim.id,killer:attacker.id});}
   else if(victim.stunUntil>this.time)victim.action='stunned';
@@ -970,8 +970,8 @@ var ClassEquipment=(function(){
   const netReleased=!!f.netBusy&&(f.action!=='netcast'||f.timer>=.3);
   const officerTemplate=ArenaEquipmentFit.officer.peek(f.chestModel);
   const revisionV84=(typeof ImportedEquipment!=='undefined'?ImportedEquipment.loaded:0)+(typeof LudusEquipmentCatalog!=='undefined'?LudusEquipmentCatalog.revision:0),flagsV84=(f.shield?1:0)|(f.helmet!==false?2:0)|(f.chest?4:0)|(f.greaves!==false?8:0)|(f.shoulders!==false?16:0)|(netReleased?32:0)|(f.hp>0?64:0),helmetFitRevision=m.helmetFitRevision||0,s=m.gearStateV84;
-  if(s&&s.helmetFitRevision===helmetFitRevision&&m.officerTemplate===officerTemplate&&m.equippedWeapon===f.weapon&&m.assetRevision===revisionV84&&s.revision===revisionV84&&s.weapon===f.weapon&&s.offhand===f.offhand&&s.leftGear===f.leftGear&&s.shieldStyle===f.shieldStyle&&s.helmetModel===f.helmetModel&&s.helmetColor===f.helmetColor&&s.helmetStyle===f.helmetStyle&&s.chestModel===f.chestModel&&s.shoulderModel===f.shoulderModel&&s.team===f.team&&s.flags===flagsV84)return;
-  m.gearStateV84={revision:revisionV84,helmetFitRevision,weapon:f.weapon,offhand:f.offhand,leftGear:f.leftGear,shieldStyle:f.shieldStyle,helmetModel:f.helmetModel,helmetColor:f.helmetColor,helmetStyle:f.helmetStyle,chestModel:f.chestModel,shoulderModel:f.shoulderModel,team:f.team,flags:flagsV84};m.gearRevisionV84=(m.gearRevisionV84||0)+1;
+  if(s&&s.helmetFitRevision===helmetFitRevision&&m.officerTemplate===officerTemplate&&m.equippedWeapon===f.weapon&&m.assetRevision===revisionV84&&s.revision===revisionV84&&s.weapon===f.weapon&&s.offhand===f.offhand&&s.leftGear===f.leftGear&&s.shieldStyle===f.shieldStyle&&s.helmetModel===f.helmetModel&&s.helmetColor===f.helmetColor&&s.helmetStyle===f.helmetStyle&&s.chestModel===f.chestModel&&s.shoulderModel===f.shoulderModel&&s.greaveModel===f.greaveModel&&s.team===f.team&&s.flags===flagsV84)return;
+  m.gearStateV84={revision:revisionV84,helmetFitRevision,weapon:f.weapon,offhand:f.offhand,leftGear:f.leftGear,shieldStyle:f.shieldStyle,helmetModel:f.helmetModel,helmetColor:f.helmetColor,helmetStyle:f.helmetStyle,chestModel:f.chestModel,shoulderModel:f.shoulderModel,greaveModel:f.greaveModel,team:f.team,flags:flagsV84};m.gearRevisionV84=(m.gearRevisionV84||0)+1;
 
   const revision=(typeof ImportedEquipment!=='undefined'?ImportedEquipment.loaded:0)+(typeof LudusEquipmentCatalog!=='undefined'?LudusEquipmentCatalog.revision:0);if(m.assetRevision!==revision){m.assetRevision=revision;m.helmetStyle=undefined;m.equippedWeapon=undefined;m.offhandKind=undefined;m.shieldStyle=undefined;m.shoulderModel=undefined;}
   setWeapon(m,f.weapon);
@@ -983,6 +983,7 @@ var ClassEquipment=(function(){
   else if(s?.helmetFitRevision!==helmetFitRevision)LudusHelmets.fit(m.gear.helmet,m);
   const chestModel=LudusArmour.model('chest',f.chestModel);if(m.officerTemplate!==officerTemplate||m.chestModel!==chestModel){m.officerTemplate=officerTemplate;m.chestModel=chestModel;replacePart(m.gear.chest,LudusArmour.get('chest',chestModel));ArenaEquipmentFit.placeChest(m.gear.chest.group,chestModel);}
   const shoulderModel=LudusArmour.model('gloves',f.shoulderModel);if(m.shoulderModel!==shoulderModel){m.shoulderModel=shoulderModel;for(const [slot,side]of [['shoulder','right'],['otherShoulder','left'],['collar','collar']])replacePart(m.gear[slot],LudusArmour.get('gloves',shoulderModel,side));m.gear.shoulder.group.scale.x=shoulderModel==='shoulder_armor'?-1:1;m.gear.otherShoulder.group.scale.x=1;}
+  LudusGreaves.sync(T,m,f,parts(m.type).greave,replacePart);
   m.gear.shield.group.visible=!!f.shield;m.gear.helmet.group.visible=f.helmet!==false;m.gear.chest.group.visible=!!f.chest;
   if(shoulderModel==='manica'&&!m.gear.Leftmanica)for(const side of ['Left','Right'])m.gear[side+'manica']=fitLimb(m,side+'ForeArm',side+'Hand',LudusManica.get(T).single,.25);
   for(const side of ['Left','Right'])if(m.gear[side+'manica'])m.gear[side+'manica'].group.visible=f.shoulders!==false&&shoulderModel==='manica';
@@ -990,7 +991,7 @@ var ClassEquipment=(function(){
   if(m.team!==f.team){m.team=f.team;const team=f.team||0;m.teamBand.group.clear();const band=new T.Mesh(bandGeo,dark);band.scale.z=.68;m.teamBand.group.add(band);m.teamMark.clear();const ring=new T.Mesh(teamRings[team],ringMaterials[team]);ring.rotation.x=-Math.PI/2;ring.position.y=.035;m.teamMark.add(ring);}
   LudusManica.sync(T,m,f);m.teamMark.visible=f.hp>0;ArenaEquipmentFit.sync(m);
  }
- function item(d){if(d.kind==='helmet')return LudusHelmets.get(d.itemEntry?.item?.model||d.helmetModel||d.helmetColor||d.style);if(d.kind==='shoulders')return LudusArmour.get('gloves',d.itemEntry?.item?.model||d.shoulderModel);if(d.kind==='shield')return shield(d.itemEntry?.item?.model||d.style||'secutor');if(d.kind==='chest')return LudusArmour.get('chest',d.itemEntry?.item?.model||d.chestModel);if(d.kind==='greaves')return parts('murmillo').greave;if(d.kind==='net'||d.kind==='scissor')return parts(d.kind==='net'?'retiarius':'scissor').left;return weapon(d.kind);}
+ function item(d){if(d.kind==='helmet')return LudusHelmets.get(d.itemEntry?.item?.model||d.helmetModel||d.helmetColor||d.style);if(d.kind==='shoulders')return LudusArmour.get('gloves',d.itemEntry?.item?.model||d.shoulderModel);if(d.kind==='shield')return shield(d.itemEntry?.item?.model||d.style||'secutor');if(d.kind==='chest')return LudusArmour.get('chest',d.itemEntry?.item?.model||d.chestModel);if(d.kind==='greaves')return LudusGreaves.item(T,d.itemEntry?.item?.model||d.greaveModel,parts('murmillo').greave);if(d.kind==='net'||d.kind==='scissor')return parts(d.kind==='net'?'retiarius':'scissor').left;return weapon(d.kind);}
  const flexAxis=new T.Vector3(0,1,0),flexDirection=new T.Vector3();
  function animateFlex(m,f){if(typeof ArenaMotion==='undefined')return;
   for(const [anchor,kind,left] of [[m.weaponAnchor,f.weapon,false],[m.offhandAnchor,f.offhand,true]]){const g=anchor.children[0];if(!g||!['mace','whip'].includes(kind))continue;
@@ -1188,7 +1189,7 @@ var LudusLoadout={apply(f,g,items){
  f.name=g.name;f.weapon=slots.main_hand?.model||null;f.offhand=null;f.leftGear=null;f.shield=slots.off_hand?.kind==='shield';
  if(slots.off_hand?.kind==='weapon'){if(['net','scissor'].includes(slots.off_hand.model))f.leftGear=slots.off_hand.model;else f.offhand=slots.off_hand.model;}
  f.shieldStyle=({large:'murmillo',round:'hoplomachus',small:'thraex'})[slots.off_hand?.model]||(['shield_dura','shield_parma','shield_celtic','shield_azure','shield_viridis','shield_aquila'].includes(slots.off_hand?.model)?slots.off_hand.model:g.class);
- f.helmet=!!slots.helmet;f.helmetModel=slots.helmet?.model;f.helmetColor=['gold','silver'].includes(slots.helmet?.model)?slots.helmet.model:null;f.chest=!!slots.chest;f.chestModel=slots.chest?.model;f.greaves=!!slots.legs;f.shoulders=!!slots.gloves;f.shoulderModel=slots.gloves?.model;f.spareSword=false;
+ f.helmet=!!slots.helmet;f.helmetModel=slots.helmet?.model;f.helmetColor=['gold','silver'].includes(slots.helmet?.model)?slots.helmet.model:null;f.chest=!!slots.chest;f.chestModel=slots.chest?.model;f.greaves=!!slots.legs;f.greaveModel=slots.legs?.model;f.shoulders=!!slots.gloves;f.shoulderModel=slots.gloves?.model;f.spareSword=false;
  f.pickupHand=f.leftGear||f.shield?'offhand':'weapon';f.dualMode=!!f.offhand;
  const native=ArenaClasses[g.class||f.type].stats,profile=g.stat_version===7?g.base_stats:native,overall=Number(g.overall??50);
  const stats=g.stat_version===46?LudusExercise.combatStats(g):Object.fromEntries(Object.entries(profile).map(([k,v])=>[k,Number(v)*overall/50]));f.overall=overall;

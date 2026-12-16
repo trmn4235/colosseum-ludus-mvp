@@ -1,6 +1,6 @@
 /* Shared, batched forearm guards. No extra model download or per-frame allocation. */
 var LudusManica=(()=>{
- let cached;const caps196=new WeakMap();
+ let cached;const caps196=new WeakMap(),medusaFits321=new WeakMap();
  function get(T){
   if(cached)return cached;
   const bronze=new T.MeshStandardMaterial({color:0xa77d39,metalness:.72,roughness:.42,side:T.DoubleSide});
@@ -27,6 +27,25 @@ var LudusManica=(()=>{
   for(const [key,start,end]of [['armUpper','RightArm','RightForeArm'],['armFore','RightForeArm','RightHand']]){
    const slot=fitLimb(m,start,end,new T.Group(),.25);slot.group.scale.y/=.84;slot.group.userData.bindScaleY=slot.group.scale.y;slot.group.visible=false;m.gear[key]=slot;
   }
+  m.medusaUpperScale321=medusaUpperFit(T,m);
+ }
+ // Capture body width while the rig is still neutral, before any delayed GLB request.
+ // The sleeve's tapered inner wall follows the V320 upper arm's forward centreline.
+ function medusaUpperFit(T,m){
+  if(!m.gladiatorAppearance)return 1;
+  let body;m.visual.traverse(o=>{if(!body&&o.isSkinnedMesh&&o.userData.helmetFitBody)body=o;});
+  if(!body)return 1;if(medusaFits321.has(body.geometry))return medusaFits321.get(body.geometry);
+  m.root.updateMatrixWorld(true);body.skeleton.update();
+  const inverse=m.gear.armUpper.group.matrixWorld.clone().invert(),a=body.geometry.attributes,methods=['getX','getY','getZ','getW'],points=[],p=new T.Vector3();
+  for(let i=0;i<a.position.count;i++){
+   let weight=0;for(let k=0;k<4;k++)if(body.skeleton.bones[a.skinIndex[methods[k]](i)]?.name.includes('RightArm'))weight+=a.skinWeight[methods[k]](i);
+   if(weight<.5)continue;body.getVertexPosition(i,p).applyMatrix4(body.matrixWorld).applyMatrix4(inverse);
+   if(Math.abs(p.y)>.115||Math.abs(Math.atan2(p.x,p.z))>2.3)continue;
+   const t=(p.y+.125)/.25,r=.078+.015*t+.003*Math.sin(Math.PI*t);points.push([p.x,p.z,.007*t,.020*t,r-.001,.92*r-.001]);
+  }
+  const fits=scale=>points.every(([x,z,cx,cz,rx,rz])=>Math.hypot((x/scale-cx)/rx,(z/scale-cz)/rz)<=.975);
+  let low=1,high=1.6;if(fits(low))high=low;else for(let i=0;i<18;i++){const middle=(low+high)/2;if(fits(middle))high=middle;else low=middle;}
+  medusaFits321.set(body.geometry,high);return high;
  }
  function sync(T,m,f){
   const id=imported(f.shoulderModel)?f.shoulderModel:null,visible=f.shoulders!==false&&!!id;
@@ -34,7 +53,7 @@ var LudusManica=(()=>{
   if(m.manicaId196!==id||m.manicaRevision196!==revision||m.manicaLoaded196!==!!loaded){
    m.manicaId196=id;m.manicaRevision196=revision;m.manicaLoaded196=!!loaded;
    for(const [key,name]of [['armUpper','upper'],['armFore','fore']]){
-    const group=m.gear[key].group;group.clear();group.userData.catalogId=id;group.scale.set(1,group.userData.bindScaleY,1);
+    const group=m.gear[key].group;group.clear();group.userData.catalogId=id;const radial=id==='medusa_manica'&&key==='armUpper'?(m.medusaUpperScale321||1):1;group.scale.set(radial,group.userData.bindScaleY,radial);
     const part=loaded?.getObjectByName(name);if(part){const clone=part.clone(true);clone.position.set(0,0,0);clone.traverse(o=>{if(o.isMesh)o.frustumCulled=false});group.add(clone);}
    }
   }
@@ -46,4 +65,35 @@ var LudusManica=(()=>{
   clone.position.set(id==='manica_segmented'?0:-.015,id==='manica_segmented'?.005:.05,id==='manica_segmented'?-.075:-.05);
   g.add(clone);g.userData.rigidArmour196=true;caps196.set(template,g);}return caps196.get(template);}
  return{get,imported,mount,sync,cap};
+})();
+
+
+/* V321: independent model-aware greaves. A pair is one inventory item; each
+   worn guard reuses the authored single node on its captured shin mount. */
+var LudusGreaves=(()=>{
+ const singles=new WeakMap();let empty;
+ function imported(id){return globalThis.LudusEquipmentCatalog?.entry(id)?.kind==='legs';}
+ function item(T,id,fallback){return imported(id)?globalThis.LudusEquipmentCatalog.request(T,id):fallback;}
+ function sync(T,m,f,fallback,replacePart,uniform=false,uniformPart=part=>part){
+  const id=imported(f.greaveModel)?f.greaveModel:null,naval=!!uniform&&!f.greaves;
+  const catalog=globalThis.LudusEquipmentCatalog;
+  if(id&&f.greaves!==false)catalog.request(T,id);
+  const loaded=id&&catalog.get(id);
+  if(m.greaveModel321===undefined&&!id&&!naval){m.greaveModel321=id;m.greaveSource321=loaded;m.navalGreaves=false;return;}
+  if(m.greaveModel321===id&&m.greaveSource321===loaded&&m.navalGreaves===naval)return;
+  m.greaveModel321=id;m.greaveSource321=loaded;m.navalGreaves=naval;
+  let part=fallback;
+  if(id&&!naval){
+   if(loaded&&!singles.has(loaded)){
+    const authored=loaded.getObjectByName('greave'),single=new T.Group();
+    if(authored){const clone=authored.clone(true);clone.position.set(0,0,0);clone.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});single.add(clone);}
+    single.userData.armourModel=id;singles.set(loaded,single);
+   }
+   part=loaded?singles.get(loaded):(empty||(empty=new T.Group()));
+  }else if(naval)part=uniformPart(fallback);
+  for(const side of ['Left','Right']){
+   const slot=m.gear[side+'greave'],scale=slot.group.scale.clone();replacePart(slot,part);slot.group.scale.copy(scale);
+  }
+ }
+ return{imported,item,sync};
 })();

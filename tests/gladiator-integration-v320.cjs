@@ -102,24 +102,25 @@ test('actual detail/customizer glue applies canonical state before queued detail
 });
 
 test('entry pages load the new module before their runtime and invalidate changed script URLs',()=>{
+ const {assertCacheRevision}=require('./cache-url.cjs');
  for(const file of ['ludus.html','arena.html','savas.html','multiplayer.html','ranked-team-v244.html']){
   const html=read(file),scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(m=>({index:m.index,attrs:m[1],text:m[2],src:m[1].match(/\bsrc=["']([^"']+)/)?.[1]}));
-  const module=scripts.find(script=>script.src?.split('?')[0]==='gladiator-appearance-v320.js');assert.ok(module,file+' loads cosmetic module');assert.equal(new URL(module.src,'https://fixture.invalid').searchParams.get('v'),'revision320');
+  const module=scripts.find(script=>script.src?.split('?')[0]==='gladiator-appearance-v320.js');assert.ok(module,file+' loads cosmetic module');assertCacheRevision(module.src,'gladiator-appearance-v320.js',320,file);
   const rig=scripts.find(script=>script.text.includes('var ImportedGladiator=')||script.src?.startsWith('ranked-gladiator-runtime-v253.js'));assert.ok(rig&&module.index<rig.index,file+' module precedes factory');
   for(const script of scripts.filter(script=>script.src&&/^(gladiator-(?:appearance|preview|profile|customizer)-v320|gladiator-exercise-v46|arena-equipment-fit-v164|ranked-(?:gladiator-runtime|lineup)-v253)\.js/.test(script.src))){
-   assert.equal(new URL(script.src,'https://fixture.invalid').searchParams.get('v'),'revision320',file+' '+script.src+' cache revision');assert.ok(fs.existsSync(path.join(root,script.src.split('?')[0])));
+   assertCacheRevision(script.src,script.src.split('?')[0],320,file+' cache revision');assert.ok(fs.existsSync(path.join(root,script.src.split('?')[0])));
   }
  }
  const sheet=[...source.matchAll(/<link\b[^>]*href=["']([^"']+)/g)].map(m=>m[1]).find(href=>href.startsWith('gladiator-customizer-v320.css'));
- assert.equal(sheet,'gladiator-customizer-v320.css?v=revision320');
+ assertCacheRevision(sheet,'gladiator-customizer-v320.css',320,'customizer stylesheet');
 });
 
 test('caravan lazy loader requests the new module before rig and retains versioned loading order',async()=>{
  const text=read('caravan-battle-v126.js'),chunk=between(text,"const files=['assets/runtime/",'  if(defense){await script('),requests=[],progress=[];
  const c=vm.createContext({script:async name=>requests.push(name),CaravanLoading:{set:(...args)=>progress.push(args)}});
  await vm.runInContext('(async()=>{'+chunk+'})()',c);
- assert.ok(requests.indexOf('gladiator-appearance-v320.js?v=revision320')<requests.indexOf('caravan-rig-v126.js?v=revision320'));
- for(const name of ['gladiator-appearance-v320.js','caravan-rig-v126.js','caravan-core-v126.js','caravan-assets-v126.js','arena-equipment-fit-v164.js'])assert.ok(requests.includes(name+'?v=revision320'),name+' uses new cache revision');
+ const appearanceIndex=requests.findIndex(url=>url.split('?')[0]==='gladiator-appearance-v320.js'),rigIndex=requests.findIndex(url=>url.split('?')[0]==='caravan-rig-v126.js');assert.ok(appearanceIndex>=0&&rigIndex>appearanceIndex);
+ for(const name of ['gladiator-appearance-v320.js','caravan-rig-v126.js','caravan-core-v126.js','caravan-assets-v126.js','arena-equipment-fit-v164.js'])require('./cache-url.cjs').assertCacheRevision(requests.find(url=>url.split('?')[0]===name),name,320,name+' uses new cache revision');
  assert.equal(progress.length,requests.length);assert.equal(progress.at(-1)[1],1);
  for(const file of requests){
   const relative=file.split('?')[0];if(fs.existsSync(path.join(root,relative)))continue;

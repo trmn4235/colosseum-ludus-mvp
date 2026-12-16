@@ -3,6 +3,10 @@
 (function(root){
  'use strict';
  const records=Object.freeze({
+  medusa_helmet:Object.freeze({id:'medusa_helmet',label:'Medusa miğferi',kind:'helmet',file:'../armor-v321/medusa_helmet.glb',asset:'assets/armor-v321/medusa_helmet.glb',format:'glb',triangles:9530,height:.527,preserveHeadFrame:true,setId:'medusa'}),
+  medusa_chest:Object.freeze({id:'medusa_chest',label:'Medusa göğüs zırhı',kind:'chest',file:'../armor-v321/medusa_chest.glb',asset:'assets/armor-v321/medusa_chest.glb',format:'glb',triangles:6867,height:.6,preserveBodyFrame:true,setId:'medusa'}),
+  medusa_manica:Object.freeze({id:'medusa_manica',label:'Medusa kol koruması',kind:'gloves',file:'../armor-v321/medusa_manica.glb',asset:'assets/armor-v321/medusa_manica.glb',format:'glb',triangles:4055,height:.25,armour:true,side:'Right',setId:'medusa'}),
+  medusa_greaves:Object.freeze({id:'medusa_greaves',label:'Medusa bacak koruması',kind:'legs',file:'../armor-v321/medusa_greaves.glb',asset:'assets/armor-v321/medusa_greaves.glb',format:'glb',triangles:6502,height:.46,setId:'medusa'}),
   shield_dura:Object.freeze({"id":"shield_dura","label":"Dura Europos oval kalkanı","kind":"shield","file":"../equipment-v198/shield_dura.cme","triangles":2484,"height":1.12,"subcategory":"large_shields"}),
   shield_parma:Object.freeze({"id":"shield_parma","label":"Ahşap Parma kalkanı","kind":"shield","file":"../equipment-v198/shield_parma.cme","triangles":2016,"height":0.74,"subcategory":"small_medium_shields"}),
   shield_celtic:Object.freeze({"id":"shield_celtic","label":"Yeşil motifli kalkan","kind":"shield","file":"../equipment-v198/shield_celtic.cme","triangles":3432,"height":0.78,"subcategory":"small_medium_shields"}),
@@ -49,8 +53,8 @@
    // V172: the forged-steel primitive is the head. Bronze shaft, pommel and leather stay byte-for-byte unchanged.
    if(id==='warhammer')group.traverse(o=>{if(o.isMesh&&o.material?.name==='Forged dark steel'){const g=o.geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());g.translate(-c.x,-c.y,-c.z);g.scale(.75,.75,.75);g.translate(c.x,c.y,c.z);g.computeBoundingBox();g.computeBoundingSphere();o.geometry=g;o.userData.headScale=.75;}});
    group.updateMatrixWorld(true);const box=new T.Box3().setFromObject(group),size=box.getSize(new T.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('Ekipman ölçüsü geçersiz');
-   if(records[id].kind==='helmet'){const c=box.getCenter(new T.Vector3()),s=records[id].height/size.y;const wrapper=new T.Group();wrapper.add(group);group.scale.multiplyScalar(s);group.position.sub(c.multiplyScalar(s));wrapper.userData.catalogId=id;cache.set(id,wrapper);}else if(id==='halberd'){const wrapper=new T.Group();wrapper.add(group);group.rotation.y=Math.PI/2;cache.set(id,wrapper);}else cache.set(id,group);
-   const result=cache.get(id);result.name=records[id].label;result.userData.catalogId=id;result.userData.materialVersion=167;
+   if(records[id].kind==='helmet'&&!records[id].preserveHeadFrame){const c=box.getCenter(new T.Vector3()),s=records[id].height/size.y;const wrapper=new T.Group();wrapper.add(group);group.scale.multiplyScalar(s);group.position.sub(c.multiplyScalar(s));wrapper.userData.catalogId=id;cache.set(id,wrapper);}else if(id==='halberd'){const wrapper=new T.Group();wrapper.add(group);group.rotation.y=Math.PI/2;cache.set(id,wrapper);}else cache.set(id,group);
+   const result=cache.get(id);result.name=records[id].label;result.userData.catalogId=id;result.userData.materialVersion=167;if(records[id].setId)result.userData.setId=records[id].setId;
    result.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{m.envMapIntensity=.8;});}});
    revision++;failures.delete(id);return result;
   })().catch(error=>{failures.set(id,error.message);throw error;}).finally(()=>pending.delete(id));
