@@ -12,6 +12,7 @@ OUT.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 scene=bpy.context.scene;scene.unit_settings.system='METRIC'
 D=json.loads((P/'torso-reference.json').read_text());bodytree=BVHTree.FromPolygons(D['vertices'],D['faces'],all_triangles=True)
+shouldertree=BVHTree.FromPolygons(D['vertices'],D.get('shoulderFaces',D['faces']),all_triangles=True)
 
 def mat(name,c,metal,rough):
  m=bpy.data.materials.new(name);m.use_nodes=True;b=m.node_tree.nodes.get('Principled BSDF');b.inputs['Base Color'].default_value=(*c,1);b.inputs['Metallic'].default_value=metal;b.inputs['Roughness'].default_value=rough;return m
@@ -52,10 +53,10 @@ def interp(a,ks):
    t=(a-x0)/(x1-x0);t=t*t*(3-2*t);return y0+(y1-y0)*t
  return ks[0][1] if a<ks[0][0] else ks[-1][1]
 def aa(t):return min(t%(2*pi),2*pi-t%(2*pi))
-def top(t):return interp(aa(t),[(0,.165),(.55,.198),(.82,.202),(1.22,.045),(pi/2,-.015),(1.92,.045),(2.33,.208),(2.62,.211),(pi,.198)])
+def top(t):return interp(aa(t),[(0,.115),(.55,.140),(.82,.155),(1.22,.035),(pi/2,-.015),(1.92,.035),(2.33,.170),(2.62,.170),(pi,.155)])
 def bottom(t):return -.335+.025*abs(sin(t))-.016*cos(t)**8
 
-def surface(t,z,expand=.012):
+def surface(t,z,expand=.014):
  axis=Vector((0,-.075,z));direction=Vector((sin(t),-cos(t),0))
  hit,n,i,dist=bodytree.ray_cast(axis,direction,1)
  if hit is None:
@@ -65,8 +66,6 @@ def surface(t,z,expand=.012):
    if hit is not None:break
  if hit is None:dist=.18 if abs(sin(t))>.65 else .15
  dist=max(.08,min(.275,dist))
- shoulder=(math.exp(-((aa(t)-.76)/.22)**2)+math.exp(-((aa(t)-(pi-.76))/.22)**2))*max(0,min(1,(z-.12)/.08))
- dist+=max(0,.215-dist)*min(1,shoulder)
  # Rounded anatomical relief: paired pecs and abdominal plates.
  x=dist*sin(t);front=max(0,cos(t))**7
  muscle=front*(.012*sum(math.exp(-((x-s*.105)/.067)**2-((z-.055)/.064)**2) for s in [-1,1])+.0075*sum(math.exp(-((x-s*.053)/.042)**2-((z-h)/.031)**2) for s in [-1,1] for h in [-.07,-.14,-.21]))
@@ -87,32 +86,38 @@ ob=mesh('Anatomical front and back shell',v,f);solid(ob,.0032,True)
 for kind,q in [('Waist',0),('Neck and arm opening',1)]:
  pts=[];lining=[]
  for i in range(65):
-  t=2*pi*i/64;z=bottom(t) if q==0 else top(t);p=Vector(surface(t,z,expand=.0128));pts.append(p)
-  p=Vector(surface(t,z+(.004 if q==0 else -.004),expand=.014));lining.append(p)
+  t=2*pi*i/64;z=bottom(t) if q==0 else top(t);p=Vector(surface(t,z,expand=.0148));pts.append(p)
+  p=Vector(surface(t,z+(.004 if q==0 else -.004),expand=.016));lining.append(p)
  tube(kind+' gold piping',pts,.0031,gold,4)
  tube(kind+' leather edging',lining,.0040,leather,4)
 
-# Shoulder bridges complete the neck and each arm opening. They are separate editable straps.
+# Flexible shoulder bridges stay lateral to the neck, close to measured shoulders.
+pre_bridge=set(bpy.context.scene.objects)
 for side in [-1,1]:
- v=[];f=[];edges=[[],[]]
- endpoints=[]
- for theta in [.59,.83]:
+ v=[];f=[];edges=[[],[]];endpoints=[]
+ for theta in [.95,1.13]:
   tf=theta if side==1 else 2*pi-theta;tb=pi-theta if side==1 else pi+theta
   endpoints.append((Vector(surface(tf,top(tf))),Vector(surface(tb,top(tb)))))
- for j in range(11):
-  q=j/10
-  for k,(start,end) in enumerate(endpoints):
-   p=start.lerp(end,q);p.z+=.037*sin(pi*q)
-   h,n,ix,d=bodytree.ray_cast(Vector((p.x,p.y,.6)),Vector((0,0,-1)),1)
-   if h is not None and .12<h.z<.275:p.z=max(p.z,h.z+.015)
-   v.append(p);edges[k].append(p+Vector((0,0,.001)))
- for j in range(10):
-  a=j*2;f.append((a,a+1,a+3,a+2) if side==1 else (a+2,a+3,a+1,a))
- strap=mesh('Shoulder bridge '+str(side),v,f,gold);solid(strap,.004,True)
- for e in edges:tube('Shoulder gold roll',e,.0021,gold,4)
- for j in [1,9]:
-  p=(v[j*2]+v[j*2+1])*.5+Vector((0,0,.004))
-  bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=4,radius=.0045,location=p);o=bpy.context.object;o.name='Shoulder rivet';o.scale=(1,1,.5);o.data.materials.append(gold)
+ rows=21;cols=3
+ for j in range(rows):
+  q=j/(rows-1)
+  for k in range(cols):
+   left=endpoints[0][0].lerp(endpoints[0][1],q);right=endpoints[1][0].lerp(endpoints[1][1],q)
+   p=left.lerp(right,k/(cols-1));p.z+=.006*sin(pi*q)
+   h,n,ix,d=shouldertree.ray_cast(Vector((p.x,p.y,.6)),Vector((0,0,-1)),1)
+   if h is not None and .035<h.z<.30:p.z=max(p.z,h.z+.014)
+   v.append(p)
+   if k==0:edges[0].append(p+Vector((0,0,.001)))
+   if k==cols-1:edges[1].append(p+Vector((0,0,.001)))
+ for j in range(rows-1):
+  for k in range(cols-1):
+   a=j*cols+k;f.append((a,a+1,a+1+cols,a+cols) if side==1 else (a+cols,a+1+cols,a+1,a))
+ strap=mesh('Shoulder bridge '+str(side),v,f,leather);solid(strap,.0025,True)
+ for edge in edges:tube('Shoulder gold roll',edge[::2],.0016,gold,4)
+ for j in [1,rows-2]:
+  p=v[j*cols+1]+Vector((0,0,.003))
+  bpy.ops.mesh.primitive_uv_sphere_add(segments=6,ring_count=3,radius=.0035,location=p);o=bpy.context.object;o.name='Shoulder rivet';o.scale=(1,1,.5);o.data.materials.append(gold)
+bridge_assets=set(bpy.context.scene.objects)-pre_bridge
 
 # Actual shell ray projection for attached relief.
 body_shells=[o for o in scene.objects if o.type=='MESH']
@@ -140,7 +145,7 @@ def old_front(x,z):
 for o in ornaments:
  if o.get('ornament_group')!='Gorgon':bpy.data.objects.remove(o,do_unlink=True);continue
  for vv in o.data.vertices:
-  x,y,z=vv.co;depth=old_front(x,z)-y;vv.co=front(x*.94,.088+(z-.076)*.9,.0018+depth*.7)
+  x,y,z=vv.co;depth=old_front(x,z)-y;vv.co=front(x*.94,.070+(z-.076)*.9,.0018+depth*.7)
  o.name='Sternum '+o.name
  dec=o.modifiers.new('Relief budget','DECIMATE');dec.ratio=.27;apply(o)
 
@@ -185,20 +190,27 @@ camd=bpy.data.cameras.new('Preview');cam=bpy.data.objects.new('Preview',camd);sc
 cam.location=(.8,-1.4,.4);cam.rotation_euler=(Vector((0,-.065,-.035))-cam.location).to_track_quat('-Z','Y').to_euler()
 scene.render.resolution_x=1000;scene.render.resolution_y=1000;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG'
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'medusa_chest.blend'))
-# Material-batched export; preserve exact authored Spine2 frame (no centring).
+# Two material-batched nodes preserve authored frame and shoulder-specific binding.
+exported=[]
+for name,objects,budget in [('medusa_chest',[o for o in assets if o not in bridge_assets],5800),('medusa_chest_bridges',[o for o in assets if o in bridge_assets],1080)]:
+ bpy.ops.object.select_all(action='DESELECT')
+ for o in objects:o.select_set(True)
+ bpy.context.view_layer.objects.active=objects[0];bpy.ops.object.join();asset=bpy.context.object;asset.name=name;active(asset)
+ scene.cursor.location=(0,0,0);bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+ tri=asset.modifiers.new('Triangulate','TRIANGULATE');apply(asset)
+ count=len(asset.data.polygons)
+ if count>budget:
+  dec=asset.modifiers.new('Game mesh budget','DECIMATE');dec.ratio=budget/count;dec.use_collapse_triangulate=True;apply(asset)
+ asset.data.validate();asset.data.update();asset['model']=name;asset['authoredFrame']='Spine2_neutral_world_axes';asset['asset_version']=321
+ asset['binding']='shoulder_skin' if name.endswith('_bridges') else 'torso'
+ exported.append(asset)
 bpy.ops.object.select_all(action='DESELECT')
-for o in assets:o.select_set(True)
-bpy.context.view_layer.objects.active=assets[0];bpy.ops.object.join();asset=bpy.context.object;asset.name='medusa_chest';active(asset)
-scene.cursor.location=(0,0,0);bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
-tri=asset.modifiers.new('Triangulate','TRIANGULATE');apply(asset)
-count=len(asset.data.polygons)
-if count>7000:
- dec=asset.modifiers.new('Game mesh budget','DECIMATE');dec.ratio=6900/count;dec.use_collapse_triangulate=True;apply(asset)
-asset.data.validate();asset.data.update();asset['model']='medusa_chest';asset['authoredFrame']='Spine2_neutral_world_axes';asset['asset_version']=321
+for asset in exported:asset.select_set(True)
 bpy.ops.export_scene.gltf(filepath=str(OUT/'medusa_chest.glb'),export_format='GLB',use_selection=True,export_apply=True,export_extras=True,export_cameras=False,export_lights=False)
-asset.data.calc_loop_triangles()
-lo=[min(v.co[i] for v in asset.data.vertices) for i in range(3)];hi=[max(v.co[i] for v in asset.data.vertices) for i in range(3)]
-stats={'triangles':len(asset.data.loop_triangles),'bytes':(OUT/'medusa_chest.glb').stat().st_size,'materials':len(asset.data.materials),'bounds_blender':[lo,hi],'origin':'Spine2 neutral world-axis frame','runtime_position':[0,0,0],'source_body_revision':D['sourceRevision'],'spine2_world_gltf':D['origin_world_gltf'],'method':'Original procedural closed-thickness shell sampled outside actual V320 torso; original same-set Medusa relief'}
+for asset in exported:asset.data.calc_loop_triangles()
+allverts=[v.co for asset in exported for v in asset.data.vertices]
+lo=[min(v[i] for v in allverts) for i in range(3)];hi=[max(v[i] for v in allverts) for i in range(3)]
+stats={'triangles':sum(len(asset.data.loop_triangles) for asset in exported),'bytes':(OUT/'medusa_chest.glb').stat().st_size,'materials':len(set(m.name for asset in exported for m in asset.data.materials)),'nodes':[a.name for a in exported],'bounds_blender':[lo,hi],'origin':'Spine2 neutral world-axis frame','runtime_position':[0,0,0],'source_body_revision':D['sourceRevision'],'spine2_world_gltf':D['origin_world_gltf'],'method':'Original procedural solid-wall shell sampled outside actual V320 torso; shoulder-fit leather bridges; same-set Medusa relief'}
 (OUT/'stats.json').write_text(json.dumps(stats,indent=2));print('CHEST_RESULT',json.dumps(stats))
 for name,loc in [('preview',(.8,-1.4,.4)),('front',(0,-1.4,.15)),('back',(.8,1.4,.35))]:
  cam.location=loc;cam.rotation_euler=(Vector((0,-.065,-.035))-cam.location).to_track_quat('-Z','Y').to_euler();scene.render.filepath=str(OUT/(name+'.png'));bpy.ops.render.render(write_still=True)

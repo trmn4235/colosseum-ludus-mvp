@@ -28,6 +28,7 @@ def cross(t1,t2):
 rows=[];deps=bpy.context.evaluated_depsgraph_get();allvs=[]
 for obj in bpy.context.scene.objects:
  if obj.type!='MESH':continue
+ rf=ref.get('shoulderFaces',ref['faces']) if 'bridges' in obj.name else ref['faces'];rb=BVHTree.FromPolygons(rv,rf,all_triangles=True,epsilon=1e-8)
  e=obj.evaluated_get(deps);mesh=e.to_mesh();mesh.calc_loop_triangles();vs=[obj.matrix_world@v.co for v in mesh.vertices];fs=[list(t.vertices) for t in mesh.loop_triangles];
  scale=float(args[3]) if len(args)>3 else 1
  vs=[Vector((v.x*scale,-.075+(v.y+.075)*scale,v.z)) for v in vs];allvs.extend(vs)

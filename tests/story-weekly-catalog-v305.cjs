@@ -112,8 +112,10 @@ test('all five GX fight on either side at exactly +7, while regular equipment im
  }
 });
 
-test('all 40 canonical models and all 25 presets remain represented in every weekly route',()=>{
- const equipment=Object.values(visuals.records).filter(row=>row.kind!=='supply');assert.equal(equipment.length,40);
+test('all 40 authored season models and all 25 presets remain represented in every weekly route',()=>{
+ // New independently obtainable armor does not rewrite the approved season presets.
+ const laterItems=new Set(['medusa_helmet','medusa_chest','medusa_manica','medusa_greaves']);
+ const equipment=Object.values(visuals.records).filter(row=>row.kind!=='supply'&&!laterItems.has(row.model));assert.equal(equipment.length,40);
  for(let offset=0;offset<8;offset++){
   const used=new Set(),presets=new Set();
   for(const unit of allUnits(weekly.chaptersFor(START+offset*WEEK))){

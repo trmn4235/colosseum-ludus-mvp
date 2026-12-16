@@ -18,8 +18,11 @@ for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay a
  assert.equal(requests.length,0);
  c.ImportedGladiator.animate(f,m,0,1/60);
  assert.equal(meshes(m.gear.Leftgreave.group).length,0,'unloaded distinct model must not display a legacy greave');
+ const drops=ids.map((id,i)=>({id:i+1,kind:['helmet','chest','shoulders','greaves'][i],itemEntry:{item:{model:id}},x:i,z:0})),batch=new c.ArenaRuntime.DropBatch(T,new T.Scene());
+ batch.update(drops,d=>c.ClassEquipment.item(d),true);assert.equal(batch.pending.length,4,'early dropped models remain pending while files load');
  await Promise.all([c.ArenaEquipmentFit.officer.load(ids[1]),...ids.filter(x=>x!==ids[1]).map(x=>c.LudusEquipmentCatalog.load(T,x))]);
  c.ImportedGladiator.animate(f,m,.1,1/60);c.ImportedGladiator.animate(f,other,.1,1/60);
+ batch.update(drops,d=>c.ClassEquipment.item(d),true);assert.equal(batch.pending.length,0);assert.ok(batch.meshes.length>0,'same drop IDs gain actual geometry after delayed loading');batch.clear();
  for(const id of ids)assert.equal(requests.filter(x=>x.endsWith(id+'.glb')).length,1,id+' loads once');
  assert.equal(c.LudusHelmets.model(ids[0]),ids[0]);assert.equal(c.LudusArmour.model('chest',ids[1]),ids[1]);
  assert.equal(m.gear.helmet.group.userData.catalogId,ids[0]);assert.equal(m.gear.chest.group.userData.armourModel,ids[1]);
@@ -60,7 +63,7 @@ for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay a
  c.ImportedGladiator.animate(f,m,3,1/60);const rev=m.gearRevisionV84;for(let i=0;i<5;i++)c.ImportedGladiator.animate(f,m,4+i/60,1/60);assert.equal(m.gearRevisionV84,rev,'stationary loadout does not rebuild');
  c.ImportedGladiator.dispose(m);c.ImportedGladiator.dispose(other);
 });
-test('Medusa neutral fits follow body width and height without pulling cuirass bridges with the arms',async()=>{
+test('Medusa neutral fits follow body dimensions with separate shell and shoulder-strap weights',async()=>{
  const c=await runtime('arena.html'),T=c.THREE;await Promise.all(ids.map(id=>c.LudusEquipmentCatalog.load(T,id)));await c.ArenaEquipmentFit.officer.load(ids[1]);
  const variants=[{}, {height:170,weight:0,muscle:0,jaw:-1,nose:-1,cheek:-1}, {weight:.65,muscle:.9}, {weight:.85,muscle:.55}, {height:186,weight:1,muscle:1,jaw:1,nose:1,cheek:1}],fits=[];
  for(const appearance of variants){
@@ -74,13 +77,14 @@ test('Medusa neutral fits follow body width and height without pulling cuirass b
    if(Math.abs(p.y)>.115||Math.abs(Math.atan2(p.x,p.z))>2.3)continue;
    const t=(p.y+.125)/.25,r=.078+.015*t+.003*Math.sin(Math.PI*t);assert.ok(Math.hypot((p.x-.007*t)/(r-.001),(p.z-.020*t)/(.92*r-.001))<=.976,'upper skin clears actual tapered inner wall');
   }
+  assert.ok(meshes(m.gear.chest.group).some(mesh=>mesh.userData.medusaBridge321),'separate leather strap node uses its own fitting branch');
   for(const mesh of meshes(m.gear.chest.group)){
-   const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i++)for(let k=0;k<4;k++)if(a.skinWeight[methods[k]](i)>1e-6)assert.ok(!/(Left|Right)(Shoulder|Arm|ForeArm|Hand)/.test(mesh.skeleton.bones[a.skinIndex[methods[k]](i)].name),'joined shoulder bridges follow torso, not upper-arm swing');
+   const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i++)for(let k=0;k<4;k++)if(a.skinWeight[methods[k]](i)>1e-6)assert.ok(!(mesh.userData.medusaBridge321?/(Left|Right)(ForeArm|Hand)|Neck/:/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/).test(mesh.skeleton.bones[a.skinIndex[methods[k]](i)].name),'shell follows torso; leather straps exclude forearm, hand and neck weights');
   }
   const radial=m.medusaUpperScale321;Object.assign(f,{x:0,z:0,angle:0,blocking:true});c.ImportedGladiator.animate(f,m,.5,1/60);assert.equal(m.medusaUpperScale321,radial,'guard cannot resample a bent pose');assert.equal(m.equipmentFit164.medusaChestScale321,fit);
   c.ImportedGladiator.dispose(m);
  }
- assert.ok(fits[0].radial<1.03,'default preserves authored dimensions');assert.ok(fits[2].radial>1.07);assert.ok(fits[3].radial>=1.24);assert.ok(fits[4].radial>=1.32);
+ assert.ok(fits[0].radial>=1.09&&fits[0].radial<1.1,'default keeps smooth cloth clearance');assert.ok(fits[2].radial>1.07);assert.ok(fits[3].radial>=1.24);assert.ok(fits[4].radial>=1.32);
 });
 function combatRuntime(page){
  const source=fs.readFileSync(page,'utf8'),c=vm.createContext({console});

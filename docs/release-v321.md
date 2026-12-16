@@ -4,7 +4,7 @@ Adds four independent, obtainable equipment choices: `helmet-medusa`, `chest-med
 
 The same exact item/model identities flow through production, market, inventory, upgrades, training, courtyard, arena, preparation, multiplayer, ranked and caravan loadouts. Greaves now preserve their selected model through dropped items, pickup and corpse equipment. Default legacy greaves remain the fallback. Learned protection keeps the existing right-arm coverage rule.
 
-Models load on demand and reuse resources. The authored helmet pivot is retained so its crest does not distort head fitting. The cuirass uses its actual V320 Spine2 coordinate frame; arms and paired greaves mount to their own bones. New versioned asset URLs and changed loader query revisions invalidate old cached code.
+Models load on demand and reuse resources. The authored helmet pivot is retained so its crest does not distort head fitting. The cuirass uses its actual V320 Spine2 coordinate frame with close leather shoulder bridges; arms and paired greaves mount to their own bones. New versioned asset URLs and changed loader query revisions invalidate old cached code.
 
 ## Delivery
 
@@ -16,7 +16,7 @@ Models load on demand and reuse resources. The authored helmet pivot is retained
 
 `tests/medusa-set-v321.cjs` verifies four-slot identity, recipe parity, learned protection and actual shipped mesh/texture/icon budgets. `tests/medusa-runtime-v321.cjs` exercises actual model loading, swaps, independent removal, shared resources, skeletal attachment and dropped-item identity in the existing renderers. The established equipment regressions and full required GitHub gate remain enabled.
 
-Actual set geometry is about 1.2 MB and 26,954 instantiated triangles; exact per-file hashes are in `assets/armor-v321/manifest.json`. CPU fit/motion checks are not a physical iPhone performance measurement. Use the successful workflow and deployment record to determine the final live revision.
+Actual set geometry is about 1.2 MB and 26,782 instantiated triangles; exact per-file hashes are in `assets/armor-v321/manifest.json`. CPU fit/motion checks are not a physical iPhone performance measurement. Use the successful workflow and deployment record to determine the final live revision.
 
 ## Supabase verified checkpoint
 

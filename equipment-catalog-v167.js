@@ -4,7 +4,7 @@
  'use strict';
  const records=Object.freeze({
   medusa_helmet:Object.freeze({id:'medusa_helmet',label:'Medusa miğferi',kind:'helmet',file:'../armor-v321/medusa_helmet.glb',asset:'assets/armor-v321/medusa_helmet.glb',format:'glb',triangles:9530,height:.527,preserveHeadFrame:true,setId:'medusa'}),
-  medusa_chest:Object.freeze({id:'medusa_chest',label:'Medusa göğüs zırhı',kind:'chest',file:'../armor-v321/medusa_chest.glb',asset:'assets/armor-v321/medusa_chest.glb',format:'glb',triangles:6867,height:.6,preserveBodyFrame:true,setId:'medusa'}),
+  medusa_chest:Object.freeze({id:'medusa_chest',label:'Medusa göğüs zırhı',kind:'chest',file:'../armor-v321/medusa_chest.glb',asset:'assets/armor-v321/medusa_chest.glb',format:'glb',triangles:6695,height:.6,preserveBodyFrame:true,setId:'medusa'}),
   medusa_manica:Object.freeze({id:'medusa_manica',label:'Medusa kol koruması',kind:'gloves',file:'../armor-v321/medusa_manica.glb',asset:'assets/armor-v321/medusa_manica.glb',format:'glb',triangles:4055,height:.25,armour:true,side:'Right',setId:'medusa'}),
   medusa_greaves:Object.freeze({id:'medusa_greaves',label:'Medusa bacak koruması',kind:'legs',file:'../armor-v321/medusa_greaves.glb',asset:'assets/armor-v321/medusa_greaves.glb',format:'glb',triangles:6502,height:.46,setId:'medusa'}),
   shield_dura:Object.freeze({"id":"shield_dura","label":"Dura Europos oval kalkanı","kind":"shield","file":"../equipment-v198/shield_dura.cme","triangles":2484,"height":1.12,"subcategory":"large_shields"}),
@@ -63,7 +63,7 @@
  function request(T,id){
   if(!entry(id))return null;if(cache.has(id))return cache.get(id);
   if(!pending.has(id)&&!failures.has(id))load(T,id).catch(()=>{});
-  if(!waiting.has(id)){const g=new T.Group();g.name='Ekipman yükleniyor';g.userData.catalogId=id;waiting.set(id,g);}return waiting.get(id);
+  if(!waiting.has(id)){const g=new T.Group();g.name='Ekipman yükleniyor';g.userData.catalogId=id;g.userData.pendingEquipment=true;waiting.set(id,g);}return waiting.get(id);
  }
  root.LudusEquipmentCatalog=Object.freeze({version:167,records,entry,load,request,decode,get:id=>cache.get(id)||null,error:id=>failures.get(id)||null,retry:id=>failures.delete(id),get revision(){return revision;}});
 })(typeof window!=='undefined'?window:globalThis);
