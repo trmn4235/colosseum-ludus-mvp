@@ -27,7 +27,7 @@ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','ca
   for(let i=0;i<30;i++){
    f.timer=i/120;f.walk=i/12;f.deadTime=i/60;c.ImportedGladiator.animate(f,m,i/60,1/60);m.root.updateMatrixWorld(true);
    for(const [j,side]of ['Left','Right'].entries()){
-    const g=m.gear[side+'greave'].group;assert.equal(g,parts[j]);assert.equal(count(g),1156);assert.ok(g.visible);
+    const g=m.gear[side+'greave'].group;assert.ok(g===parts[j],page+' '+side+' preserves the captured legacy greave group');assert.equal(count(g),1156);assert.ok(g.visible);
     const local=new T.Matrix4().copy(m.bones[side+'Leg'].matrixWorld).invert().multiply(g.matrixWorld).elements;
     relative[j]||=local.slice();assert.ok(local.every((x,k)=>Number.isFinite(x)&&Math.abs(x-relative[j][k])<1e-7),'no leg-relative slipping');
    }
@@ -37,8 +37,8 @@ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','ca
  c.ImportedGladiator.dispose(m);
 });
 test('every entry point and dynamic loader invalidates changed cached scripts',()=>{
- for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html'])assert.match(fs.readFileSync(root+'/'+page,'utf8'),/equipment-catalog-v167\.js\?v=revision301/);
  const {assertCacheRevision}=require('./cache-url.cjs');
+ for(const page of ['arena.html','savas.html','multiplayer.html','ludus.html','san-avlusu.html','equipment-preview-v167.html']){const url=fs.readFileSync(root+'/'+page,'utf8').match(/\bsrc=["'](equipment-catalog-v167\.js[^"']*)/)?.[1];assertCacheRevision(url,'equipment-catalog-v167.js',301,page);}
  for(const [page,file]of [['caravan-field.html','caravan-battle-v126.js'],['san-avlusu.html','pit-visit-v172.js']]){
   const html=fs.readFileSync(root+'/'+page,'utf8'),url=[...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)].map(m=>m[1]).find(src=>src.split('?')[0]===file);
   assertCacheRevision(url,file,214,page);

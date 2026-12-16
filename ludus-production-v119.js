@@ -25,6 +25,10 @@
   ['wool_cloth','Yünlü kumaş',{wool:3}]
  ];
  const equipment=[
+  ['helmet-medusa','Medusa miğferi','helmet','medusa_helmet',{bronze:4,leather:3,linen:2,wool_cloth:1}],
+  ['chest-medusa','Medusa göğüs zırhı','chest','medusa_chest',{iron:18,leather:8,linen:5,wool_cloth:3}],
+  ['manica-medusa','Medusa kol koruması','gloves','medusa_manica',{steel:3,leather:2,wool_cloth:1}],
+  ['legs-medusa','Medusa bacak koruması','legs','medusa_greaves',{bronze:1,leather:1,wool_cloth:1}],
   ["shield-dura","Dura Europos oval kalkanı","shield","shield_dura",{"wood":6,"resin":2,"leather":3,"bronze":2}],
   ["shield-parma","Ahşap Parma kalkanı","shield","shield_parma",{"wood":3,"resin":1,"leather":2,"bronze":1}],
   ["shield-celtic","Yeşil motifli kalkan","shield","shield_celtic",{"wood":4,"resin":2,"leather":2,"iron":2}],

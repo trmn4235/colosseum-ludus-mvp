@@ -3,7 +3,7 @@
  * Inventory/drop templates remain rigid and unchanged.
  */
 var ArenaEquipmentFit = (() => {
-  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap(), bodyVariants = new WeakMap();
+  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap(), bodyVariants = new WeakMap(), medusaFits321 = new WeakMap();
   const slots = ['chest', 'shoulder', 'otherShoulder', 'collar'];
   const components = ['getX', 'getY', 'getZ', 'getW'];
   function wornMaterial(source) {
@@ -79,7 +79,9 @@ var ArenaEquipmentFit = (() => {
     }
     const trunkId=body.skeleton.bones.findIndex(b=>/^(?:mixamorig:?)?Spine2(?:_\d+)?$/.test(b.name));
     const torsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm)/.test(b.name)&&trunkId>=0?trunkId:i);
-    m.equipmentFit164 = { body, restGeometry:body.geometry, surface, anchors, restBones, shell, torsoIds, bind:new T.Matrix4() };
+    const medusaTorsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
+    const medusaBridgeIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
+    m.equipmentFit164 = { body, restGeometry:body.geometry, surface, anchors, restBones, shell, torsoIds, medusaTorsoIds, medusaBridgeIds, bind:new T.Matrix4() };
   }
   function chestSurface(p,data,torsoOnly=false){
     const T=THREE,s=data.shell,key=p.x.toFixed(4)+':'+p.y.toFixed(4);
@@ -117,15 +119,30 @@ var ArenaEquipmentFit = (() => {
     }
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));g.setIndex(indices);g.computeVertexNormals();s.straps=g;return g;
   }
-  function fitGeometry(source, transform, data, slot, conformChest = false) {
+  function bridgeSurface(p,data){
+    const T=THREE;
+    if(!data.bridgeSurface321){
+      const a=data.restGeometry.attributes,position=data.shell.mesh.geometry.attributes.position,index=data.restGeometry.index,eligible=new Float32Array(position.count),allowed=data.body.skeleton.bones.map(b=>/Spine|Hips|(Left|Right)(Shoulder|Arm)(?:_\d+)?$/.test(b.name));
+      for(let i=0;i<position.count;i++)for(let k=0;k<4;k++)if(allowed[a.skinIndex[components[k]](i)])eligible[i]+=a.skinWeight[components[k]](i);
+      const triangles=[];for(let i=0;i<index.count;i+=3){const ids=[index.getX(i),index.getX(i+1),index.getX(i+2)];if(ids.reduce((sum,j)=>sum+eligible[j],0)/3<.75)continue;const points=ids.map(j=>new T.Vector3().fromBufferAttribute(position,j));triangles.push({ids,triangle:new T.Triangle(...points)});}
+      data.bridgeSurface321={triangles,point:new T.Vector3(),nearest:new T.Vector3()};
+    }
+    const state=data.bridgeSurface321;let best=Infinity,found;
+    for(const entry of state.triangles){entry.triangle.closestPointToPoint(p,state.point);const distance=state.point.distanceToSquared(p);if(distance<best){best=distance;found=entry;state.nearest.copy(state.point);}}
+    if(!found)return null;
+    const bary=found.triangle.getBarycoord(state.nearest,new T.Vector3()),normal=found.triangle.getNormal(new T.Vector3()),relief=Math.min(.004,Math.abs(p.clone().sub(state.nearest).dot(normal))*.25);
+    p.copy(state.nearest).addScaledVector(normal,.008+relief);
+    return {ids:found.ids,bary:bary.toArray()};
+  }
+  function fitGeometry(source, transform, data, slot, conformChest = false, trunkChest = false, bridgeChest = false) {
     const T = THREE;
     let variants = fitted.get(source); if (!variants) fitted.set(source, variants = new Map());
-    const key = data.restGeometry.uuid+':'+slot+':'+conformChest+':'+transform.elements.map(x => x.toFixed(6)).join(',');
+    const key = data.restGeometry.uuid+':'+slot+':'+conformChest+':'+trunkChest+':'+bridgeChest+':'+transform.elements.map(x => x.toFixed(6)).join(',');
     if (variants.has(key)) return variants.get(key);
     const geometry = source.clone().applyMatrix4(transform), pos = geometry.attributes.position;
     const indices = new Uint16Array(pos.count*4), weights = new Float32Array(pos.count*4), p = new T.Vector3(), n = new T.Vector3(), samplePoint = new T.Vector3();
     const blend = new T.Matrix4(), normal = new T.Matrix3(), normals = geometry.attributes.normal;
-    let flatPlate=false;
+    let flatPlate=false;const bridgeSamples=bridgeChest?new Array(pos.count):null;
     if(slot==='chest'){
       geometry.computeBoundingBox();const box=geometry.boundingBox,center=box.getCenter(new T.Vector3()),depth=box.max.z-box.min.z;
       // The source breastplate was a flat panel 17 cm in front of the torso.
@@ -133,7 +150,7 @@ var ArenaEquipmentFit = (() => {
       // The selected Roman model is a front breastplate, despite its curved
       // depth. Fit its inner surface and unsupported edges to the torso while
       // leaving its rigid inventory/drop geometry unchanged.
-      flatPlate=depth<.20||conformChest;
+      flatPlate=!(trunkChest||bridgeChest)&&(depth<.20||conformChest);
       if(flatPlate)for(let i=0;i<pos.count;i++){
         p.fromBufferAttribute(pos,i);const relief=.008+.009*(p.z-box.min.z)/Math.max(.001,depth);
         if(!conformChest)p.x=center.x+(p.x-center.x)*.86;
@@ -146,6 +163,7 @@ var ArenaEquipmentFit = (() => {
         if(z!==null)p.z=conformChest?Math.max(p.z,z+.018):z+relief;
         pos.setXYZ(i,p.x,p.y,p.z);
       }
+      if(bridgeChest)for(let i=0;i<pos.count;i++){p.fromBufferAttribute(pos,i);bridgeSamples[i]=bridgeSurface(p,data);pos.setXYZ(i,p.x,p.y,p.z);}
       geometry.computeVertexNormals();
     }
     // Transfer in the captured rest pose. The shoulder rim/straps need the same
@@ -157,13 +175,13 @@ var ArenaEquipmentFit = (() => {
       // Use the same trunk blend across each horizontal row of the rigid Roman
       // panel. Nearby arm weights otherwise pull its side out during a strike.
       if(conformChest&&p.y<1.61){samplePoint.x=0;const z=chestSurface(samplePoint,data,true);if(z!==null)samplePoint.z=z;}
-      const samples = nearest(surface,samplePoint), influences = new Map();
-      for (const {point,d} of samples) {
-        const influence = 1/Math.max(.000004,d);
+      const samples = bridgeSamples?.[i]?bridgeSamples[i].ids.map((vertex,j)=>({point:{ids:components.map(k=>data.restGeometry.attributes.skinIndex[k](vertex)),weights:components.map(k=>data.restGeometry.attributes.skinWeight[k](vertex))},influence:bridgeSamples[i].bary[j]})):nearest(surface,samplePoint), influences = new Map();
+      for (const {point,d,influence:exactInfluence} of samples) {
+        const influence = exactInfluence??(1/Math.max(.000004,d));
         for (let k = 0; k < 4; k++) if (point.weights[k]) {
           // A metal breastplate must not stretch sideways with the upper arm.
-          // Keep its high shoulder tips flexible; the torso panel follows the ribs.
-          const id=(flatPlate&&p.y<1.61||slot==='strap')?data.torsoIds[point.ids[k]]:point.ids[k];
+          // Roman tips can follow the shoulder. The joined Medusa bridges follow the torso.
+          const id=trunkChest?data.medusaTorsoIds[point.ids[k]]:bridgeChest?data.medusaBridgeIds[point.ids[k]]:(flatPlate&&p.y<1.61||slot==='strap')?data.torsoIds[point.ids[k]]:point.ids[k];
           influences.set(id,(influences.get(id)||0)+point.weights[k]*influence);
         }
       }
@@ -186,6 +204,30 @@ var ArenaEquipmentFit = (() => {
     variants.set(key,geometry);
     let owned=bodyVariants.get(data.restGeometry);if(!owned)bodyVariants.set(data.restGeometry,owned=[]);
     owned.push({variants,key,geometry});return geometry;
+  }
+  // A full cuirass needs radial clearance on broad/bellied cosmetic bodies.
+  // Read the captured neutral skin, never the animation frame at download time.
+  function medusaChestFit(m,group,data){
+    if(!m.gladiatorAppearance)return {height:1,radial:1};
+    if(medusaFits321.has(data.restGeometry))return medusaFits321.get(data.restGeometry);
+    const T=THREE,height=m.gladiatorAppearance.appearance.height/178,inverse=data.anchors.chest.clone().invert(),a=data.restGeometry.attributes,skin=data.shell.mesh.geometry.attributes.position;
+    const trunk=data.body.skeleton.bones.map(b=>/Spine|Hips|Neck/.test(b.name)),bins=new Map(),p=new T.Vector3();
+    for(let i=0;i<skin.count;i++){
+      let weight=0;for(let k=0;k<4;k++)if(trunk[a.skinIndex[components[k]](i)])weight+=a.skinWeight[components[k]](i);
+      if(weight<.75)continue;p.fromBufferAttribute(skin,i).applyMatrix4(inverse).divideScalar(height);
+      if(p.y<-.355||p.y>.248)continue;
+      const z=p.z-.075,r=Math.hypot(p.x,z),angle=Math.atan2(p.x,z),key=Math.floor((p.y+.355)/.603*18)+':'+Math.floor((angle+Math.PI)/(Math.PI*2)*24),old=bins.get(key);
+      if(!old||r>old.radius)bins.set(key,{point:p.clone(),radius:r});
+    }
+    const sample=group.clone(true),material=new T.MeshBasicMaterial({side:T.DoubleSide}),ray=new T.Raycaster();
+    sample.position.set(0,0,0);sample.quaternion.identity();sample.scale.set(1,1,1);sample.traverse(o=>{if(o.isMesh)o.material=material;});sample.updateMatrixWorld(true);
+    let radial=1.09;for(const {point,radius}of bins.values()){
+      if(radius<.025)continue;
+      const origin=new T.Vector3(0,point.y,.075),direction=point.clone().sub(origin).normalize();ray.set(origin,direction);
+      const hit=ray.intersectObject(sample,true).find(h=>h.distance>.025);
+      if(hit)radial=Math.max(radial,(radius+.006)/hit.distance);
+    }
+    material.dispose();const fit={height,radial};medusaFits321.set(data.restGeometry,fit);return fit;
   }
   function sync(m) {
     if(m.teamBand)m.teamBand.group.visible=!m.gear.chest.group.visible;
@@ -214,14 +256,20 @@ var ArenaEquipmentFit = (() => {
       if (name === 'chest' && m.chestModel === 'gladiator_chest') placement.multiply(new T.Matrix4().makeScale(1,1,.84));
       // Narrow the worn front plate to the ribs; keep the item preview unchanged.
       if (name === 'chest' && m.chestModel === 'roman_chest') placement.multiply(new T.Matrix4().makeScale(.54/.62,1,1));
+      if(name==='chest'&&m.chestModel==='medusa_chest'){
+        const fit=data.medusaChestScale321=medusaChestFit(m,group,data),h=fit.height,r=fit.radial;
+        placement.multiply(new T.Matrix4().makeTranslation(0,0,.075*h)).multiply(new T.Matrix4().makeScale(h*r,h,h*r)).multiply(new T.Matrix4().makeTranslation(0,0,-.075));
+      }
       const base = data.anchors[name].clone().multiply(placement), meshes = [];
       group.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) meshes.push(o); });
       for (const old of meshes) {
         old.updateMatrix(); const local = old.matrix.clone();
         for (let parent = old.parent; parent && parent !== group; parent = parent.parent) { parent.updateMatrix(); local.premultiply(parent.matrix); }
-        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name,name==='chest'&&m.chestModel==='roman_chest');
+        const medusa=name==='chest'&&m.chestModel==='medusa_chest';let bridge=false;
+        if(medusa)for(let node=old;node&&node!==group;node=node.parent)if(node.name==='medusa_chest_bridges'){bridge=true;break;}
+        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name,name==='chest'&&m.chestModel==='roman_chest',medusa&&!bridge,bridge);
         const mesh = new T.SkinnedMesh(geometry,wornMaterial(old.material));
-        mesh.name = old.name; mesh.userData = {...old.userData, wornEquipment164:true};
+        mesh.name = old.name; mesh.userData = {...old.userData, wornEquipment164:true, ...(bridge?{medusaBridge321:true}:{})};
         mesh.castShadow = old.castShadow; mesh.receiveShadow = old.receiveShadow;
         // Rest-pose bounds are invalid during duck/roll; use the same policy as the body.
         mesh.frustumCulled = false;
@@ -239,7 +287,8 @@ var ArenaEquipmentFit = (() => {
   const officerNames = Object.freeze({
     officer_chest: 'Roma subayı göğüs zırhı',
     officer_chest_black: 'Siyah Roma subayı göğüs zırhı',
-    roman_chest: 'Roma göğüs zırhı'
+    roman_chest: 'Roma göğüs zırhı',
+    medusa_chest: 'Medusa göğüs zırhı'
   });
   const officerTemplates = new Map(), officerLoads = new Map(), officerFailures = new Map();
   let pendingChest;
@@ -262,6 +311,7 @@ var ArenaEquipmentFit = (() => {
       });
       return variant;
     }
+    if(id === 'medusa_chest') return globalThis.LudusEquipmentCatalog.load(THREE,id);
     const bytes = await ArenaAssetLoad(id === 'roman_chest' ? 'assets/armor-v301/roman_chest.glb' : 'assets/armor-v295/officer_chest.glb');
     const {scene} = await new T.GLTFLoader().parseAsync(bytes, '');
     // The exported mesh is centred and faces +Z. Size the worn shell once;
@@ -323,7 +373,8 @@ var ArenaEquipmentFit = (() => {
     }
   });
   function placeChest(group,id) {
-    if (officer.has(id)) group.position.set(-.010,-.078,.039);
+    if (id === 'medusa_chest') group.position.set(0,0,0);
+    else if (officer.has(id)) group.position.set(-.010,-.078,.039);
     else group.position.set(-.025,-.09,id === 'chest_plate' ? .17 : .04);
   }
   // Called only after the last actor using a cosmetic body shape is disposed.
