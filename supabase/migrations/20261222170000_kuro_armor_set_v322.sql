@@ -29,6 +29,23 @@ join public.ludus_shop_catalog c on c.sku=v.baseline_sku
 on conflict(sku) do update set category=excluded.category,name=excluded.name,
  kind=excluded.kind,model=excluded.model,price=excluded.price,subcategory=excluded.subcategory;
 
+-- Retire only the superseded catalog records. Free their unique sort positions
+-- before inserting the replacement recipes. No user-owned rows are deleted.
+-- Refuse to change outstanding orders, jobs, and market listings.
+do $$
+declare old_skus text[] := array['helmet-medusa','chest-medusa','manica-medusa','legs-medusa'];
+begin
+ if exists(select 1 from public.ludus_shop_orders where sku=any(old_skus)) then
+  raise exception 'Check historical orders before retiring obsolete SKUs';
+ end if;
+ update public.ludus_items i set model=c.model from public.ludus_shop_catalog c
+ join public.ludus_shop_catalog o on o.sku=any(old_skus) and c.sku=replace(o.sku,'-medusa','-kuro')
+ where i.model=o.model and i.kind=c.kind;
+ delete from ludus_supply_private.recipes where sku=any(old_skus);
+ delete from ludus_supply_private.production_recipes_v118 where sku=any(old_skus);
+ delete from public.ludus_shop_catalog where sku=any(old_skus);
+end $$;
+
 insert into ludus_supply_private.production_recipes_v118
  (sku,name,kind,model,ingredients,output_type,output_quantity,sort_order)
 select c.sku,c.name,c.kind,c.model,r.ingredients,r.output_type,r.output_quantity,v.sort_order
@@ -48,22 +65,6 @@ insert into ludus_supply_private.recipes(sku,ingredients)
 select sku,ingredients from ludus_supply_private.production_recipes_v118
 where sku in ('helmet-kuro','chest-kuro','manica-kuro','legs-kuro')
 on conflict(sku) do update set ingredients=excluded.ingredients;
-
--- Retire only the superseded catalog records. No user-owned rows are deleted.
--- Refuse to change outstanding orders, jobs, and market listings.
-do $$
-declare old_skus text[] := array['helmet-medusa','chest-medusa','manica-medusa','legs-medusa'];
-begin
- if exists(select 1 from public.ludus_shop_orders where sku=any(old_skus)) then
-  raise exception 'Check historical orders before retiring obsolete SKUs';
- end if;
- update public.ludus_items i set model=c.model from public.ludus_shop_catalog c
- join public.ludus_shop_catalog o on o.sku=any(old_skus) and c.sku=replace(o.sku,'-medusa','-kuro')
- where i.model=o.model and i.kind=c.kind;
- delete from ludus_supply_private.recipes where sku=any(old_skus);
- delete from ludus_supply_private.production_recipes_v118 where sku=any(old_skus);
- delete from public.ludus_shop_catalog where sku=any(old_skus);
-end $$;
 
 -- The new articulated manica follows the same learned arm-coverage rule as the
 -- existing segmented manica. Preserve the V301 formula and all learned rates.
