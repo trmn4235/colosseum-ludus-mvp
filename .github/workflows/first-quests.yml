@@ -10,8 +10,8 @@ jobs:
   staff-safari:
     # Native WebKit gives the closest Safari coverage. Linux WebKit r2370
     # stalls animation callbacks on backdrop-filter layers (playwright#43426).
-    # Keep native WebKit on macOS 15 when ARM runner capacity is exhausted.
-    runs-on: macos-15-intel
+    # Native arm64 WebKit is required for the courtyard WebGL scene.
+    runs-on: macos-26
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
