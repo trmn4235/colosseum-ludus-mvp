@@ -3,10 +3,10 @@
 (function(root){
  'use strict';
  const records=Object.freeze({
-  medusa_helmet:Object.freeze({id:'medusa_helmet',label:'Medusa miğferi',kind:'helmet',file:'../armor-v321/medusa_helmet.glb',asset:'assets/armor-v321/medusa_helmet.glb',format:'glb',triangles:9530,height:.527,preserveHeadFrame:true,setId:'medusa'}),
-  medusa_chest:Object.freeze({id:'medusa_chest',label:'Medusa göğüs zırhı',kind:'chest',file:'../armor-v321/medusa_chest.glb',asset:'assets/armor-v321/medusa_chest.glb',format:'glb',triangles:6695,height:.6,preserveBodyFrame:true,setId:'medusa'}),
-  medusa_manica:Object.freeze({id:'medusa_manica',label:'Medusa kol koruması',kind:'gloves',file:'../armor-v321/medusa_manica.glb',asset:'assets/armor-v321/medusa_manica.glb',format:'glb',triangles:4055,height:.25,armour:true,side:'Right',setId:'medusa'}),
-  medusa_greaves:Object.freeze({id:'medusa_greaves',label:'Medusa bacak koruması',kind:'legs',file:'../armor-v321/medusa_greaves.glb',asset:'assets/armor-v321/medusa_greaves.glb',format:'glb',triangles:6502,height:.46,setId:'medusa'}),
+  kuro_helmet:Object.freeze({id:'kuro_helmet',label:'Kuro miğferi',kind:'helmet',file:'../armor-v322/kuro_helmet.glb',asset:'assets/armor-v322/kuro_helmet.glb',format:'glb',triangles:5160,height:.399,preserveHeadFrame:true,setId:'kuro'}),
+  kuro_chest:Object.freeze({id:'kuro_chest',label:'Kuro göğüs zırhı',kind:'chest',file:'../armor-v322/kuro_chest.glb',asset:'assets/armor-v322/kuro_chest.glb',format:'glb',triangles:6824,height:.61,preserveBodyFrame:true,setId:'kuro'}),
+  kuro_manica:Object.freeze({id:'kuro_manica',label:'Kuro kol koruması',kind:'gloves',file:'../armor-v322/kuro_manica.glb',asset:'assets/armor-v322/kuro_manica.glb',format:'glb',triangles:4630,height:.25,armour:true,side:'Both',setId:'kuro'}),
+  kuro_greaves:Object.freeze({id:'kuro_greaves',label:'Kuro bacak koruması',kind:'legs',file:'../armor-v322/kuro_greaves.glb',asset:'assets/armor-v322/kuro_greaves.glb',format:'glb',triangles:6372,height:.46,setId:'kuro'}),
   shield_dura:Object.freeze({"id":"shield_dura","label":"Dura Europos oval kalkanı","kind":"shield","file":"../equipment-v198/shield_dura.cme","triangles":2484,"height":1.12,"subcategory":"large_shields"}),
   shield_parma:Object.freeze({"id":"shield_parma","label":"Ahşap Parma kalkanı","kind":"shield","file":"../equipment-v198/shield_parma.cme","triangles":2016,"height":0.74,"subcategory":"small_medium_shields"}),
   shield_celtic:Object.freeze({"id":"shield_celtic","label":"Yeşil motifli kalkan","kind":"shield","file":"../equipment-v198/shield_celtic.cme","triangles":3432,"height":0.78,"subcategory":"small_medium_shields"}),

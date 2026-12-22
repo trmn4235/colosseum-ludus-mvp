@@ -1,18 +1,18 @@
 /* Four real armor items, existing item rules and bounded self-contained assets.
-   Pose/attachment checks live in medusa-runtime-v321; SQL executes in its own gate. */
+   Pose/attachment checks live in kuro-runtime-v322; SQL executes in its own gate. */
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const visuals=require('../item-visuals-v199.js'),production=require('../ludus-production-v119.js'),training=require('../training-sandbox-v319.js');
 const specs=[
- ['helmet-medusa','medusa_helmet','helmet','helmet-gold'],
- ['chest-medusa','medusa_chest','chest','chest-plate'],
- ['manica-medusa','medusa_manica','gloves','manica-segmented'],
- ['legs-medusa','medusa_greaves','legs','legs']
+ ['helmet-kuro','kuro_helmet','helmet','helmet-gold'],
+ ['chest-kuro','kuro_chest','chest','chest-plate'],
+ ['manica-kuro','kuro_manica','gloves','manica-segmented'],
+ ['legs-kuro','kuro_greaves','legs','legs']
 ];
 const context=()=>{const c=vm.createContext({});for(const f of ['clan-equipment-v35.js','equipment-catalog-v167.js'])vm.runInContext(fs.readFileSync(f,'utf8'),c);return c;};
-test('Medusa has exactly four independent armor choices and preserves existing upgrades and sockets',()=>{
+test('Kuro has exactly four independent armor choices and preserves existing upgrades and sockets',()=>{
  const c=context(),system=c.LudusItemSystem;
- assert.deepEqual(Object.values(visuals.records).filter(r=>r.model.startsWith('medusa_')).map(r=>r.sku).sort(),specs.map(r=>r[0]).sort());
- assert.deepEqual(Object.values(c.LudusEquipmentCatalog.records).filter(r=>r.setId==='medusa').map(r=>r.id).sort(),specs.map(r=>r[1]).sort());
+ assert.deepEqual(Object.values(visuals.records).filter(r=>r.model.startsWith('kuro_')).map(r=>r.sku).sort(),specs.map(r=>r[0]).sort());
+ assert.deepEqual(Object.values(c.LudusEquipmentCatalog.records).filter(r=>r.setId==='kuro').map(r=>r.id).sort(),specs.map(r=>r[1]).sort());
  const fighter=training.createFighter(),hands=JSON.stringify([fighter.items.main_hand,fighter.items.off_hand]);
  for(const [sku,model,kind,baseline]of specs){
   const base=system.baseStats(kind),stat=system.statsFor(kind)[0].key;
@@ -33,10 +33,10 @@ test('Medusa has exactly four independent armor choices and preserves existing u
  }
  assert.equal(JSON.stringify([fighter.items.main_hand,fighter.items.off_hand]),hands);
  const config=training.createDefault();config.teams[0].fighters[0].items=fighter.items;assert.equal(training.validate(config),true);
- assert.deepEqual(training.roster(config)[0].items.filter(i=>i.model.startsWith('medusa_')).map(i=>i.equipped_slot).sort(),['chest','gloves','helmet','legs']);
+ assert.deepEqual(training.roster(config)[0].items.filter(i=>i.model.startsWith('kuro_')).map(i=>i.equipped_slot).sort(),['chest','gloves','helmet','legs']);
 });
 test('additive server catalog and recipes map to the same four obtainable items',()=>{
- const files=fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('_medusa_armor_set_v321.sql'));assert.equal(files.length,1);
+ const files=fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('_kuro_armor_set_v322.sql'));assert.equal(files.length,1);
  const sql=fs.readFileSync('supabase/migrations/'+files[0],'utf8');
  const catalog=sql.slice(sql.indexOf('insert into public.ludus_shop_catalog'),sql.indexOf('insert into ludus_supply_private.production_recipes_v118'));
  const recipes=sql.slice(sql.indexOf('insert into ludus_supply_private.production_recipes_v118'),sql.indexOf('insert into ludus_supply_private.recipes'));
@@ -45,7 +45,7 @@ test('additive server catalog and recipes map to the same four obtainable items'
 });
 test('learned armor protection applies to all four equipped pieces and never to the bare left arm',()=>{
  const staff=require('../staff-combat-v288.js');
- const f={helmet:true,chest:true,shoulders:true,shoulderModel:'medusa_manica',greaves:true,staffCombatV288:{role:'trainer',kind:'gladiator',learned:['doctore_012','doctore_013','doctore_014','doctore_015']}};
+ const f={helmet:true,chest:true,shoulders:true,shoulderModel:'kuro_manica',greaves:true,staffCombatV288:{role:'trainer',kind:'gladiator',learned:['doctore_012','doctore_013','doctore_014','doctore_015']}};
  for(const [region,flag]of [['head','helmet'],['chest','chest'],['rightArm','shoulders'],['leftLeg','greaves'],['rightLeg','greaves']]){
   assert.equal(staff.damage({},f,100,region),99.8);assert.equal(staff.damage({},{...f,[flag]:false},100,region),100);assert.equal(staff.damage({},{...f,staffCombatV288:undefined},100,region),100);
  }
@@ -63,7 +63,7 @@ function model(file){
  for(const m of doc.meshes)for(const p of m.primitives){assert.ok(!p.attributes.JOINTS_0&&!p.attributes.WEIGHTS_0);assert.ok(doc.accessors[p.attributes.POSITION].min.every(Number.isFinite));assert.ok(doc.accessors[p.attributes.POSITION].max.every(Number.isFinite));}
  return {bytes:bytes.length,doc,triangles,draws};
 }
-test('the four shipped GLBs and inventory icons stay within explicit Medusa transfer and scene budgets',()=>{
+test('the four shipped GLBs and inventory icons stay within explicit Kuro transfer and scene budgets',()=>{
  const c=context();let bytes=0,triangles=0,draws=0;
  for(const [sku,id,kind]of specs){
   const record=c.LudusEquipmentCatalog.entry(id),asset=model(record.asset);assert.equal(record.kind,kind);assert.equal(record.format,'glb');assert.equal(record.triangles,asset.triangles,id+' catalog reports instantiated scene triangles');

@@ -77,8 +77,8 @@ test('every deployed unit uses a canonical class and supported role; every loado
 test('all 40 V303 wearable/weapon items appear on actual season teams; arena-only pit props stay outside Story',()=>{
  const used=new Set(),presetsUsed=new Set;
  for(const unit of allUnits())if(unit.loadout){presetsUsed.add(unit.loadout);for(const [slot,model]of Object.entries(season.presets[unit.loadout].slots))if(model)used.add(pieceKind(slot,model)+':'+model);}
- // V321 adds independently obtainable armor without rewriting the authored season.
- const laterItems=new Set(['medusa_helmet','medusa_chest','medusa_manica','medusa_greaves']);
+ // V322 adds independently obtainable armor without rewriting the authored season.
+ const laterItems=new Set(['kuro_helmet','kuro_chest','kuro_manica','kuro_greaves']);
  const equipment=Object.values(visuals.records).filter(row=>row.kind!=='supply'&&!laterItems.has(row.model));assert.equal(equipment.length,40);
  for(const record of equipment)assert.ok(used.has(record.kind+':'+record.model),`${record.name} never appears in a chapter`);
  assert.deepEqual([...presetsUsed].sort(),Object.keys(season.presets).sort());

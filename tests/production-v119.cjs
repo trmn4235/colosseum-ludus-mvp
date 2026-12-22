@@ -62,7 +62,7 @@ function fn(text,name){const escaped=name.replaceAll('.','\\.');const m=text.mat
  await db.exec(migration('selected_armor_v301').split('-- Ranked arm coverage:')[0]);await db.exec(migration('selected_armor_v301').split('-- Ranked arm coverage:')[0]);
  // This production fixture has no ranked-combat schema. Execute the actual
  // additive catalog/recipe section twice; full ranked SQL has its own fixture.
- const medusa=migration('medusa_armor_set_v321').split('-- The new articulated manica')[0];await db.exec(medusa);await db.exec(medusa);
+ const kuro=migration('kuro_armor_set_v322').split('-- Retire only the superseded')[0];await db.exec(kuro);await db.exec(kuro);
  const officerRows=await q("select sku,category,price from ludus_shop_catalog where model in ('officer_chest','officer_chest_black')");
  assert.equal(officerRows.length,2);assert.ok(officerRows.every(row=>row.category==='Göğüs Zırhı'&&row.price===100));
  const catalog=require('../ludus-production-v119.js');
