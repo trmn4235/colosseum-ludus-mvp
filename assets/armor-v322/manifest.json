@@ -18,9 +18,9 @@
     "sha256": "0cd06e3c39dd3e8646cbe32cf86099191305a3a0b54de93e4c080e3ef72c6988"
   },
   "kuro_greaves": {
-    "triangles": 6372,
-    "bytes": 105224,
-    "draws": 11,
-    "sha256": "2c939f87dc4f2c5373e493402542d2673c4260fe69dff04c13c782a331b52147"
+    "triangles": 6890,
+    "bytes": 115372,
+    "draws": 12,
+    "sha256": "88dbc06e711d4546596c51a232e5a473f6762064d6e108075be2ced652952f80"
   }
 }

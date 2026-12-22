@@ -238,20 +238,27 @@ def legs():
  def row(y,d):
   t=(y+225)/450
   return (y,102+49*t+d,106+56*t+d,0,16)
- arc([row(y,3+3*sin(y/12)) for y in lin(-244,278,8)],ink,n=16)
+ # Gather the dark cloth just above the knee, under the hanging lames.
+ arc([row(y,d) for y,d in [(-244,0),(-225,9),(-212,4),(-195,16),(-184,7),(-167,19),(-142,9),(-116,18),(-91,6),(-54,7),(20,3),(145,2),(278,2)]],silk,n=16)
  for h in (266,209,152,95,38,-19):
   arc([row(h+y,d) for y,d in [(0,9),(-4,13),(-50,21),(-54,18),(-54,14)]],ink,-2.5,.70,14,True)
   y,u,v,x,z=row(h-42,21)
   for lo,hi in [(-2.46,-1.12),(-1.06,.66)]:
-   pipe([(u*sin(t),y,z+v*cos(t)) for t in lin(lo,hi,8)],3.8 if h==-52 else 2,red)
+   pipe([(u*sin(t),y,z+v*cos(t)) for t in lin(lo,hi,8)],4.4 if h==-19 else 2.8,red)
    for t in lin(lo+.07,hi-.07,4):
-    pipe([((u+1)*sin(t),y-6,z+(v+1)*cos(t)),((u+1)*sin(t+.025),y+6,z+(v+1)*cos(t+.025))],2.9,red)
+    pipe([((u+1)*sin(t),y-8,z+(v+1)*cos(t)),((u+1)*sin(t+.025),y+8,z+(v+1)*cos(t+.025))],2.9,red)
  flush()
  group('tabi',(-116,-296,10))
  # Asymmetrically swept shoe upper and a raised sole, local ankle origin.
  outline=[(-47,-38),(-34,-64),(0,-68),(36,-62),(49,-31),(51,94),(64,181),(58,232),(28,264),(-17,269),(-55,254),(-66,222),(-60,143),(-46,66)]
  grid([[(x*k,h+max(z-200,0)*.09,z*k) for x,z in outline] for h,k in [(-90,1),(-79,1.02),(-74,.97),(-65,1),(-34,.988)]]+
-      [[(x*.87,21-min(1,max(0,z/120))*34,z*.88)for x,z in outline],[(x*.84,47,min(z*.72,56))for x,z in outline]],ink,True,False,True,True)
+      [[(x*.87,21-min(1,max(0,z/120))*34,z*.88)for x,z in outline],[(x*.84,47,min(z*.72,56))for x,z in outline]],silk,True,False,True,True)
+ # Bound cloth shoes with raised diagonal bands and an ankle cuff.
+ for i in range(3):
+  z=78+i*47
+  pipe([(x,25-35*min(1,max(0,(z+x*.36)/120))-20*(abs(x)/50)**3,z+x*.36) for x in [-51,-35,-17,0,17,35,51]],4.8,silk,5)
+ for h in [27,47]:
+  pipe([(51*sin(t),h+5*sin(2*t),61*cos(t)) for t in lin(-pi,pi,12)[:-1]],5,silk,4,True)
  flush()
 def studio():
  for p,power,w,c in [((-1.2,-1.65,2.2),170,1.45,(1,.90,.76)),((1.4,-.8,.55),65,.82,(.75,.86,1)),((0,1.4,1.25),215,1.25,(1,.84,.61))]:

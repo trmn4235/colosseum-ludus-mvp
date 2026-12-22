@@ -247,11 +247,17 @@ var ArenaEquipmentFit = (() => {
       data.underlayer=[];
       m.visual.traverse(o=>{
         if(o===data.body || o.name==='GladiatorWrap'){
-          data.underlayer.push([o,o.material]);o.material=kuroCloth322;
+          data.underlayer.push([o,o.material,o.visible]);
+          // The old wrap intersects the articulated thigh panels on long strides.
+          if(o.name==='GladiatorWrap')o.visible=false;
+          else o.material=kuroCloth322;
         }
       });
     }else if(!full&&data.underlayer){
-      for(const [o,mat] of data.underlayer)if(o.material===kuroCloth322)o.material=mat;
+      for(const [o,mat,visible] of data.underlayer){
+        if(o.name==='GladiatorWrap')o.visible=visible;
+        else if(o.material===kuroCloth322)o.material=mat;
+      }
       data.underlayer=null;
     }
   }

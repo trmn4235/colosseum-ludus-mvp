@@ -40,7 +40,8 @@ for(const page of scenes)test(page+': Kuro four-slot visuals load once, stay att
  assert.equal(m.gear.armUpper.anchor.parent,m.bones.RightArm);assert.equal(m.gear.armFore.anchor.parent,m.bones.RightForeArm);
  for(const k of ['kuroUpperL','kuroForeL','kuroThighL','kuroThighR','LeftTabi322','RightTabi322'])assert.ok(m.gear[k].group.visible&&meshes(m.gear[k].group).length>0,k);
  assert.ok(m.equipmentFit164.underlayer?.length);
- const originalSkin=m.equipmentFit164.underlayer[0][1];
+ const originalSkin=m.equipmentFit164.underlayer.find(([o])=>o===m.equipmentFit164.body)[1];
+ const wrap=m.visual.getObjectByName('GladiatorWrap');assert.equal(wrap.visible,false);
  const matrices=new Map();
  for(const pose of ['idle','walk','run','attack','guard','roll','fall'])for(let i=0;i<5;i++){
   Object.assign(f,{hp:100,action:'idle',move:0,blocking:false,timer:i/10,deadTime:0,walk:i/5});
@@ -62,7 +63,7 @@ for(const page of scenes)test(page+': Kuro four-slot visuals load once, stay att
  assert.equal(m.gear.chest.group,chest);assert.equal(m.gear.helmet.group,helmet);assert.notEqual(meshes(m.gear.Leftgreave.group)[0].geometry,meshes(one)[0].geometry,'changing legs model without changing enabled flag refreshes actual mesh');
  f.greaveModel=ids[3];c.ImportedGladiator.animate(f,m,1.1,1/60);assert.equal(meshes(m.gear.Leftgreave.group)[0].geometry,meshes(one)[0].geometry);
  assert.equal(c.ClassEquipment.item({kind:'greaves',itemEntry:{item:{model:ids[3]}}}),template,'drop uses actual pair template');
- for(const [flag,slot]of [['helmet','helmet'],['chest','chest'],['shoulders','armFore'],['greaves','Leftgreave']]){f[flag]=false;c.ImportedGladiator.animate(f,m,2,1/60);assert.equal(m.gear[slot].group.visible,false);assert.equal(m.equipmentFit164.body.material,originalSkin);
+ for(const [flag,slot]of [['helmet','helmet'],['chest','chest'],['shoulders','armFore'],['greaves','Leftgreave']]){f[flag]=false;c.ImportedGladiator.animate(f,m,2,1/60);assert.equal(m.gear[slot].group.visible,false);assert.equal(m.equipmentFit164.body.material,originalSkin);assert.equal(wrap.visible,true);
  if(flag==='shoulders')assert.equal(m.gear.kuroUpperL.group.visible,false);
  if(flag==='greaves')assert.equal(m.gear.kuroThighL.group.visible,false);
  f[flag]=true;}
