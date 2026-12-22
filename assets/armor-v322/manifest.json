@@ -1,0 +1,26 @@
+{
+  "kuro_helmet": {
+    "triangles": 5160,
+    "bytes": 128016,
+    "draws": 5,
+    "sha256": "2e0629bcbe48f90f611fa011690ae3a56dfac33fb5da57367ac1178ef9e91899"
+  },
+  "kuro_chest": {
+    "triangles": 6824,
+    "bytes": 146328,
+    "draws": 8,
+    "sha256": "9db1e7fd7c077aba2b697698551fe581d0cd077960701d96f81bbbffffaec548"
+  },
+  "kuro_manica": {
+    "triangles": 4630,
+    "bytes": 100424,
+    "draws": 7,
+    "sha256": "0cd06e3c39dd3e8646cbe32cf86099191305a3a0b54de93e4c080e3ef72c6988"
+  },
+  "kuro_greaves": {
+    "triangles": 6890,
+    "bytes": 115372,
+    "draws": 12,
+    "sha256": "88dbc06e711d4546596c51a232e5a473f6762064d6e108075be2ced652952f80"
+  }
+}

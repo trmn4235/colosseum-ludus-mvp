@@ -2,14 +2,14 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {rigRuntime}=require('./performance-v84.cjs');
 const scenes=['arena.html','savas.html','multiplayer.html','ludus.html','caravan-rig-v126.js','ranked-gladiator-runtime-v253.js'];
-const ids=['medusa_helmet','medusa_chest','medusa_manica','medusa_greaves'];
+const ids=['kuro_helmet','kuro_chest','kuro_manica','kuro_greaves'];
 async function runtime(page){
  const c=await rigRuntime(page.endsWith('.js')?'arena.html':page,page.endsWith('.js')?{rigFile:page}:{});
  vm.runInContext(fs.readFileSync('gladiator-appearance-v320.js','utf8'),c);await c.ImportedGladiator.load(()=>{});
  vm.runInContext(fs.readFileSync('equipment-catalog-v167.js','utf8'),c);return c;
 }
 function meshes(root){const result=[];root.traverse(o=>{if(o.isMesh)result.push(o);});return result;}
-for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay attached and swap independently',async()=>{
+for(const page of scenes)test(page+': Kuro four-slot visuals load once, stay attached and swap independently',async()=>{
  const c=await runtime(page),T=c.THREE,requests=[],load=c.ArenaAssetLoad;
  c.ArenaAssetLoad=async url=>{requests.push(url);return load(url);};
  const m=c.GladiatorAppearance.create(c.ImportedGladiator,321,'murmillo',{}),other=c.GladiatorAppearance.create(c.ImportedGladiator,322,'murmillo',{});
@@ -38,6 +38,10 @@ for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay a
   assert.equal(m.gear[side+'greave'].anchor.parent,m.bones[side+'Leg']);
  }
  assert.equal(m.gear.armUpper.anchor.parent,m.bones.RightArm);assert.equal(m.gear.armFore.anchor.parent,m.bones.RightForeArm);
+ for(const k of ['kuroUpperL','kuroForeL','kuroThighL','kuroThighR','LeftTabi322','RightTabi322'])assert.ok(m.gear[k].group.visible&&meshes(m.gear[k].group).length>0,k);
+ assert.ok(m.equipmentFit164.underlayer?.length);
+ const originalSkin=m.equipmentFit164.underlayer.find(([o])=>o===m.equipmentFit164.body)[1];
+ const wrap=m.visual.getObjectByName('GladiatorWrap');assert.equal(wrap.visible,false);
  const matrices=new Map();
  for(const pose of ['idle','walk','run','attack','guard','roll','fall'])for(let i=0;i<5;i++){
   Object.assign(f,{hp:100,action:'idle',move:0,blocking:false,timer:i/10,deadTime:0,walk:i/5});
@@ -47,7 +51,7 @@ for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay a
   if(pose==='roll')Object.assign(f,{action:'dodge',evadeKind:'roll',duration:.65});
   if(pose==='fall')Object.assign(f,{action:'down',hp:0,deadTime:i/10});
   c.ImportedGladiator.animate(f,m,i/10,1/60);m.root.updateMatrixWorld(true);
-  for(const [slot,bone]of [['helmet','Head'],['armUpper','RightArm'],['armFore','RightForeArm'],['Leftgreave','LeftLeg'],['Rightgreave','RightLeg']]){
+  for(const [slot,bone]of [['helmet','Head'],['armUpper','RightArm'],['armFore','RightForeArm'],['kuroUpperL','LeftArm'],['kuroForeL','LeftForeArm'],['kuroThighL','LeftUpLeg'],['kuroThighR','RightUpLeg'],['LeftTabi322','LeftFoot'],['RightTabi322','RightFoot'],['Leftgreave','LeftLeg'],['Rightgreave','RightLeg']]){
    const matrix=new T.Matrix4().copy(m.bones[bone].matrixWorld).invert().multiply(m.gear[slot].group.matrixWorld).elements;
    if(!matrices.has(slot))matrices.set(slot,matrix.slice());
    assert.ok(matrix.every((v,j)=>Number.isFinite(v)&&Math.abs(v-matrices.get(slot)[j])<1e-5),pose+' '+slot+' does not slide');
@@ -59,17 +63,20 @@ for(const page of scenes)test(page+': Medusa four-slot visuals load once, stay a
  assert.equal(m.gear.chest.group,chest);assert.equal(m.gear.helmet.group,helmet);assert.notEqual(meshes(m.gear.Leftgreave.group)[0].geometry,meshes(one)[0].geometry,'changing legs model without changing enabled flag refreshes actual mesh');
  f.greaveModel=ids[3];c.ImportedGladiator.animate(f,m,1.1,1/60);assert.equal(meshes(m.gear.Leftgreave.group)[0].geometry,meshes(one)[0].geometry);
  assert.equal(c.ClassEquipment.item({kind:'greaves',itemEntry:{item:{model:ids[3]}}}),template,'drop uses actual pair template');
- for(const [flag,slot]of [['helmet','helmet'],['chest','chest'],['shoulders','armFore'],['greaves','Leftgreave']]){f[flag]=false;c.ImportedGladiator.animate(f,m,2,1/60);assert.equal(m.gear[slot].group.visible,false);f[flag]=true;}
+ for(const [flag,slot]of [['helmet','helmet'],['chest','chest'],['shoulders','armFore'],['greaves','Leftgreave']]){f[flag]=false;c.ImportedGladiator.animate(f,m,2,1/60);assert.equal(m.gear[slot].group.visible,false);assert.equal(m.equipmentFit164.body.material,originalSkin);assert.equal(wrap.visible,true);
+ if(flag==='shoulders')assert.equal(m.gear.kuroUpperL.group.visible,false);
+ if(flag==='greaves')assert.equal(m.gear.kuroThighL.group.visible,false);
+ f[flag]=true;}
  c.ImportedGladiator.animate(f,m,3,1/60);const rev=m.gearRevisionV84;for(let i=0;i<5;i++)c.ImportedGladiator.animate(f,m,4+i/60,1/60);assert.equal(m.gearRevisionV84,rev,'stationary loadout does not rebuild');
  c.ImportedGladiator.dispose(m);c.ImportedGladiator.dispose(other);
 });
-test('Medusa neutral fits follow body dimensions with separate shell and shoulder-strap weights',async()=>{
+test('Kuro neutral fits follow body dimensions with separate shell and shoulder-strap weights',async()=>{
  const c=await runtime('arena.html'),T=c.THREE;await Promise.all(ids.map(id=>c.LudusEquipmentCatalog.load(T,id)));await c.ArenaEquipmentFit.officer.load(ids[1]);
  const variants=[{}, {height:170,weight:0,muscle:0,jaw:-1,nose:-1,cheek:-1}, {weight:.65,muscle:.9}, {weight:.85,muscle:.55}, {height:186,weight:1,muscle:1,jaw:1,nose:1,cheek:1}],fits=[];
  for(const appearance of variants){
   const m=c.GladiatorAppearance.create(c.ImportedGladiator,321,'murmillo',appearance),f=new c.ArenaCombat(()=>.999).reset('normal','murmillo').fighters[0];
   Object.assign(f,{helmet:true,helmetModel:ids[0],chest:true,chestModel:ids[1],shoulders:true,shoulderModel:ids[2],greaves:true,greaveModel:ids[3],shield:false});c.ClassEquipment.sync(m,f);m.root.updateMatrixWorld(true);
-  const fit=m.equipmentFit164.medusaChestScale321;fits.push(fit);assert.equal(fit.height,(appearance.height||178)/178);assert.ok(fit.radial>=1&&fit.radial<1.5);
+  const fit=m.equipmentFit164.kuroChestScale322;fits.push(fit);assert.equal(fit.height,(appearance.height||178)/178);assert.ok(fit.radial>=1&&fit.radial<1.5);
   const upper=m.gear.armUpper.group,body=m.equipmentFit164.body,attr=body.geometry.attributes,inverse=upper.matrixWorld.clone().invert(),methods=['getX','getY','getZ','getW'];body.skeleton.update();
   for(let i=0;i<attr.position.count;i++){
    let weight=0;for(let k=0;k<4;k++)if(body.skeleton.bones[attr.skinIndex[methods[k]](i)].name.includes('RightArm'))weight+=attr.skinWeight[methods[k]](i);
@@ -77,11 +84,11 @@ test('Medusa neutral fits follow body dimensions with separate shell and shoulde
    if(Math.abs(p.y)>.115||Math.abs(Math.atan2(p.x,p.z))>2.3)continue;
    const t=(p.y+.125)/.25,r=.078+.015*t+.003*Math.sin(Math.PI*t);assert.ok(Math.hypot((p.x-.007*t)/(r-.001),(p.z-.020*t)/(.92*r-.001))<=.976,'upper skin clears actual tapered inner wall');
   }
-  assert.ok(meshes(m.gear.chest.group).some(mesh=>mesh.userData.medusaBridge321),'separate leather strap node uses its own fitting branch');
+  assert.ok(meshes(m.gear.chest.group).some(mesh=>mesh.userData.kuroBridge322),'separate leather strap node uses its own fitting branch');
   for(const mesh of meshes(m.gear.chest.group)){
-   const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i++)for(let k=0;k<4;k++)if(a.skinWeight[methods[k]](i)>1e-6)assert.ok(!(mesh.userData.medusaBridge321?/(Left|Right)(ForeArm|Hand)|Neck/:/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/).test(mesh.skeleton.bones[a.skinIndex[methods[k]](i)].name),'shell follows torso; leather straps exclude forearm, hand and neck weights');
+   const a=mesh.geometry.attributes;for(let i=0;i<a.position.count;i++)for(let k=0;k<4;k++)if(a.skinWeight[methods[k]](i)>1e-6)assert.ok(!(mesh.userData.kuroBridge322?/(Left|Right)(ForeArm|Hand)|Neck/:/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/).test(mesh.skeleton.bones[a.skinIndex[methods[k]](i)].name),'shell follows torso; leather straps exclude forearm, hand and neck weights');
   }
-  const radial=m.medusaUpperScale321;Object.assign(f,{x:0,z:0,angle:0,blocking:true});c.ImportedGladiator.animate(f,m,.5,1/60);assert.equal(m.medusaUpperScale321,radial,'guard cannot resample a bent pose');assert.equal(m.equipmentFit164.medusaChestScale321,fit);
+  const radial=m.kuroUpperScale322;Object.assign(f,{x:0,z:0,angle:0,blocking:true});c.ImportedGladiator.animate(f,m,.5,1/60);assert.equal(m.kuroUpperScale322,radial,'guard cannot resample a bent pose');assert.equal(m.equipmentFit164.kuroChestScale322,fit);
   c.ImportedGladiator.dispose(m);
  }
  assert.ok(fits[0].radial>=1.09&&fits[0].radial<1.1,'default keeps smooth cloth clearance');assert.ok(fits[2].radial>1.07);assert.ok(fits[3].radial>=1.24);assert.ok(fits[4].radial>=1.32);
@@ -94,7 +101,7 @@ function combatRuntime(page){
  const load=source.indexOf('var LudusLoadout='),finish=source.includes('P.damageProjectileV10=')?source.indexOf('})();',source.indexOf('P.damageProjectileV10=',load))+5:source.length;
  vm.runInContext(source.slice(load,finish).replace(/<\/script>[\s\S]*?<script[^>]*>/g,''),c);return c;
 }
-const slots=[['helmet','helmetModel','medusa_helmet','helmet'],['chest','chestModel','medusa_chest','chest'],['shoulders','shoulderModel','medusa_manica','gloves'],['greaves','greaveModel','medusa_greaves','legs']];
+const slots=[['helmet','helmetModel','kuro_helmet','helmet'],['chest','chestModel','kuro_chest','chest'],['shoulders','shoulderModel','kuro_manica','gloves'],['greaves','greaveModel','kuro_greaves','legs']];
 for(const page of ['arena.html','savas.html','multiplayer.html','ranked-gladiator-runtime-v253.js','caravan-core-v126.js'])test(page+': loadout, death, drop and pickup preserve four identities and item tokens',()=>{
  const c=combatRuntime(page),combat=new c.ArenaCombat(()=>.999).reset('normal','murmillo'),f=combat.fighters[0],attacker=combat.fighters[5];combat.allowDrops=true;
  // Practice drops have no server inventory token. The appearance metadata is still required.

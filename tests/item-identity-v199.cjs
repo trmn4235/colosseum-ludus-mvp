@@ -16,7 +16,7 @@ test('all equipment cards preserve exact identity, aliases and neutral unknowns 
  assert.equal(visuals.entry({kind:'chest',model:'starter'}).model,'chest_plate');assert.equal(visuals.entry({kind:'chest'}).model,'chest_plate');assert.equal(visuals.entry({kind:'helmet',model:'secutor'}).model,'gold');assert.equal(visuals.entry({kind:'gloves',model:'starter'}).model,'armor_shoulder');
 });
 test('recipes, enhancements, Sica and Gladius assets remain unchanged',()=>{
- const c=context();assert.equal(hash(JSON.stringify(c.LudusProduction.recipes.filter(r=>!['chest-officer','chest-officer-black','roman-chest','manica-support','helmet-medusa','chest-medusa','manica-medusa','legs-medusa'].includes(r.sku)))),'d1f52fa1e01ec4316a481766b9eb28016193cb413dcf0f6073d065832424e3b2');
+ const c=context();assert.equal(hash(JSON.stringify(c.LudusProduction.recipes.filter(r=>!['chest-officer','chest-officer-black','roman-chest','manica-support','helmet-kuro','chest-kuro','manica-kuro','legs-kuro'].includes(r.sku)))),'d1f52fa1e01ec4316a481766b9eb28016193cb413dcf0f6073d065832424e3b2');
  for(const [sku,sha]of [['sica','6e4fb7ab8a4dca6bcb4c270229bbe3722c6c8b84ff5d32240f0ea9a5b354e772'],['gladius','af2cc23aff60ed5f9a9d762c06ad4ec445ac20c44db2ac1270af63d35cebae35']]){assert.equal(c.LudusProduction.photo(sku),'assets/items-v118/'+sku+'.webp');assert.equal(hash(fs.readFileSync(c.LudusProduction.photo(sku))),sha);assert.equal(visuals.nameForItem({kind:'weapon',model:sku}),null);}
 });
 test('22 exact model renders and optimized original chest stay within budgets',()=>{

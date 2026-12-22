@@ -81,7 +81,7 @@ test('draft reload and arena tickets stay separate from account state and combat
  storage.setItem('ludus:inventory','owned');storage.setItem('ludus:active-battle','server-ticket');
  sandbox.saveDraft(storage,config);
  assert.deepEqual(sandbox.loadDraft(storage),config);
- assert.equal(sandbox.prepareSelection(storage,config),'arena.html?practice=sandbox&v=revision319');
+ assert.equal(sandbox.prepareSelection(storage,config),'arena.html?practice=sandbox&v=revision322');
  const ticket=sandbox.practiceTicket(storage,classes);
  assert.equal(ticket.trainingSandbox,true);assert.equal(ticket.mode,'4x5');assert.equal(ticket.roster.length,6);
  assert.equal(ticket.id,undefined);assert.equal(ticket.owner_id,undefined);assert.equal(ticket.loot,undefined);
@@ -122,4 +122,27 @@ test('canonical combat snapshots omit forged legacy stats, tokens and unrelated 
  const item=sandbox.roster(config)[0].items[0];
  for(const key of ['base_stats','sapphires','token','equipped_by'])assert.equal(item[key],undefined);
  assert.equal(sandbox.roster(config)[0].gladiator.name,'Sen');
+});
+
+test('V322 converts only exact retired armor records in stored selections and drafts',()=>{
+ const storage=memory(),config=sandbox.setTeamCounts(sandbox.createDefault(),[2,3,1]);
+ const subject=config.teams[1].fighters[2];
+ subject.name='Titus';
+ for(const [slot,sku] of [['helmet','helmet-kuro'],['gloves','manica-kuro'],['chest','chest-kuro'],['legs','legs-kuro']]){
+  const item=subject.items[slot]=sandbox.createItem(sku,slot);
+  item.enhancement=17;item.emeralds=[{id:10,value:90}];
+ }
+ const prior=structuredClone(config);
+ for(const item of Object.values(prior.teams[1].fighters[2].items)){
+  if(!item?.model.startsWith('kuro_'))continue;
+  item.sku=item.sku.replace('-kuro','-medusa');item.model=item.model.replace('kuro_','medusa_');item.name='legacy';
+ }
+ for(const key of [sandbox.selectionKey,sandbox.storageKey])storage.setItem(key,JSON.stringify(prior));
+ assert.deepEqual(sandbox.loadDraft(storage),config);
+ assert.equal(sandbox.practiceTicket(storage,classes).roster.length,6);
+ for(const key of [sandbox.selectionKey,sandbox.storageKey])assert.deepEqual(JSON.parse(storage.getItem(key)),config);
+ prior.teams[1].fighters[2].items.helmet.model='unknown';
+ const broken=JSON.stringify(prior);storage.setItem(sandbox.selectionKey,broken);
+ assert.equal(sandbox.practiceTicket(storage,classes),null);
+ assert.equal(storage.getItem(sandbox.selectionKey),broken,'invalid selections must never be rewritten');
 });

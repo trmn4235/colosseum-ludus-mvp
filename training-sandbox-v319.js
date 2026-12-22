@@ -114,12 +114,34 @@
   }));
  }
  function saveDraft(storage,config){validate(config);storage.setItem(storageKey,JSON.stringify(config));return config;}
- function parseStored(storage,key){const raw=storage.getItem(key);if(!raw||raw.length>262144)return null;return JSON.parse(raw);}
+ // Migration only. Match the exact retired SKU, model and slot. Keep the
+ // complete draft (including opponents, bonuses and sockets) intact.
+ function parseStored(storage,key,arenaClasses){
+  const raw=storage.getItem(key);if(!raw||raw.length>262144)return null;
+  const config=JSON.parse(raw);
+  let changed=false;
+  if(config?.version===319&&Array.isArray(config.teams)){
+   for(const team of config.teams)for(const fighter of team.fighters){
+    for(const sku of ['helmet-kuro','chest-kuro','manica-kuro','legs-kuro']){
+     const row=visuals().records[sku];if(!row)continue;
+     const item=fighter.items[row.kind];
+     if(item?.kind!==row.kind||item.equipped_slot!==row.kind||
+        item.sku!==sku.replace('-kuro','-medusa')||item.model!==row.model.replace('kuro_','medusa_'))continue;
+     Object.assign(item,{sku,model:row.model,name:row.name});changed=true;
+    }
+   }
+  }
+  if(changed){
+   validate(config,arenaClasses);
+   try{storage.setItem(key,JSON.stringify(config));}catch{/* Read-only storage still allows this session to use the validated draft. */}
+  }
+  return config;
+ }
  function loadDraft(storage){try{const config=parseStored(storage,storageKey);validate(config);return clone(config);}catch{return createDefault();}}
- function prepareSelection(storage,config){validate(config);storage.setItem(selectionKey,JSON.stringify(config));return 'arena.html?practice=sandbox&v=revision319';}
+ function prepareSelection(storage,config){validate(config);storage.setItem(selectionKey,JSON.stringify(config));return 'arena.html?practice=sandbox&v=revision322';}
  function practiceTicket(storage,arenaClasses){
   try{
-   const entries=roster(parseStored(storage,selectionKey),arenaClasses),player=entries[0];
+   const entries=roster(parseStored(storage,selectionKey,arenaClasses),arenaClasses),player=entries[0];
    return {mode:'4x5',trainingSandbox:true,roster:entries,snapshot:{gladiator:clone(player.gladiator),items:clone(player.items)}};
   }catch{return null;}
  }

@@ -60,9 +60,20 @@ function fn(text,name){const escaped=name.replaceAll('.','\\.');const m=text.mat
  await db.exec(migration('selected_shields_v198'));await db.exec(migration('selected_shields_v198'));
  await db.exec(migration('officer_chest_v295'));await db.exec(migration('officer_chest_v295'));
  await db.exec(migration('selected_armor_v301').split('-- Ranked arm coverage:')[0]);await db.exec(migration('selected_armor_v301').split('-- Ranked arm coverage:')[0]);
- // This production fixture has no ranked-combat schema. Execute the actual
- // additive catalog/recipe section twice; full ranked SQL has its own fixture.
- const medusa=migration('medusa_armor_set_v321').split('-- The new articulated manica')[0];await db.exec(medusa);await db.exec(medusa);
+ // Exercise a fresh install, then an upgrade over occupied unique sort positions,
+ // and repeat the migration. The ranked-combat function has a separate fixture.
+ await db.exec('create table if not exists public.ludus_shop_orders(sku text)');
+ const kuro=migration('kuro_armor_set_v322').split('-- The new articulated manica')[0];
+ await db.exec(kuro);
+ const retired=kuro.match(/declare old_skus text\[\] := array\[([^\]]+)\]/)[1].replaceAll(String.fromCharCode(39),'').split(',');
+ for(const sku of retired){
+  const dest=sku.split('-')[0]+'-kuro';
+  await db.exec(`insert into ludus_shop_catalog(sku,name,kind,model,category,price) select '${sku}',name,kind,model,category,price from ludus_shop_catalog where sku='${dest}';
+  delete from ludus_supply_private.recipes where sku='${dest}';
+  update ludus_supply_private.production_recipes_v118 set sku='${sku}' where sku='${dest}';`);
+ }
+ await db.exec(kuro);await db.exec(kuro);
+ assert.equal((await q('select count(*) n from ludus_supply_private.production_recipes_v118 where sort_order between 262 and 265'))[0].n,4);
  const officerRows=await q("select sku,category,price from ludus_shop_catalog where model in ('officer_chest','officer_chest_black')");
  assert.equal(officerRows.length,2);assert.ok(officerRows.every(row=>row.category==='Göğüs Zırhı'&&row.price===100));
  const catalog=require('../ludus-production-v119.js');

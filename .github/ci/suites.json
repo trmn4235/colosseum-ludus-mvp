@@ -424,11 +424,11 @@
         "tests/gladiator-*-v320.cjs",
         "tools/gladiator-v320/**",
         "supabase/migrations/*gladiator_appearance_v320.sql",
-        "tests/medusa-*.cjs",
-        "tools/medusa-v321/**",
-        "assets/armor-v321/**",
-        "assets/items-v321/**",
-        "supabase/migrations/*medusa_armor_set_v321.sql"
+        "tests/kuro-*.cjs",
+        "tools/kuro-v322/**",
+        "assets/armor-v322/**",
+        "assets/items-v322/**",
+        "supabase/migrations/*kuro_armor_set_v322.sql"
       ]
     },
     {

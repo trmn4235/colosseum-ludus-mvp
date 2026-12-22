@@ -3,7 +3,7 @@
  * Inventory/drop templates remain rigid and unchanged.
  */
 var ArenaEquipmentFit = (() => {
-  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap(), bodyVariants = new WeakMap(), medusaFits321 = new WeakMap();
+  const surfaces = new WeakMap(), fitted = new WeakMap(), materials = new WeakMap(), bodies = new WeakMap(), bodyVariants = new WeakMap(), kuroFits322 = new WeakMap();
   const slots = ['chest', 'shoulder', 'otherShoulder', 'collar'];
   const components = ['getX', 'getY', 'getZ', 'getW'];
   function wornMaterial(source) {
@@ -79,9 +79,9 @@ var ArenaEquipmentFit = (() => {
     }
     const trunkId=body.skeleton.bones.findIndex(b=>/^(?:mixamorig:?)?Spine2(?:_\d+)?$/.test(b.name));
     const torsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm)/.test(b.name)&&trunkId>=0?trunkId:i);
-    const medusaTorsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
-    const medusaBridgeIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
-    m.equipmentFit164 = { body, restGeometry:body.geometry, surface, anchors, restBones, shell, torsoIds, medusaTorsoIds, medusaBridgeIds, bind:new T.Matrix4() };
+    const kuroTorsoIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(Shoulder|Arm|ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
+    const kuroBridgeIds=body.skeleton.bones.map((b,i)=>/(Left|Right)(ForeArm|Hand)|Neck/.test(b.name)&&trunkId>=0?trunkId:i);
+    m.equipmentFit164 = { body, restGeometry:body.geometry, surface, anchors, restBones, shell, torsoIds, kuroTorsoIds, kuroBridgeIds, bind:new T.Matrix4() };
   }
   function chestSurface(p,data,torsoOnly=false){
     const T=THREE,s=data.shell,key=p.x.toFixed(4)+':'+p.y.toFixed(4);
@@ -180,8 +180,8 @@ var ArenaEquipmentFit = (() => {
         const influence = exactInfluence??(1/Math.max(.000004,d));
         for (let k = 0; k < 4; k++) if (point.weights[k]) {
           // A metal breastplate must not stretch sideways with the upper arm.
-          // Roman tips can follow the shoulder. The joined Medusa bridges follow the torso.
-          const id=trunkChest?data.medusaTorsoIds[point.ids[k]]:bridgeChest?data.medusaBridgeIds[point.ids[k]]:(flatPlate&&p.y<1.61||slot==='strap')?data.torsoIds[point.ids[k]]:point.ids[k];
+          // Roman tips can follow the shoulder. The joined Kuro bridges follow the torso.
+          const id=trunkChest?data.kuroTorsoIds[point.ids[k]]:bridgeChest?data.kuroBridgeIds[point.ids[k]]:(flatPlate&&p.y<1.61||slot==='strap')?data.torsoIds[point.ids[k]]:point.ids[k];
           influences.set(id,(influences.get(id)||0)+point.weights[k]*influence);
         }
       }
@@ -207,15 +207,15 @@ var ArenaEquipmentFit = (() => {
   }
   // A full cuirass needs radial clearance on broad/bellied cosmetic bodies.
   // Read the captured neutral skin, never the animation frame at download time.
-  function medusaChestFit(m,group,data){
+  function kuroChestFit(m,group,data){
     if(!m.gladiatorAppearance)return {height:1,radial:1};
-    if(medusaFits321.has(data.restGeometry))return medusaFits321.get(data.restGeometry);
+    if(kuroFits322.has(data.restGeometry))return kuroFits322.get(data.restGeometry);
     const T=THREE,height=m.gladiatorAppearance.appearance.height/178,inverse=data.anchors.chest.clone().invert(),a=data.restGeometry.attributes,skin=data.shell.mesh.geometry.attributes.position;
     const trunk=data.body.skeleton.bones.map(b=>/Spine|Hips|Neck/.test(b.name)),bins=new Map(),p=new T.Vector3();
     for(let i=0;i<skin.count;i++){
       let weight=0;for(let k=0;k<4;k++)if(trunk[a.skinIndex[components[k]](i)])weight+=a.skinWeight[components[k]](i);
       if(weight<.75)continue;p.fromBufferAttribute(skin,i).applyMatrix4(inverse).divideScalar(height);
-      if(p.y<-.355||p.y>.248)continue;
+      if(p.y<-.355||p.y>.107)continue;
       const z=p.z-.075,r=Math.hypot(p.x,z),angle=Math.atan2(p.x,z),key=Math.floor((p.y+.355)/.603*18)+':'+Math.floor((angle+Math.PI)/(Math.PI*2)*24),old=bins.get(key);
       if(!old||r>old.radius)bins.set(key,{point:p.clone(),radius:r});
     }
@@ -227,7 +227,39 @@ var ArenaEquipmentFit = (() => {
       const hit=ray.intersectObject(sample,true).find(h=>h.distance>.025);
       if(hit)radial=Math.max(radial,(radius+.006)/hit.distance);
     }
-    material.dispose();const fit={height,radial};medusaFits321.set(data.restGeometry,fit);return fit;
+    // The extra raised belt leaves less room at the waist when the model bends.
+    // Preserve the minimum stand-off measured for the wider V320 variants.
+    if(radial>1.1)radial+=.055;
+    material.dispose();const fit={height,radial};kuroFits322.set(data.restGeometry,fit);return fit;
+  }
+  // Keep the existing skin, wrap and bind data intact. The complete set uses
+  // black textile underneath the helmet, sleeves, trousers, gloves and tabi.
+  // Restore the exact materials on the first partial loadout or dropped piece.
+  let kuroCloth322;
+  function lining(m,data){
+    const full=m.gear.helmet.group.visible&&m.gear.helmet.group.userData.catalogId==='kuro_helmet'
+        &&m.gear.chest.group.visible&&m.chestModel==='kuro_chest'
+        &&m.gear.armUpper.group.visible&&m.manicaId196==='kuro_manica'
+        &&m.gear.Leftgreave.group.visible&&m.greaveModel321==='kuro_greaves'
+        &&!!m.greaveSource321&&!m.navalGreaves;
+    if(full&&!data.underlayer){
+      kuroCloth322 ||= new THREE.MeshStandardMaterial({name:'Kuro • woven lining',color:0x24262a,roughness:.78});
+      data.underlayer=[];
+      m.visual.traverse(o=>{
+        if(o===data.body || o.name==='GladiatorWrap'){
+          data.underlayer.push([o,o.material,o.visible]);
+          // The old wrap intersects the articulated thigh panels on long strides.
+          if(o.name==='GladiatorWrap')o.visible=false;
+          else o.material=kuroCloth322;
+        }
+      });
+    }else if(!full&&data.underlayer){
+      for(const [o,mat,visible] of data.underlayer){
+        if(o.name==='GladiatorWrap')o.visible=visible;
+        else if(o.material===kuroCloth322)o.material=mat;
+      }
+      data.underlayer=null;
+    }
   }
   function sync(m) {
     if(m.teamBand)m.teamBand.group.visible=!m.gear.chest.group.visible;
@@ -243,6 +275,7 @@ var ArenaEquipmentFit = (() => {
     globalThis.GladiatorAppearance?.fitHelmet?.(m);
     m.gear.helmet.group.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material = wornMaterial(o.material); } });
     const data = m.equipmentFit164; if (!data) return;
+    lining(m,data);
     const T = THREE;
     for (const name of slots) {
       const group = m.gear[name].group;
@@ -256,8 +289,8 @@ var ArenaEquipmentFit = (() => {
       if (name === 'chest' && m.chestModel === 'gladiator_chest') placement.multiply(new T.Matrix4().makeScale(1,1,.84));
       // Narrow the worn front plate to the ribs; keep the item preview unchanged.
       if (name === 'chest' && m.chestModel === 'roman_chest') placement.multiply(new T.Matrix4().makeScale(.54/.62,1,1));
-      if(name==='chest'&&m.chestModel==='medusa_chest'){
-        const fit=data.medusaChestScale321=medusaChestFit(m,group,data),h=fit.height,r=fit.radial;
+      if(name==='chest'&&m.chestModel==='kuro_chest'){
+        const fit=data.kuroChestScale322=kuroChestFit(m,group,data),h=fit.height,r=fit.radial;
         placement.multiply(new T.Matrix4().makeTranslation(0,0,.075*h)).multiply(new T.Matrix4().makeScale(h*r,h,h*r)).multiply(new T.Matrix4().makeTranslation(0,0,-.075));
       }
       const base = data.anchors[name].clone().multiply(placement), meshes = [];
@@ -265,11 +298,11 @@ var ArenaEquipmentFit = (() => {
       for (const old of meshes) {
         old.updateMatrix(); const local = old.matrix.clone();
         for (let parent = old.parent; parent && parent !== group; parent = parent.parent) { parent.updateMatrix(); local.premultiply(parent.matrix); }
-        const medusa=name==='chest'&&m.chestModel==='medusa_chest';let bridge=false;
-        if(medusa)for(let node=old;node&&node!==group;node=node.parent)if(node.name==='medusa_chest_bridges'){bridge=true;break;}
-        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name,name==='chest'&&m.chestModel==='roman_chest',medusa&&!bridge,bridge);
+        const kuro=name==='chest'&&m.chestModel==='kuro_chest';let bridge=false;
+        if(kuro)for(let node=old;node&&node!==group;node=node.parent)if(node.name==='kuro_chest_bridges'){bridge=true;break;}
+        const geometry = fitGeometry(old.geometry,base.clone().multiply(local),data,name,name==='chest'&&m.chestModel==='roman_chest',kuro&&!bridge,bridge);
         const mesh = new T.SkinnedMesh(geometry,wornMaterial(old.material));
-        mesh.name = old.name; mesh.userData = {...old.userData, wornEquipment164:true, ...(bridge?{medusaBridge321:true}:{})};
+        mesh.name = old.name; mesh.userData = {...old.userData, wornEquipment164:true, ...(bridge?{kuroBridge322:true}:{})};
         mesh.castShadow = old.castShadow; mesh.receiveShadow = old.receiveShadow;
         // Rest-pose bounds are invalid during duck/roll; use the same policy as the body.
         mesh.frustumCulled = false;
@@ -288,7 +321,7 @@ var ArenaEquipmentFit = (() => {
     officer_chest: 'Roma subayı göğüs zırhı',
     officer_chest_black: 'Siyah Roma subayı göğüs zırhı',
     roman_chest: 'Roma göğüs zırhı',
-    medusa_chest: 'Medusa göğüs zırhı'
+    kuro_chest: 'Kuro göğüs zırhı'
   });
   const officerTemplates = new Map(), officerLoads = new Map(), officerFailures = new Map();
   let pendingChest;
@@ -311,7 +344,7 @@ var ArenaEquipmentFit = (() => {
       });
       return variant;
     }
-    if(id === 'medusa_chest') return globalThis.LudusEquipmentCatalog.load(THREE,id);
+    if(id === 'kuro_chest') return globalThis.LudusEquipmentCatalog.load(THREE,id);
     const bytes = await ArenaAssetLoad(id === 'roman_chest' ? 'assets/armor-v301/roman_chest.glb' : 'assets/armor-v295/officer_chest.glb');
     const {scene} = await new T.GLTFLoader().parseAsync(bytes, '');
     // The exported mesh is centred and faces +Z. Size the worn shell once;
@@ -373,7 +406,7 @@ var ArenaEquipmentFit = (() => {
     }
   });
   function placeChest(group,id) {
-    if (id === 'medusa_chest') group.position.set(0,0,0);
+    if (id === 'kuro_chest') group.position.set(0,0,0);
     else if (officer.has(id)) group.position.set(-.010,-.078,.039);
     else group.position.set(-.025,-.09,id === 'chest_plate' ? .17 : .04);
   }

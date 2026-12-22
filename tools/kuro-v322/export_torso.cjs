@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const d=path.resolve(process.argv[2]||path.resolve(__dirname,'../../..'));
+const d=path.resolve(process.argv[2]||path.resolve(__dirname,'../..'));
 const output=path.resolve(process.argv[4]||path.join(__dirname,'torso-reference.json'));
 const ctx=vm.createContext({console,URL,TextDecoder,TextEncoder,ArrayBuffer,Uint8Array,Uint16Array,Uint32Array,Float32Array,Float64Array,Int8Array,Int16Array,Int32Array,DataView,Blob,AbortController,Response,setTimeout,clearTimeout});ctx.self=ctx;ctx.document={baseURI:'https://fixture.invalid/'};
 vm.runInContext(fs.readFileSync(d+'/owner-three-r160.js','utf8'),ctx);

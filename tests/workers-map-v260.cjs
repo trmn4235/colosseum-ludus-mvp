@@ -39,7 +39,21 @@ window.supply=LudusSupply.create({client:__client,ready:Promise.resolve({user_id
  const resizeMap=async(width,height)=>{
   await page.setViewportSize({width,height});
   // WebKit can acknowledge resize before its viewport-dependent map layout settles.
-  await page.waitForFunction(({width,height})=>{const map=document.querySelector('.supply-map');return innerWidth===width&&innerHeight===height&&map&&Math.abs(map.clientWidth/map.clientHeight-2)<.02;},{width,height},{timeout:5000});
+  // The previous viewport can also have a 2:1 map. Require a stable box
+  // across frames before taking measurements, with the same 5s deadline.
+  await page.waitForFunction(async({width,height})=>{
+   const measure=()=>{
+    const map=document.querySelector('.supply-map');
+    if(innerWidth!==width||innerHeight!==height||!map||!(Math.abs(map.clientWidth/map.clientHeight-2)<.02))return null;
+    return [map.clientWidth,map.clientHeight].join('x');
+   };
+   const size=measure();if(!size)return false;
+   for(let i=0;i<3;i++){
+    await new Promise(resolve=>requestAnimationFrame(resolve));
+    if(measure()!==size)return false;
+   }
+   return true;
+  },{width,height},{timeout:5000});
  };
  const nonoverlap=async()=>{const theme=await page.evaluate(()=>LudusTheme.current());for(const selector of ['[data-destination]','[data-destination] .supply-node-name']){const boxes=await page.locator(selector).evaluateAll(nodes=>nodes.map(n=>{const b=n.getBoundingClientRect();return{id:n.closest('[data-destination]').dataset.destination,x:b.left,y:b.top,r:b.right,b:b.bottom};}));assert.equal(boxes.length,22,selector);for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j],overlapX=Math.min(a.r,b.r)-Math.max(a.x,b.x),overlapY=Math.min(a.b,b.b)-Math.max(a.y,b.y);assert.ok(overlapX<=1||overlapY<=1,selector+' overlap '+JSON.stringify({theme,viewport:page.viewportSize(),a,b}));}}};
  const refresh=async()=>{await page.locator('.workmap-nav').getByRole('button',{name:'Yenile',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('.workmap-nav button:last-child').disabled);};

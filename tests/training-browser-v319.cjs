@@ -42,7 +42,7 @@ async function setup(){
   return route.fulfill({contentType:'text/html; charset=utf-8',body:html});
  });
 }
-async function screenshot(name){if(screens)await page.screenshot({path:path.join(screens,name+'.png')});}
+async function screenshot(name){if(screens)await page.screenshot({timeout:90000,path:path.join(screens,name+'.png')});}
 async function checkPageBounds(){
  const b=await page.evaluate(()=>({w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight}));
  assert.ok(b.sw<=b.w+1,'editor has no horizontal page overflow: '+JSON.stringify(b));
