@@ -1,5 +1,20 @@
 # Colosseum&Magnus
 
+## Güncel oyun sürümü · V321
+
+[Oyunu aç](https://trmn4235.github.io/colosseum-ludus-mvp/) · [Yayın kontrolleri](docs/main-merge-gate.md)
+
+| Sürüm | Oyuncuya yansıyan değişiklik |
+| --- | --- |
+| [V321](docs/release-v321.md) | Medusa miğferi, göğüs zırhı, kol ve bacak korumaları ayrı ayrı üretilip takılabiliyor. |
+| [V320](docs/release-v320.md) | Her gladyatörün adı, yüzü, vücudu, teni, saçı ve sakalı ayrı kaydediliyor. Görünüm savaş değerlerini etkilemiyor. |
+| [V319](docs/release-v319.md) | Serbest antrenmanda 20 savaşçıya kadar takım ve ekipman düzeni kurulabiliyor. Hızlı set kapatılınca önceki düzen geri geliyor. |
+| [V317](docs/release-v317.md) ve [V318](docs/release-v318.md) | Arena Sisi geçişinde solda yendiğin rakipler, sağda sıradaki kadro görünüyor. |
+
+### Depo bakımı
+
+Dosya adındaki sürüm, o bileşenin hangi sürümde eklendiğini gösterebilir. Bir dosyayı kaldırmadan önce sayfa bağlantılarını, kodun çalışma sırasında oluşturduğu yolları, testleri ve model üretim araçlarını kontrol edin. [Temizlik öncesi V321 dosyaları](https://github.com/trmn4235/colosseum-ludus-mvp/tree/47375a700366fe5869a71fd926cc532b337c1b81) eski sürüm notlarında geçen kaynakları içerir.
+
 ## Açık yelkenler ve cirit V100
 
 Deniz Savaşı gemilerinde kıvrımlı yükseltilmiş bordalar, bordo/beyaz/siyah/yeşil açık yelkenler ve uyumlu amblemler. Yakın kamera, farklı açılardan başlayan ve boyuna kaydırılmış yaklaşmalar. Her gemide sekiz ciritli silahlık; dokunmatik CİRİT AL / AT veya F / Q ile kullanılır. [Oyun görüntüleri, kontroller ve doğrulama](docs/naval-v100/README.md).
