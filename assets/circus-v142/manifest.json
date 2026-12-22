@@ -60,15 +60,6 @@
       "bytes": 316652,
       "sha256": "eccce6609d18bc945936d76dd66f873856c292cdc2ba1b90a7e4513e415c4063",
       "colorSpace": "linear"
-    },
-    {
-      "file": "spectators.webp",
-      "source": "Imagegen; generated specifically for this project",
-      "prompt": "../../docs/circus-maximus-v142.md#generated-spectator-atlas",
-      "layout": "4 columns × 2 rows; 1280 × 1280; RGBA",
-      "bytes": 467416,
-      "sha256": "b5db7b2a94336a1ea145e09c3640c1dfab48ac33cc410db25f87831a6ed57f8a",
-      "colorSpace": "sRGB"
     }
   ]
 }
