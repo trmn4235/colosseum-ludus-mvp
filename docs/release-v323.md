@@ -21,7 +21,7 @@ Savaş hazırlığında gladyatörünü seç, **Kostümler** düğmesine bas ve 
 
 ## Teknik notlar
 
-Önce [veritabanı geçişini](../supabase/migrations/20261223100755_arena_costumes_v323.sql) uygula. Mevcut hesaplar için toplu kayıt oluşturulmaz. İstemci, pencere açılınca koleksiyonu okur. Sunucu açılışta hesap satırını kilitler ve aynı hesap ile sandık numarası için aynı kaydı geri verir. Nadirlik yalnızca sunucuda seçilir. Görünüm değişiklikleri gladyatöre yazılır. Yeni zamanlanmış görev, sürekli sorgu, ödeme, harici varlık yüklemesi veya sosyal medya bağlantısı yoktur.
+Önce [veritabanı geçişini](../supabase/migrations/20261223100755_arena_costumes_v323.sql) ve ardından [hesap erişim kuralını](../supabase/migrations/20261223102111_costume_owner_policy_v323.sql) uygula. Mevcut hesaplar için toplu kayıt oluşturulmaz. İstemci, pencere açılınca koleksiyonu okur. Sunucu açılışta hesap satırını kilitler ve aynı hesap ile sandık numarası için aynı kaydı geri verir. Nadirlik yalnızca sunucuda seçilir. Görünüm değişiklikleri gladyatöre yazılır. Yeni zamanlanmış görev, sürekli sorgu, ödeme, harici varlık yüklemesi veya sosyal medya bağlantısı yoktur.
 
 Yerel denetim için proje kökünde Node.js, Playwright, Chromium ve PGlite ile `node --test tests/costume-*-v323.cjs` çalıştırılır. Tarayıcı testi ağ isteklerini yerel dosya ve sahte hesaplarla sınırlar. Veritabanı testi yalıtılmış PostgreSQL kullanır.
 

@@ -1,7 +1,10 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {PGlite}=require(process.env.LUDUS_PGLITE_MODULE||'@electric-sql/pglite');
-const dir='supabase/migrations/',sql=fs.readFileSync(dir+fs.readdirSync(dir).find(x=>x.endsWith('_arena_costumes_v323.sql')),'utf8');
+const dir='supabase/migrations/';
+const sql=['arena_costumes','costume_owner_policy'].map(name=>
+ fs.readFileSync(dir+fs.readdirSync(dir).find(x=>x.endsWith('_'+name+'_v323.sql')),'utf8')
+).join('\n');
 const [a,b,ga,gb,g2]=[1,2,3,4,5].map(i=>'00000000-0000-4000-a000-00000000000'+i);
 test('V323: ownership, two durable claims, replay, transfer and role protections',async t=>{
  const db=new PGlite();t.after(()=>db.close());
@@ -43,4 +46,10 @@ test('V323: ownership, two durable claims, replay, transfer and role protections
  assert.deepEqual(await rpc('state'),{collection:[],worn:null});
  await assert.rejects(rpc('wear',1),/açılmadı/);
  await assert.rejects(rpc('sell'),/Geçersiz/);
+ // Even if a future admin grants SELECT, the policy must exclude guests and other users.
+ await db.exec('reset role;grant usage on schema auth to authenticated;grant select on ludus_costume_private.wardrobe_v323 to authenticated;set role authenticated');
+ const count=async()=>Number((await db.query('select count(*) from ludus_costume_private.wardrobe_v323')).rows[0].count);
+ assert.equal(await count(),0);
+ await db.exec(`set test.uid='${a}'`);assert.equal(await count(),2);
+ await db.exec("set test.anon='true'");assert.equal(await count(),0);
 });

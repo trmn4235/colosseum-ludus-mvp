@@ -427,6 +427,7 @@
         "costume-*-v323.*",
         "tests/costume-*-v323.cjs",
         "supabase/migrations/*arena_costumes_v323.sql",
+        "supabase/migrations/*costume_owner_policy_v323.sql",
         "tests/kuro-*.cjs",
         "tools/kuro-v322/**",
         "assets/armor-v322/**",
