@@ -65,13 +65,28 @@ test('V323 | preparation, retry, open, skip, replay, wear, switch and remove',as
   await shot('chest-'+width);
   assert.ok(await el('.c323-panel').evaluate(e=>e.scrollHeight<=e.clientHeight+1&&e.scrollWidth<=e.clientWidth+1),'panel fit '+width);
  }
- await el('.c323-open').evaluate(b=>{b.click();b.click()});
- await click('.c323-skip');
+ // A software WebGL frame can take longer than the reveal itself. Observe
+ // the actual opening transition and click in the page before its timer fires.
+ const skipOpening=async(selector,twice=false)=>{
+  const result=await el(selector).evaluate((button,twice)=>new Promise(resolve=>{
+   const stage=document.querySelector('.c323-stage'),skip=document.querySelector('.c323-skip');
+   const observer=new MutationObserver(()=>{
+    if(stage.dataset.scene!=='opening')return;
+    observer.disconnect();clearTimeout(limit);
+    if(!skip.getClientRects().length||skip.disabled)return resolve('skip not available');
+    skip.click();resolve(stage.dataset.scene);
+   });
+   const limit=setTimeout(()=>{observer.disconnect();resolve('opening not observed')},12000);
+   observer.observe(stage,{attributes:true,attributeFilter:['data-scene']});
+   button.click();if(twice)button.click();
+  }),twice);
+  assert.equal(result,'preview');
+ };
+ await skipOpening('.c323-open',true);
  await el('.c323-gladiator #model').waitFor();
  await click('.c323-apply');
  await el('.c323-wear input:checked').waitFor();
- await click('.c323-replay');
- await click('.c323-skip');
+ await skipOpening('.c323-replay');
  assert.deepEqual(await page.evaluate(()=>claims),[1]);
  await el('#modelStatus').waitFor({state:'hidden',timeout:24000});
  await page.waitForTimeout(950);
