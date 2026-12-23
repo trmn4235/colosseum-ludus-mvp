@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {PGlite}=require(process.env.LUDUS_PGLITE_MODULE||'@electric-sql/pglite');
 const dir='supabase/migrations/';
-const sql=['arena_costumes','costume_owner_policy'].map(name=>
+const sql=['arena_costumes','costume_owner_policy','costume_jwt_init'].map(name=>
  fs.readFileSync(dir+fs.readdirSync(dir).find(x=>x.endsWith('_'+name+'_v323.sql')),'utf8')
 ).join('\n');
 const [a,b,ga,gb,g2]=[1,2,3,4,5].map(i=>'00000000-0000-4000-a000-00000000000'+i);
