@@ -1,0 +1,91 @@
+/* V323 — contained in the preparation footer and the optional wardrobe dialog. */
+body[data-roman-screen=savas] #setupPage>.footer>#costumeButton323{
+ position:absolute!important;right:1%!important;min-width:0!important;width:auto!important;height:88%!important;max-height:46px!important;
+ padding:0 clamp(8px,1.8vw,24px)!important;color:#f3ebd5!important;font:700 clamp(11px,2.7dvh,18px) Georgia,serif!important;
+ background:linear-gradient(#27323a,#11191e)!important;border:1px solid #b89556!important;border-radius:6px!important;cursor:pointer;
+}
+body[data-roman-screen=savas][data-preparation-mode=story] #setupPage>.footer>#costumeButton323{position:static!important}
+#costumeDialog323::backdrop{background:#050b10dd}
+#costumeDialog323{
+ position:fixed;inset:0;margin:auto;padding:0;box-sizing:border-box;width:min(1060px,96vw);height:min(640px,94dvh);
+ max-height:96dvh;max-width:98vw;overflow:hidden;border:1px solid var(--as-line);border-radius:var(--as-radius);
+ color:var(--as-text);font:clamp(12px,1.92dvh,16px)/1.32 var(--as-font-body);text-align:left;
+}
+#costumeDialog323[open]{display:grid;grid-template-columns:46% 54%}
+#costumeDialog323 :is([hidden]){display:none!important}
+#costumeDialog323 *{box-sizing:border-box}
+#costumeDialog323 :is(h2,b,small){display:block;margin:0;padding:0}
+#costumeDialog323 #costumeTitle323,#costumeDialog323 .c323-caption b{font:700 var(--as-size-heading)/1.1 var(--as-font-heading);color:var(--as-gold)}
+#costumeDialog323 small{color:var(--as-muted);font-size:.86em}
+#costumeDialog323 button{min-height:0;min-width:0;margin:0;width:auto;height:auto;cursor:pointer;text-transform:none;letter-spacing:normal;background:var(--as-bg);border:1px solid var(--as-line-soft);color:var(--as-text);border-radius:var(--as-radius);padding:.62em .45em;font:700 1.06em/1.15 var(--as-font-heading)}
+#costumeDialog323 button:focus-visible{outline:2px solid var(--as-text);outline-offset:2px}
+#costumeDialog323 button:enabled:hover,#costumeDialog323 button[aria-pressed=true]{border-color:var(--prize);color:var(--prize)}
+#costumeDialog323 button:disabled{cursor:default;opacity:.65}
+#costumeDialog323 .c323-panel{display:flex;flex-direction:column;gap:var(--as-inner-gap);justify-content:space-evenly;padding:clamp(10px,3dvh,32px) clamp(12px,2.3vw,34px);background:linear-gradient(110deg,var(--as-bg),var(--as-surface));overflow:auto}
+#costumeDialog323 :is(header,.c323-wear,.c323-actions){position:static;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-shrink:0}
+#costumeDialog323 .c323-fighter{max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.14em;margin-bottom:.3em}
+#costumeDialog323 .c323-close{padding:0;width:2em;height:2em;font:1.35em Arial}
+#costumeDialog323 .c323-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#costumeDialog323 .c323-list small{font:normal .82em/1.2 var(--as-font-body);margin-top:.2em}
+#costumeDialog323 .c323-wear{min-height:2.65em}
+#costumeDialog323 label{display:flex;align-items:center;gap:.55em;cursor:pointer;color:var(--as-text)}
+#costumeDialog323 input{margin:0;width:1.3em;height:1.3em;accent-color:var(--as-gold)}
+#costumeDialog323 .c323-apply{padding:.46em 1.15em}
+#costumeDialog323 .c323-odds{display:grid;grid-template-columns:repeat(3,1fr);gap:.46em 1em;padding:.85em 0;border-block:1px solid var(--as-line-soft);font-size:.85em}
+#costumeDialog323 .c323-odds span{display:flex;align-items:center;justify-content:space-between;gap:.25em;color:var(--grade)}
+#costumeDialog323 .c323-odds b{font-variant-numeric:tabular-nums;color:var(--as-text)}
+#costumeDialog323 .c323-actions button{flex:1;border-color:var(--as-line)}
+#costumeDialog323 :is(.c323-open,.c323-apply){color:#fff8e4;background:linear-gradient(var(--as-fill-top),var(--as-fill-bottom));border-color:var(--as-gold);text-shadow:0 1px 3px #211306}
+#costumeDialog323 :is(.c323-open,.c323-apply):enabled:hover{color:white;filter:brightness(1.12)}
+#costumeDialog323 .c323-info{text-align:center}
+#costumeDialog323 .c323-stage{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(0deg,#0b141c 0%,#0b141c39 45%,#0b141ca6),url("assets/preparation-v297/colosseum.webp") center/cover}
+#costumeDialog323 .c323-halo{position:absolute;inset:0;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--prize) 34%,transparent),transparent 68%),linear-gradient(90deg,#0b141c6b,transparent 50%,#0b141c95)}
+#costumeDialog323 .c323-gladiator{position:absolute;inset:0 0 14%}
+body[data-roman-screen=savas] #costumeDialog323 #model{display:block!important;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:1!important;visibility:visible!important;transform:none!important;touch-action:none}
+#costumeDialog323 .c323-caption{position:absolute;bottom:4.5%;width:100%;text-align:center;text-shadow:0 2px 6px #000}
+#costumeDialog323 .c323-caption small{margin-top:.48em;font-weight:bold;letter-spacing:.14em;text-transform:uppercase;color:var(--prize)}
+#costumeDialog323 .c323-box{
+ --brass:linear-gradient(115deg,#926433,#e2bb6d 17%,#705226 31%,#edca78 55%,#87622c 78%,#eaca8d);
+ position:absolute;top:46%;left:50%;width:min(61%,42dvh);aspect-ratio:1.55;transform:translate(-50%,-50%);perspective:500px;filter:drop-shadow(0 18px 12px #000a)
+}
+#costumeDialog323 :is(.c323-case,.c323-lid){
+ position:absolute;width:100%;border:3px solid #e2bb6d;
+ background:linear-gradient(90deg,transparent 10%,#593814 10%,#e5ba6d 11%,#916425 16%,transparent 17% 83%,#8b5c25 83%,#f7ce7f 89%,transparent 90%),repeating-linear-gradient(0deg,#0003 0 1px,transparent 2px 21px),linear-gradient(105deg,#31151a,#8c392a,#4d231f 85%,#2c1718);
+ box-shadow:inset 0 0 14px 6px #1609009c, inset 0 0 0 5px #c59956
+}
+#costumeDialog323 .c323-case{height:55%;bottom:0;border-radius:3px 3px 9px 9px}
+#costumeDialog323 .c323-lid{height:44%;top:0;border-radius:15% 15% 2px 2px;transform-origin:center bottom}
+#costumeDialog323 .c323-box i{position:absolute;top:45%;left:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);background:var(--brass);border-radius:50%;box-shadow:0 3px 8px #130d05,inset 0 0 0 3px #ecc880,inset 0 0 0 5px #69431a;display:grid;place-items:center;color:#38230c;font:bold min(2.1vw,3.7dvh) Georgia}
+#costumeDialog323 .c323-rays{position:absolute;inset:-45%;background:radial-gradient(ellipse,#fff8d9,var(--prize) 13%,transparent 58%);opacity:0}
+#costumeDialog323 [data-scene=preview] .c323-box{display:none}
+#costumeDialog323 [data-scene=opening] .c323-lid{animation:c323lift 1.8s ease forwards}
+#costumeDialog323 [data-scene=opening] .c323-rays{animation:c323glow 1.8s ease forwards}
+#costumeDialog323 [data-scene=opening] .c323-box i{animation:c323seal .72s ease-in forwards}
+#costumeDialog323 [data-scene=preview] .c323-gladiator{animation:c323appear .45s ease-out}
+@keyframes c323seal{to{transform:translate(-50%,35%) rotate(50deg);opacity:0}}
+@keyframes c323lift{0%,24%{transform:none}66%,100%{transform:translateY(-28%) rotateX(112deg);opacity:.24}}
+@keyframes c323glow{0%,30%{opacity:0;transform:scale(.25)}80%,100%{opacity:1;transform:scale(1.5)}}
+@keyframes c323appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(max-height:530px){
+ #costumeDialog323{font-size:12px}
+ #costumeDialog323 .c323-panel{padding-block:7px;gap:4px}
+ #costumeDialog323 button{padding-block:.43em}
+ #costumeDialog323 .c323-odds{padding:.52em 0;gap:.36em .75em}
+ #costumeDialog323 .c323-wear{min-height:2.25em}
+}
+@media(max-aspect-ratio:4/5){
+ #costumeDialog323[open]{grid-template-columns:100%;grid-template-rows:42% 58%;font-size:clamp(12px,1.67dvh,15px)}
+ #costumeDialog323 .c323-panel{padding-block:8px;gap:5px}
+ #costumeDialog323 .c323-box{width:min(49%,25dvh)}
+ #costumeDialog323 .c323-box i{font-size:2dvh}
+ #costumeDialog323 .c323-gladiator{bottom:19%}
+ #costumeDialog323 .c323-odds{gap:.45em .65em;font-size:.8em}
+ #costumeDialog323 :is(#costumeTitle323,.c323-caption b){font-size:18px}
+ #costumeDialog323 .c323-caption small{margin-top:.16em}
+}
+@media(max-width:680px) and (orientation:landscape),(max-width:362px) and (orientation:portrait){
+ #costumeDialog323 .c323-odds{grid-template-columns:repeat(2,1fr);font-size:10px;gap:2px 10px;padding:3px 0}
+ #costumeDialog323 .c323-panel{padding:6px 10px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){#costumeDialog323 *{animation:none!important}}
+#costumeDialog323 .c323-progress{position:absolute;top:43%;width:100%;padding:8px;text-align:center;background:#0b141ce0;color:var(--as-text);pointer-events:none}

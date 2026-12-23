@@ -1,11 +1,12 @@
 # Colosseum&Magnus
 
-## Güncel oyun sürümü · V322
+## Güncel oyun sürümü · V323
 
 [Oyunu aç](https://trmn4235.github.io/colosseum-ludus-mvp/) · [Yayın kontrolleri](docs/main-merge-gate.md)
 
 | Sürüm | Oyuncuya yansıyan değişiklik |
 | --- | --- |
+| [V323](docs/release-v323.md) | Savaş hazırlığında iki ücretsiz Zafer Sandığı, Samuray Kuro ve Kıpçak kostümleri, altı nadirlik ve gladyatöre özel görünüm seçimi. |
 | [V322](docs/release-v322.md) | Kuro seti dört bağımsız parçadan oluşur. İki kol ve iki bacak hareketi ayrı ayrı takip eder. |
 | [V320](docs/release-v320.md) | Her gladyatörün adı, yüzü, vücudu, teni, saçı ve sakalı ayrı kaydediliyor. Görünüm savaş değerlerini etkilemiyor. |
 | [V319](docs/release-v319.md) | Serbest antrenmanda 20 savaşçıya kadar takım ve ekipman düzeni kurulabiliyor. Hızlı set kapatılınca önceki düzen geri geliyor. |

@@ -237,7 +237,7 @@ var ArenaEquipmentFit = (() => {
   // Restore the exact materials on the first partial loadout or dropped piece.
   let kuroCloth322;
   function lining(m,data){
-    const full=m.gear.helmet.group.visible&&m.gear.helmet.group.userData.catalogId==='kuro_helmet'
+    const full=m.gear.helmet.group.visible&&['kuro_helmet','kipcak_helmet'].includes(m.gear.helmet.group.userData.catalogId)
         &&m.gear.chest.group.visible&&m.chestModel==='kuro_chest'
         &&m.gear.armUpper.group.visible&&m.manicaId196==='kuro_manica'
         &&m.gear.Leftgreave.group.visible&&m.greaveModel321==='kuro_greaves'
