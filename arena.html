@@ -83,7 +83,7 @@ var LudusGems=(function(){
  function image(stone){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(stone.family,stone.id));}
  return {svg,image};
 })();
-</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#eee2cb"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision322"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
+</script><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Colosseum&amp;Magnus"><meta name="theme-color" content="#eee2cb"><link rel="manifest" href="manifest.webmanifest?v=revision95"><link rel="apple-touch-icon" href="app-icon.png"><meta name="game-version" content="revision323"><script>/* Browser bars belong to Safari. Home-screen mode fills the available display. */
 var LudusApp=(function(){
  const standalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  let prompt;
@@ -1916,19 +1916,19 @@ var LudusBattle=(function(){
   if(route.get('practice')==='story-gx'){
    ticket=StoryGXPracticeV302.practiceTicket(sessionStorage,ArenaClasses);
    if(ticket)return ticket;
-   location.replace('savas.html?v=revision322');throw Error('Önce gladyatör ve Story savaşçısı seç.');
+   location.replace('savas.html?v=revision323');throw Error('Önce gladyatör ve Story savaşçısı seç.');
   }
   if(route.get('practice')===ArenaArcherV300.mode){
    ticket=ArenaArcherV300.practiceTicket(sessionStorage,ArenaClasses);
    if(ticket)return ticket;
-   location.replace('savas.html?v=revision322');throw Error('Önce gladyatör ve okçu görevi seç.');
+   location.replace('savas.html?v=revision323');throw Error('Önce gladyatör ve okçu görevi seç.');
   }
   if(route.get('practice')===ArenaAnimalsV298.mode){
    ticket=ArenaAnimalsV298.practiceTicket(sessionStorage,ArenaClasses);
    if(ticket)return ticket;
-   location.replace('savas.html?v=revision322');throw Error('Önce gladyatör ve hayvan seç.');
+   location.replace('savas.html?v=revision323');throw Error('Önce gladyatör ve hayvan seç.');
   }
-  const id=route.get('battle');if(!/^[a-f0-9-]{36}$/i.test(id||'')){location.replace('savas.html?v=revision322');throw Error('Savaş hazırlığından gladyatörünü seç.');}const u=await client.auth.getUser();if(u.error||!u.data.user||u.data.user.is_anonymous){location.replace('index.html');throw Error('Giriş gerekli.');}LudusNavigation.setOwner(u.data.user.id);
+  const id=route.get('battle');if(!/^[a-f0-9-]{36}$/i.test(id||'')){location.replace('savas.html?v=revision323');throw Error('Savaş hazırlığından gladyatörünü seç.');}const u=await client.auth.getUser();if(u.error||!u.data.user||u.data.user.is_anonymous){location.replace('index.html');throw Error('Giriş gerekli.');}LudusNavigation.setOwner(u.data.user.id);
   const pending=LudusResults.read(u.data.user.id);if(pending.length){await LudusResults.flush(client,u.data.user.id);if(pending.some(r=>r.payload.p_battle===id)){LudusNavigation.back('savas.html',{recovered:'1'});throw Error('Bekleyen savaş sonucu kaydedildi.');}}
   const r=await client.from('ludus_battles').select('*').eq('id',id).eq('owner_id',u.data.user.id).single();if(r.error)throw Error('Savaş kaydı okunamadı: '+r.error.message);ticket=r.data;if(ticket.finished_at){LudusNavigation.back('savas.html');throw Error('Bu savaş tamamlandı. Yeni savaş seç.');}return ticket;}
  function stage(won,stats){if(ticket?.trainingSandbox)throw Error('Antrenman hesabına kaydedilemez.');if(!ticket)throw Error('Savaş kaydı hazır değil');if(ticket.week_id)return storyWeekly.stage(ticket,won,stats);return LudusResults.stage(ticket.owner_id,ticket.id,won,stats,ticket.rule_version===2?'ludus_finish_battle_v2':'ludus_finish_battle');}

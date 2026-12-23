@@ -739,6 +739,7 @@ var LudusHelmets=(function(){
  const T=THREE,templates={},waiting=new T.Group();let pending;
  const names={viking_helmet:'Boynuzlu Viking miğferi',steel_helmet:'Çelik miğfer',sylvain_helmet:'Vizörlü gladyatör miğferi',gladiator:'Gladyatör miğferi',knights:'Şövalye miğferi',winged:'Kanatlı miğfer',roman:'Roma miğferi'};
  function model(value,type='murmillo'){
+  if(value==='kipcak_helmet'&&globalThis.ArenaCostumeV323)return value;
   if(globalThis.LudusEquipmentCatalog?.entry(value)?.kind==='helmet')return value;
   if(value==='roman'||value==='roman_helmet')return 'roman';
   if(value==='gold'||value==='gladiator'||value==='gladiator_helmet')return 'gladiator';
@@ -769,7 +770,7 @@ var LudusHelmets=(function(){
  async function load(){if(pending)return pending;pending=Promise.all(['gladiator','knights','winged','roman'].map(async key=>{
    const bytes=await ArenaAssetLoad(LUDUS_HELMET_DATA[key]);const source=await new T.GLTFLoader().parseAsync(bytes,'');templates[key]=prepare(source.scene,key);
   })).catch(error=>{pending=null;throw error;});return pending;}
- function get(value,type){const key=model(value,type);if(globalThis.LudusEquipmentCatalog?.entry(key)?.kind==='helmet')return globalThis.LudusEquipmentCatalog.request(T,key)||waiting;return templates[key]||waiting;}
+ function get(value,type){const key=model(value,type);if(key==='kipcak_helmet')return globalThis.ArenaCostumeV323.kipcak(T);if(globalThis.LudusEquipmentCatalog?.entry(key)?.kind==='helmet')return globalThis.LudusEquipmentCatalog.request(T,key)||waiting;return templates[key]||waiting;}
  // Measurements belong to each actor. Capture neutral skin transforms at first equip,
  // after anatomy preparation; later hairstyle, morph and helmet swaps must not sample a pose.
  const headFits=new WeakMap(),fitAttributes=new WeakMap();let fitAttributeId=0;
@@ -1092,7 +1093,10 @@ var ImportedGladiator=(function(){
   if(f.hp<=0&&f.corpseEquipment)f={...f,...f.corpseEquipment};
   // Reuse the existing sword rig for three short swings without extra model assets.
   if(f.action==='triple')f={...f,action:'attack',timer:f.timer%.2,chain:1+Math.floor(f.timer/.2)};
-  m.root.position.set(f.x,0,f.z);m.root.rotation.y=f.angle;ClassEquipment.sync(m,f);globalThis.GladiatorAppearance?.helmet(m,f);
+  m.root.position.set(f.x,0,f.z);m.root.rotation.y=f.angle;
+  const costumeView=globalThis.ArenaCostumeV323?.view(f)||f;
+  ClassEquipment.sync(m,costumeView);globalThis.GladiatorAppearance?.helmet(m,costumeView);
+  globalThis.ArenaCostumeV323?.paint(m,costumeView);
    const planting=(['attack','recoil','stagger','hurt'].includes(f.action)||f.guardFlash>0||f.reaction>0||f.motionVersion===163&&f.action==='evade'&&f.evadeKind==='duck'||f.motionVersion===163&&f.action==='idle'&&f.move<.1&&['spear','trident','trident_gladiator','halberd'].includes(f.weapon))&&f.hp>0;
    if(planting&&(!m.plantedFeet||f.action==='attack'&&f.timer<(m.plantTimer||0))){m.root.updateMatrixWorld(true);m.plantedFeet={};m.plantElapsed=0;for(const side of ['Left','Right']){const foot=m.bones[side+'Foot'];if(foot)m.plantedFeet[side]={position:m.root.worldToLocal(foot.getWorldPosition(new T.Vector3())),quaternion:m.root.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.getWorldQuaternion(new T.Quaternion()))};}}
    if(!planting)m.plantedFeet=null;else m.plantElapsed=(m.plantElapsed||0)+Math.max(0,dt);m.plantTimer=f.timer;
@@ -1182,6 +1186,7 @@ var ImportedGladiator=(function(){
 // Shared snapshot -> combat equipment/stats. Never accepts currency/rewards from UI.
 var LudusLoadout={apply(f,g,items){
  f.appearance=globalThis.GladiatorAppearance?.normalize(g.appearance)||JSON.parse(JSON.stringify(g.appearance||{}));f.appearanceRevision=Number(g.appearance_revision)||0;f.gladiatorId=g.id||null;
+ globalThis.ArenaCostumeV323?.bind(f,g.costume_v323);
  const slots=Object.fromEntries(items.map(i=>[i.equipped_slot,i]));
  f.combatStaminaBonus=Math.min(12,Math.max(0,Number(g.combat_stamina_bonus)||0));
  f.combatMorale=Math.min(100,Math.max(0,Number(g.combat_morale??50)));
